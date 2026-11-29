@@ -1,31 +1,32 @@
 # CaptureAnywhere
 
-Capture de leads hors ligne et multi-CRM pour les événements EventSpark (Hack the Future 2026, défi 3 Capture).
-Équipe : Esther Muthiora (Business Analyst & PM), Olawalé Saliman (Lead Developer).
+Offline-first, multi-CRM lead capture for EventSpark events (Hack the Future 2026, Challenge 3: Capture).
+Team: Esther Muthiora (Business Analyst & PM), Olawalé Saliman (Lead Developer).
 
-## Structure du monorepo
+## Monorepo layout
 
-| Dossier | Contenu | Story |
+| Folder | Content | Story |
 |---|---|---|
-| `hub/` | Capture Hub : Java 25, Spring Boot 4, Maven, architecture hexagonale | CA-14 |
-| `app/` | Application de capture : PWA Angular, file hors ligne IndexedDB | CA-15 |
-| `salesforce/` | Projet Salesforce DX : objets, Flows, Apex, rapports | CA-12 |
-| `docs/` | Architecture, ADR (`docs/adr/`), contrat de données | CA-16, CA-61 |
+| `hub/` | Capture Hub: Java 25, Spring Boot 4, Maven, hexagonal architecture | CA-14 |
+| `app/` | Capture app: Angular PWA, IndexedDB offline queue | CA-15 |
+| `salesforce/` | Salesforce DX project: objects, Flows, Apex, reports | CA-12 |
+| `docs/` | Architecture, ADRs (`docs/adr/`), data contract | CA-16, CA-61 |
 
 ## Conventions
 
-- **Branches :** `CA-<numéro>-<description>`, par exemple `CA-11-ci`. La clé Jira dans le nom relie la branche à la story.
-- **Pull Requests :** titre au format [Conventional Commits](https://www.conventionalcommits.org/) avec la clé Jira, par exemple `feat(hub): upsert des captures par lots (CA-37)`.
-- **Fusion :** « Squash and merge » uniquement. Le titre de la PR devient le commit sur `main`.
-- **Protection de `main` :** pas de push direct ; checks `ci-status` et `pr-title` obligatoires.
+- **Language:** everything in Git is written in English (code, comments, commits, PRs, docs).
+- **Branches:** `CA-<number>-<short-description>`, e.g. `CA-11-ci`. The Jira key links the branch to the story.
+- **Pull requests:** title in [Conventional Commits](https://www.conventionalcommits.org/) format with the Jira key, e.g. `feat(hub): upsert captures in batches (CA-37)`.
+- **Merging:** "Squash and merge" only. The PR title becomes the commit on `main`.
+- **`main` protection:** no direct pushes; `ci-status` and `pr-title` checks are required.
 
-## Intégration continue
+## Continuous integration
 
-Le workflow `.github/workflows/ci.yml` lance un job par dossier modifié :
-- `hub` : `./mvnw verify` (compilation et tests) ;
-- `app` : `ng test` puis `ng build` ;
-- `salesforce` : `sf project deploy validate` (validation check-only, rien n'est déployé).
+`.github/workflows/ci.yml` runs one job per changed folder:
+- `hub`: `./mvnw verify` (build and tests);
+- `app`: `ng test`, then `ng build`;
+- `salesforce`: `sf project deploy validate` (check-only, nothing is deployed).
 
-Le job `ci-status` résume le résultat. C'est le check à rendre obligatoire.
+The `ci-status` job summarises the result. It is the check to mark as required.
 
-Secret requis : `SF_CI_AUTH_URL` (URL d'authentification SFDX de l'org de CI).
+Required secret: `SF_CI_AUTH_URL` (SFDX auth URL of the CI org).

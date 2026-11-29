@@ -1,7 +1,8 @@
-# CI CaptureAnywhere (CA-11)
-# Un seul workflow, un job par dossier : les jobs ne tournent que si leur dossier a changé.
-# Le job "ci-status" tourne toujours : c'est le SEUL check à rendre obligatoire dans la règle
-# de protection de main (un check obligatoire filtré par chemin bloquerait les PR qui ne le touchent pas).
+# CaptureAnywhere CI (CA-11)
+# One workflow, one job per folder: each job runs only when its folder changes.
+# "ci-status" always runs and summarises the result. It is the ONLY check to mark as required
+# on main: a required check filtered by path would block PRs that do not touch its folder.
+# Folder jobs skip their build until the folder exists (hub: CA-14, app: CA-15, salesforce: CA-12).
 name: ci
 
 on:
@@ -41,18 +42,16 @@ jobs:
               - '.github/workflows/ci.yml'
 
   hub:
-    name: hub (Java 25 · Maven)
+    name: hub (Java 25, Maven)
     needs: changes
     if: needs.changes.outputs.hub == 'true'
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: hub
     steps:
       - uses: actions/checkout@v5
       - id: has
-        working-directory: .
         run: echo "ok=$([ -f hub/pom.xml ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - if: steps.has.outputs.ok != 'true'
+        run: echo "hub/pom.xml not found yet (skeleton comes with CA-14). Skipping."
       - if: steps.has.outputs.ok == 'true'
         uses: actions/setup-java@v5
         with:
@@ -60,24 +59,21 @@ jobs:
           java-version: '25'
           cache: maven
       - if: steps.has.outputs.ok == 'true'
-        name: Compiler et tester
+        name: Build and test
+        working-directory: hub
         run: ./mvnw -B -ntp verify
-      - if: steps.has.outputs.ok != 'true'
-        run: echo "hub/pom.xml absent (squelette prévu en CA-14), job ignoré."
 
   app:
     name: app (Angular PWA)
     needs: changes
     if: needs.changes.outputs.app == 'true'
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: app
     steps:
       - uses: actions/checkout@v5
       - id: has
-        working-directory: .
         run: echo "ok=$([ -f app/package-lock.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - if: steps.has.outputs.ok != 'true'
+        run: echo "app/package-lock.json not found yet (skeleton comes with CA-15). Skipping."
       - if: steps.has.outputs.ok == 'true'
         uses: actions/setup-node@v5
         with:
@@ -85,37 +81,38 @@ jobs:
           cache: npm
           cache-dependency-path: app/package-lock.json
       - if: steps.has.outputs.ok == 'true'
+        name: Install dependencies
+        working-directory: app
         run: npm ci
       - if: steps.has.outputs.ok == 'true'
-        name: Tester
+        name: Test
+        working-directory: app
         run: npx ng test --watch=false
       - if: steps.has.outputs.ok == 'true'
-        name: Compiler
+        name: Build
+        working-directory: app
         run: npx ng build
-      - if: steps.has.outputs.ok != 'true'
-        run: echo "app/package-lock.json absent (squelette prévu en CA-15), job ignoré."
 
   salesforce:
-    name: salesforce (validation sans déploiement)
+    name: salesforce (check-only validation)
     needs: changes
     if: needs.changes.outputs.salesforce == 'true'
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: salesforce
     steps:
       - uses: actions/checkout@v5
       - id: has
-        working-directory: .
         run: echo "ok=$([ -f salesforce/sfdx-project.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - if: steps.has.outputs.ok != 'true'
+        run: echo "salesforce/sfdx-project.json not found yet (project comes with CA-12). Skipping."
       - if: steps.has.outputs.ok == 'true'
         uses: actions/setup-node@v5
         with:
           node-version: '24'
       - if: steps.has.outputs.ok == 'true'
+        name: Install Salesforce CLI
         run: npm install --global @salesforce/cli
       - if: steps.has.outputs.ok == 'true'
-        name: Se connecter à l'org de CI
+        name: Log in to the CI org
         env:
           SF_AUTH_URL: ${{ secrets.SF_CI_AUTH_URL }}
         run: |
@@ -123,10 +120,9 @@ jobs:
           sf org login sfdx-url --sfdx-url-file "$RUNNER_TEMP/auth.txt" --alias ci
           rm "$RUNNER_TEMP/auth.txt"
       - if: steps.has.outputs.ok == 'true'
-        name: Valider les métadonnées (check-only, rien n'est déployé)
+        name: Validate metadata (check-only, nothing is deployed)
+        working-directory: salesforce
         run: sf project deploy validate --source-dir force-app --target-org ci --test-level RunLocalTests --wait 30
-      - if: steps.has.outputs.ok != 'true'
-        run: echo "salesforce/sfdx-project.json absent (prévu en CA-12), job ignoré."
 
   ci-status:
     name: ci-status
@@ -136,6 +132,6 @@ jobs:
     steps:
       - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
         run: |
-          echo "Au moins un job a échoué : fusion bloquée."
+          echo "At least one job failed: merge is blocked."
           exit 1
       - run: echo "CI OK"

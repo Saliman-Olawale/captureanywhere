@@ -1,15 +1,15 @@
-## Story Jira
-CA-XX : <!-- lien vers la story -->
+## Jira story
+CA-XX: <!-- link to the story -->
 
-## Ce qui change
+## What changes
 -
 
-## Comment tester
+## How to test
 1.
 
 ## Definition of Done
-- [ ] Critères d'acceptation de la story vérifiés
-- [ ] Tests ajoutés ou mis à jour (techniques ISTQB indiquées dans la story)
-- [ ] CI verte (`ci-status` et `pr-title`)
-- [ ] Décision structurante → ADR rédigé dans `docs/adr/` et relu
-- [ ] Aucune donnée personnelle ni aucun secret dans le code ou les logs
+- [ ] Story acceptance criteria verified
+- [ ] Tests added or updated (ISTQB techniques listed in the story)
+- [ ] CI green (`ci-status` and `pr-title`)
+- [ ] Structural decision → ADR written in `docs/adr/` and reviewed
+- [ ] No personal data or secrets in code or logs

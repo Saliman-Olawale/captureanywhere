@@ -1,5 +1,5 @@
-# Vérifie que le titre de la PR suit Conventional Commits (feat:, fix:, chore:, docs:, test:...).
-# Avec la fusion "Squash and merge", ce titre devient le message du commit sur main.
+# Checks that the PR title follows Conventional Commits (feat:, fix:, chore:, docs:, test:, ci:...).
+# With "Squash and merge", the PR title becomes the commit message on main.
 name: pr-title
 
 on:
