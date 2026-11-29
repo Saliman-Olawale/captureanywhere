@@ -1,4 +1,4 @@
-# Secrets : ne jamais committer
+# Secrets: never commit
 .env
 .env.*
 *.pem
@@ -20,7 +20,7 @@ salesforce/.sf/
 salesforce/.sfdx/
 salesforce/.localdevserver/
 
-# IDE et OS
+# IDE and OS
 .idea/
 *.iml
 .DS_Store
