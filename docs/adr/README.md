@@ -23,5 +23,6 @@ ADRs are written **when the decision is taken, before the code that depends on i
 | ADR-004 | Make sync idempotent with the client UUID as Salesforce External ID | Planned | CA-65 |
 | ADR-005 | Store captures offline in an encrypted IndexedDB queue | Planned | CA-66 |
 | ADR-006 | Choose the technology stack (PWA, hub, database) | Proposed | CA-68 |
+| ADR-007 | Host the PWA, hub and database on free tiers | Proposed | CA-69 |
 
 Update this index in the same pull request as the ADR it lists.
