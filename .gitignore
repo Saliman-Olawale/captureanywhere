@@ -1,0 +1,27 @@
+# Secrets : ne jamais committer
+.env
+.env.*
+*.pem
+*.key
+auth.txt
+
+# Java / Maven
+hub/target/
+*.class
+
+# Angular / Node
+node_modules/
+app/dist/
+app/.angular/
+npm-debug.log*
+
+# Salesforce CLI
+salesforce/.sf/
+salesforce/.sfdx/
+salesforce/.localdevserver/
+
+# IDE et OS
+.idea/
+*.iml
+.DS_Store
+Thumbs.db

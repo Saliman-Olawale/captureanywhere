@@ -1,0 +1,141 @@
+# CI CaptureAnywhere (CA-11)
+# Un seul workflow, un job par dossier : les jobs ne tournent que si leur dossier a changé.
+# Le job "ci-status" tourne toujours : c'est le SEUL check à rendre obligatoire dans la règle
+# de protection de main (un check obligatoire filtré par chemin bloquerait les PR qui ne le touchent pas).
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      hub: ${{ steps.filter.outputs.hub }}
+      app: ${{ steps.filter.outputs.app }}
+      salesforce: ${{ steps.filter.outputs.salesforce }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            hub:
+              - 'hub/**'
+              - '.github/workflows/ci.yml'
+            app:
+              - 'app/**'
+              - '.github/workflows/ci.yml'
+            salesforce:
+              - 'salesforce/**'
+              - '.github/workflows/ci.yml'
+
+  hub:
+    name: hub (Java 25 · Maven)
+    needs: changes
+    if: needs.changes.outputs.hub == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: hub
+    steps:
+      - uses: actions/checkout@v5
+      - id: has
+        working-directory: .
+        run: echo "ok=$([ -f hub/pom.xml ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - if: steps.has.outputs.ok == 'true'
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - if: steps.has.outputs.ok == 'true'
+        name: Compiler et tester
+        run: ./mvnw -B -ntp verify
+      - if: steps.has.outputs.ok != 'true'
+        run: echo "hub/pom.xml absent (squelette prévu en CA-14), job ignoré."
+
+  app:
+    name: app (Angular PWA)
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v5
+      - id: has
+        working-directory: .
+        run: echo "ok=$([ -f app/package-lock.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - if: steps.has.outputs.ok == 'true'
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - if: steps.has.outputs.ok == 'true'
+        run: npm ci
+      - if: steps.has.outputs.ok == 'true'
+        name: Tester
+        run: npx ng test --watch=false
+      - if: steps.has.outputs.ok == 'true'
+        name: Compiler
+        run: npx ng build
+      - if: steps.has.outputs.ok != 'true'
+        run: echo "app/package-lock.json absent (squelette prévu en CA-15), job ignoré."
+
+  salesforce:
+    name: salesforce (validation sans déploiement)
+    needs: changes
+    if: needs.changes.outputs.salesforce == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: salesforce
+    steps:
+      - uses: actions/checkout@v5
+      - id: has
+        working-directory: .
+        run: echo "ok=$([ -f salesforce/sfdx-project.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - if: steps.has.outputs.ok == 'true'
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - if: steps.has.outputs.ok == 'true'
+        run: npm install --global @salesforce/cli
+      - if: steps.has.outputs.ok == 'true'
+        name: Se connecter à l'org de CI
+        env:
+          SF_AUTH_URL: ${{ secrets.SF_CI_AUTH_URL }}
+        run: |
+          echo "$SF_AUTH_URL" > "$RUNNER_TEMP/auth.txt"
+          sf org login sfdx-url --sfdx-url-file "$RUNNER_TEMP/auth.txt" --alias ci
+          rm "$RUNNER_TEMP/auth.txt"
+      - if: steps.has.outputs.ok == 'true'
+        name: Valider les métadonnées (check-only, rien n'est déployé)
+        run: sf project deploy validate --source-dir force-app --target-org ci --test-level RunLocalTests --wait 30
+      - if: steps.has.outputs.ok != 'true'
+        run: echo "salesforce/sfdx-project.json absent (prévu en CA-12), job ignoré."
+
+  ci-status:
+    name: ci-status
+    if: always()
+    needs: [changes, hub, app, salesforce]
+    runs-on: ubuntu-latest
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: |
+          echo "Au moins un job a échoué : fusion bloquée."
+          exit 1
+      - run: echo "CI OK"
