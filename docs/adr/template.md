@@ -2,7 +2,8 @@
 
 - **Status:** Proposed | Accepted | Superseded by ADR-NNN | Deprecated
 - **Date:** YYYY-MM-DD
-- **Deciders:** Olawalé Saliman (author), Esther Muthiora (reviewer)
+- **Deciders:** Olawalé Saliman (Lead Developer, approver)
+- **Informed:** Esther Muthiora (Business Analyst & PM)
 - **Jira:** CA-xx
 
 ## Context

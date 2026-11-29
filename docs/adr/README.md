@@ -9,7 +9,7 @@ ADRs are written **when the decision is taken, before the code that depends on i
 - Start from [`template.md`](template.md).
 - Status lifecycle: `Proposed` → `Accepted` → (`Superseded by ADR-NNN` | `Deprecated`).
 - Never delete an ADR. When a decision changes, write a new ADR and mark the old one `Superseded`.
-- Olawalé Saliman writes, Esther Muthiora reviews (context and business consequences must be clear to a non-developer).
+- ADRs are technical design decisions: Olawalé Saliman (Lead Developer) writes and approves them. Esther Muthiora is informed: each ADR keeps a plain-language Context and Consequences so that she can follow its impact.
 - Each ADR is added through its own pull request, titled `docs(adr): <decision> (CA-xx)`.
 - Definition of Done: any story that takes a structural decision is not done until its ADR is `Accepted`.
 
@@ -22,5 +22,6 @@ ADRs are written **when the decision is taken, before the code that depends on i
 | ADR-003 | Authenticate the hub with OAuth Client Credentials; no CRM credentials on devices | Planned | CA-64 |
 | ADR-004 | Make sync idempotent with the client UUID as Salesforce External ID | Planned | CA-65 |
 | ADR-005 | Store captures offline in an encrypted IndexedDB queue | Planned | CA-66 |
+| ADR-006 | Choose the technology stack (PWA, hub, database) | Proposed | CA-68 |
 
 Update this index in the same pull request as the ADR it lists.
