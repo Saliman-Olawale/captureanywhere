@@ -1,6 +1,6 @@
 # ADR-006: Choose the technology stack (PWA, hub, database)
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-29
 - **Deciders:** Olawalé Saliman (Lead Developer, approver)
 - **Informed:** Esther Muthiora (Business Analyst & PM)
