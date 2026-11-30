@@ -1,6 +1,6 @@
 # ADR-002: Use a hexagonal (ports and adapters) architecture in the hub
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-29
 - **Deciders:** Olawalé Saliman (Lead Developer, approver)
 - **Informed:** Esther Muthiora (Business Analyst & PM)
