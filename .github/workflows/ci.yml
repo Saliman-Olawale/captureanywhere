@@ -101,9 +101,15 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - id: has
-        run: echo "ok=$([ -f salesforce/sfdx-project.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+        run: |
+          count=0
+          if [ -d salesforce/force-app ]; then
+            count=$(find salesforce/force-app -type f ! -name '.gitkeep' | wc -l)
+          fi
+          echo "Metadata files in force-app: $count"
+          echo "ok=$([ -f salesforce/sfdx-project.json ] && [ "$count" -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
       - if: steps.has.outputs.ok != 'true'
-        run: echo "salesforce/sfdx-project.json not found yet (project comes with CA-12). Skipping."
+        run: echo "No Salesforce metadata to validate yet. Skipping."
       - if: steps.has.outputs.ok == 'true'
         uses: actions/setup-node@v5
         with:
