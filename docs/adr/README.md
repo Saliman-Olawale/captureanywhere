@@ -17,7 +17,7 @@ ADRs are written **when the decision is taken, before the code that depends on i
 
 | ADR | Decision | Status | Jira |
 |---|---|---|---|
-| ADR-001 | Use an external Capture Hub rather than a 100% Salesforce solution | Proposed | CA-62 |
+| ADR-001 | Use an external Capture Hub rather than a 100% Salesforce solution | Accepted | CA-62 |
 | ADR-002 | Use a hexagonal (ports and adapters) architecture in the hub | Proposed | CA-63 |
 | ADR-003 | Authenticate the hub with OAuth Client Credentials; no CRM credentials on devices | Planned | CA-64 |
 | ADR-004 | Make sync idempotent with the client UUID as Salesforce External ID | Planned | CA-65 |
