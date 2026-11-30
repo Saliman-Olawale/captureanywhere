@@ -1,0 +1,28 @@
+# Architecture Decision Records
+
+An ADR records one structural decision: its context, the options considered, the decision and its consequences.
+ADRs are written **when the decision is taken, before the code that depends on it**.
+
+## Rules
+
+- One file per decision: `ADR-NNN-short-title.md`, numbered in order, never renumbered.
+- Start from [`template.md`](template.md).
+- Status lifecycle: `Proposed` → `Accepted` → (`Superseded by ADR-NNN` | `Deprecated`).
+- Never delete an ADR. When a decision changes, write a new ADR and mark the old one `Superseded`.
+- ADRs are technical design decisions: Olawalé Saliman (Lead Developer) writes and approves them. Esther Muthiora is informed: each ADR keeps a plain-language Context and Consequences so that she can follow its impact.
+- Each ADR is added through its own pull request, titled `docs(adr): <decision> (CA-xx)`.
+- Definition of Done: any story that takes a structural decision is not done until its ADR is `Accepted`.
+
+## Index
+
+| ADR | Decision | Status | Jira |
+|---|---|---|---|
+| ADR-001 | Use an external Capture Hub rather than a 100% Salesforce solution | Proposed | CA-62 |
+| ADR-002 | Use a hexagonal (ports and adapters) architecture in the hub | Proposed | CA-63 |
+| ADR-003 | Authenticate the hub with OAuth Client Credentials; no CRM credentials on devices | Planned | CA-64 |
+| ADR-004 | Make sync idempotent with the client UUID as Salesforce External ID | Planned | CA-65 |
+| ADR-005 | Store captures offline in an encrypted IndexedDB queue | Planned | CA-66 |
+| ADR-006 | Choose the technology stack (PWA, hub, database) | Proposed | CA-68 |
+| ADR-007 | Host the PWA, hub and database on free tiers | Proposed | CA-69 |
+
+Update this index in the same pull request as the ADR it lists.
