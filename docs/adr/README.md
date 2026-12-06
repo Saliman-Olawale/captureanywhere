@@ -24,5 +24,6 @@ ADRs are written **when the decision is taken, before the code that depends on i
 | ADR-005 | Store captures offline in an encrypted IndexedDB queue | Planned | CA-66 |
 | ADR-006 | Choose the technology stack (PWA, hub, database) | Accepted | CA-68 |
 | ADR-007 | Host the PWA, hub and database on free tiers | Accepted | CA-69 |
+| ADR-008 | Sign in administrators with a magic link and scanners with an event invitation link | Proposed | CA-82 |
 
 Update this index in the same pull request as the ADR it lists.

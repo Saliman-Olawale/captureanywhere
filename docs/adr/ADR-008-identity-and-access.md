@@ -1,0 +1,78 @@
+# ADR-008: Sign in administrators with a magic link and scanners with an event invitation link
+
+- **Status:** Proposed
+- **Date:** 2026-12-06
+- **Deciders:** Olawalé Saliman (Lead Developer, approver)
+- **Informed:** Esther Muthiora (Business Analyst & PM)
+- **Jira:** CA-82
+
+## Context
+
+The MVP is deliberately simple: **one event, one scan app, leads captured offline, sent to the organisation's own CRM (Salesforce, HubSpot or CSV), and a way to follow them.** Events with stands are a later version (V2).
+
+Two kinds of people need access:
+
+- **Administrators** of a customer organisation use a web console to create events, share the invitation link and follow leads.
+- **Scanners** (colleagues on site) only use the scan app on their phone. They have no account and often no CRM licence.
+
+Forces at stake:
+
+- **Multi-CRM:** identity must not depend on any CRM. A HubSpot or CSV customer has no Salesforce login.
+- **Simplicity and deadline:** the MVP must be demo-ready on 4 March 2027 with one developer. Passwords bring storage, reset flows and brute-force protection.
+- **Offline:** a scanner must stay signed in for the whole event without network.
+- **Security:** a lost phone must be revocable; no CRM credentials on devices (ADR-001).
+
+## Options
+
+1. **Username and password for administrators** — classic form login.
+   - Pros: familiar.
+   - Cons: password storage and hashing, reset by email anyway, brute-force and credential-stuffing protection; more code for no MVP value.
+2. **Magic link by email for administrators** (Spring Security One-Time Token Login) — the administrator types an email address and receives a single-use link.
+   - Pros: no password to store or reset; built into Spring Security; the email address is verified by design.
+   - Cons: needs an email delivery service; depends on the user's mailbox.
+3. **Passkeys (WebAuthn)** — Spring Security supports them.
+   - Pros: strongest, phishing-resistant.
+   - Cons: registration flow and device management; too much for the MVP.
+4. **"Sign in with Salesforce / Google" (OpenID Connect)**.
+   - Pros: no identity to manage for those users.
+   - Cons: one provider per customer type; does not cover every customer; app registration per provider.
+5. **Admin screens inside Salesforce only** (Lightning components).
+   - Pros: no sign-in to build for Salesforce customers.
+   - Cons: excludes HubSpot and CSV customers, so it cannot be the only admin entry point.
+
+For scanners, only one option fits the constraints: an **event invitation link** followed by device-bound tokens (already described in CA-19).
+
+## Decision
+
+**Administrators (web console): Option 2, magic link by email.**
+
+- The first administrator of each pilot organisation is created by the CaptureAnywhere team (CA-93). There is no public sign-up in the MVP.
+- A link is single-use, valid for 15 minutes, and sent only to a registered address. The page always answers "if this address is registered, a link has been sent", so it never reveals which addresses exist.
+- Administrators can invite other administrators by email.
+- Console session: HTTP-only, secure cookie, 8 hours maximum.
+- Salesforce customers also follow their leads with Salesforce reports and dashboards (CA-48), using their usual Salesforce login. This is reporting, not a second admin entry point.
+
+**Scanners (scan app): event invitation link + device-bound tokens.**
+
+- Each event has one invitation link, created by the hub when the event is created (from the console or through the public API). It holds a random secret of at least 128 bits. The hub keeps a hash to verify it and an encrypted copy so that the console can show the link again at any time. It is valid until the event ends. The administrator can replace it; phones already registered stay active.
+- Opening the link registers the phone: 15-minute JWT access token + refresh token bound to the device, revocable from the console (CA-80). The session works offline.
+
+**Systems (public API): one API key per organisation.**
+
+- Used by the "Send to scanner" button on the Salesforce Campaign (CA-96) to create an event through `POST /api/v1/events` (CA-95).
+- Created by the CaptureAnywhere team in the MVP, shown once, stored hashed, revocable. In Salesforce it lives in an External Credential, never in code.
+
+**Later (V2):** passkeys, "Sign in with Salesforce / Google", stand administrators, a Salesforce component on the EventSpark event record.
+
+## Consequences
+
+- **Positive:** no password anywhere; one identity model for every CRM; little security code to write and test.
+- **Negative:** the console depends on email delivery. A delivery provider must be chosen before CA-83 is built; development uses a local SMTP catcher (for example Mailpit). Secrets stay outside Git.
+- **Negative:** revoking a phone takes effect when its access token expires (15 minutes at most), and its unsynced leads can no longer be sent.
+- **Follow-up:** CA-83 (console sign-in), CA-79 (invitation link), CA-19 (scanner session), CA-80 (revocation), CA-93 (organisation set-up), CA-95 (public API key). Tests: single-use and expired links, unknown address, replaced invitation link, revoked device, missing or revoked API key.
+
+## References
+
+- Spring Security, One-Time Token Login: https://docs.spring.io/spring-security/reference/servlet/authentication/onetimetoken.html
+- Spring Security, Passkeys: https://docs.spring.io/spring-security/reference/servlet/authentication/passkeys.html
+- ADR-001 (no CRM credentials on devices), ADR-009 (domain model).
