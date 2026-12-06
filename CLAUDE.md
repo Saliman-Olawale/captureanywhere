@@ -55,7 +55,7 @@ Capture PWA (Angular)  ->  Capture Hub (Spring Boot)  ->  CRM adapters  ->  Sale
 
 ## CI
 
-`.github/workflows/ci.yml` runs one job per changed folder (`hub`, `app`, `salesforce`) and a `ci-status` job that summarises them; `pr-title.yml` checks the PR title. A folder job skips its build until the folder exists. Keep `ci-status` as the only required CI check.
+`.github/workflows/ci.yml` runs one job per changed folder (`hub`, `app`, `salesforce`) and a `ci-status` job that summarises them; `pr-title.yml` checks the PR title. A folder job skips its build until the folder exists; the `salesforce` job also skips until `force-app/` contains metadata. Keep `ci-status` as the only required CI check.
 
 ## Working agreement for Claude
 
