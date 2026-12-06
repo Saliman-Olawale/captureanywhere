@@ -4,36 +4,46 @@ Context for Claude Code sessions working in this repository. Read it before chan
 
 ## Project
 
-- **What:** CaptureAnywhere, an offline-first, multi-CRM lead capture app for EventSpark events.
-- **Why:** Hack the Future 2026 hackathon (SparkSmiths / EventSpark, Flock, Africa Ohana), Challenge 3 "Capture" (Universal Lead Scan). Salesforce-centric: Salesforce stays the system of record.
+- **What:** CaptureAnywhere, an offline-first, multi-CRM lead capture app for events.
+- **Why:** Hack the Future 2026 hackathon (SparkSmiths / EventSpark, Flock, Africa Ohana), Challenge 3 "Capture" (Universal Lead Scan). Leads go to each organisation's own CRM (Salesforce, HubSpot or CSV); for Salesforce and EventSpark customers, Salesforce stays the system of record.
 - **Team:** Esther Muthiora (Business Analyst & PM), Olawalé Saliman (Lead Developer).
 - **Deadline:** six two-week sprints, demo-ready on 4 March 2027. Backlog in Jira, project key `CA`.
 
 ### Problem it solves
-Sponsors, partners and sales teams lose leads at conferences, roadshows and open days: paper cards, no signal on site, scans locked in event apps. EventSpark's own Lead Scan add-on is Salesforce-native; CaptureAnywhere adds offline capture, any badge format, and delivery into each stand's own CRM.
+Sponsors, partners and sales teams lose leads at conferences, roadshows and open days: paper cards, no signal on site, scans locked in event apps. EventSpark's own Lead Scan add-on is Salesforce-native; CaptureAnywhere adds offline capture, works with any CRM, and delivers leads into each organisation's own CRM.
+
+### MVP scope (keep it simple)
+One event, one scan app, leads captured offline, sent to the organisation's CRM (Salesforce, HubSpot or CSV), and a way to follow them (web console, Salesforce dashboard). Also in the MVP: check-in, business card OCR, a public API to create an event, and a "Send to scanner" button on the Salesforce Campaign. Everything else is V2 (label `V2` in Jira): events with stands, EventSpark badge tokens, Agentforce follow-up, licence and passes.
 
 ### Business model (for context in copy and docs)
-A licence per event for the host, plus a pass per stand with unlimited scanners (no per-user fees). Prices are set after free pilots. Do not invent prices.
+MVP: one licence per event, unlimited scanners, no per-user fees; the web console is included for every customer. V2: events with stands add a pass per stand. Prices are set after free pilots. Do not invent prices.
 
 ## Architecture
 
 ```
-Capture PWA (Angular)  ->  Capture Hub (Spring Boot)  ->  CRM adapters  ->  Salesforce org / CSV / HubSpot
- offline IndexedDB queue     canonical lead model, outbox     ports & adapters     Leads, Contacts, Campaigns, Delegates
+Scan app (Angular PWA)   ->  Capture Hub (Spring Boot)  ->  CRM adapters  ->  Salesforce / HubSpot / CSV
+ offline IndexedDB queue       canonical model, outbox        ports & adapters
+Web console (Angular)    ->  (same hub API)
+ magic-link sign-in
 ```
+
+Full overview with diagrams: [`docs/architecture.md`](docs/architecture.md).
 
 | Folder | Content | Stack |
 |---|---|---|
 | `hub/` | Capture Hub, hexagonal architecture | Java 25, Spring Boot 4, Maven, PostgreSQL |
-| `app/` | Capture app (PWA) | Angular, IndexedDB, Web Crypto (AES-GCM), ZXing |
+| `app/` | Scan app (PWA) and web console | Angular, IndexedDB, Web Crypto (AES-GCM), ZXing |
 | `salesforce/` | Salesforce DX project | `Lead_Capture__c`, record-triggered Flows, Apex, reports, Agentforce / Prompt Builder |
 | `docs/` | Architecture, ADRs (`docs/adr/`), data contract | Markdown |
 
 ### Key decisions (see ADRs in `docs/adr/`)
 - **No CRM credentials on devices.** Only the hub talks to Salesforce, through an External Client App using the OAuth Client Credentials flow and an integration user.
 - **Zero duplicates.** Each capture carries a client UUID (`clientCaptureId`) used as a Salesforce External ID; sync is an idempotent upsert via sObject Collections, up to 200 records per call, `allOrNone=false`.
-- **Ports and adapters.** The domain never depends on a CRM. Ports: `CrmAdapter`, `AttendeeDirectory`, `OcrService`. A new CRM is a new adapter.
-- **Badge-agnostic.** vCard QR is parsed on the device; the EventSpark badge QR holds an opaque `{delegate.token}` resolved by the EventSpark adapter; OCR is the fallback.
+- **Ports and adapters.** The domain never depends on a CRM. MVP port in the hub: `CrmAdapter` (Salesforce, HubSpot, CSV). V2 port: `AttendeeDirectory`. A new CRM is a new adapter.
+- **Simple domain model (ADR-009).** `Organisation` → `Event` → `Scanner` → `Capture`. A capture always goes to the CRM of the organisation that owns the event.
+- **Identity (ADR-008).** Administrators sign in to the console with a magic link; scanners join with the event invitation link, then device-bound tokens. No passwords.
+- **Capture sources.** MVP: vCard QR parsed on the device, manual entry, business card OCR **in the browser** (Tesseract.js, offline, behind an `OcrService` interface in the app; the photo is never kept). V2: EventSpark badge token.
+- **Events in the CRM.** An event is created in the console or from the CRM through the public API (Salesforce: button on the Campaign). `crmEventRef` links it to the CRM event record (Salesforce Campaign), so leads per event are counted in the CRM.
 - **Offline.** Encrypted IndexedDB queue. iOS has no Background Sync: sync runs on app open, on network return and on a manual button.
 - **Beta features stay optional.** Anything in Beta (e.g. Headless 360 MCP Server) is never on the critical path.
 
