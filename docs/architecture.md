@@ -2,7 +2,7 @@
 
 This page is the single entry point to the system. Detailed decisions live in the [ADRs](adr/README.md).
 
-**MVP in one sentence:** an administrator creates an event, shares its invitation link, colleagues capture leads on their phones (even offline), and the leads arrive in the organisation's own CRM (Salesforce, HubSpot or CSV), where they can be followed.
+**MVP in one sentence:** an administrator creates an event (in the console, or from the Salesforce Campaign), shares its invitation link, colleagues capture leads and check-ins on their phones (even offline), and everything arrives in the organisation's own CRM (Salesforce, HubSpot or CSV), where it can be followed.
 
 ## 1. Components
 
@@ -14,6 +14,7 @@ flowchart LR
   subgraph Browser["Administrator's browser"]
     CON["Web console (Angular)<br/>magic-link sign-in"]
   end
+  BTN["Salesforce Campaign<br/>'Send to scanner' button"]
   subgraph Hub["Capture Hub (Spring Boot, hexagonal)"]
     API["REST API /api/v1"]
     DOM["Domain: Organisation, Event,<br/>Scanner, Capture"]
@@ -22,6 +23,7 @@ flowchart LR
     SF["Salesforce adapter"]
     HS["HubSpot adapter"]
     CSV["CSV adapter"]
+    OCR["OcrService port"]
   end
   DB[("PostgreSQL")]
   MAIL["Email delivery<br/>(magic links)"]
@@ -31,6 +33,7 @@ flowchart LR
 
   PWA -- "sync batches (HTTPS, JWT)" --> API
   CON -- "HTTPS, session cookie" --> API
+  BTN -- "public API, API key" --> API
   API --> DOM --> OUT --> PORT
   DOM --- DB
   OUT --- DB
@@ -52,7 +55,7 @@ sequenceDiagram
   participant D as PostgreSQL
   participant C as Organisation's CRM
   participant A as Console / Salesforce reports
-  S->>S: Scan vCard or type contact, qualify, consent
+  S->>S: Scan vCard, photo of a card (OCR) or type contact; qualify, consent
   S->>S: Store encrypted in IndexedDB (status Waiting)
   Note over S: Offline: leads stay on the phone
   S->>H: Network back: send batch (clientCaptureId per lead)
@@ -75,12 +78,14 @@ classDiagram
   Event "1" --> "*" Scanner
   Scanner "1" --> "*" Capture
   class Organisation { name; crmType (SALESFORCE | HUBSPOT | CSV) }
-  class Event { name; startsAt; endsAt; timeZone; invitationLinkHash }
+  class Event { name; startsAt; endsAt; timeZone; invitationLink (hash + encrypted copy); crmEventRef }
   class Scanner { displayName; deviceId; revoked }
-  class Capture { clientCaptureId; capturedAt; source (QR_VCARD | MANUAL); contact; rating; answers; notes; consent; syncStatus }
+  class Capture { clientCaptureId; type (LEAD | CHECK_IN); capturedAt; source (QR_VCARD | OCR | MANUAL); contact; rating; answers; notes; consent; syncStatus }
 ```
 
-V2 extensions do not break this model: an optional stand on scanners and captures, an optional EventSpark event id, and new capture sources (EventSpark badge, OCR).
+`crmEventRef` links the event to its record in the CRM (Salesforce Campaign). It is set by the "Send to scanner" button, or by the adapter when it creates the Campaign with the first lead.
+
+V2 extensions do not break this model: an optional stand on scanners and captures, and the EventSpark badge token as a new capture source.
 
 ## 4. Identity (ADR-008)
 
@@ -88,7 +93,7 @@ V2 extensions do not break this model: an optional stand on scanners and capture
 |---|---|---|
 | Administrator | Web console | Magic link by email, single use, 15 minutes |
 | Scanner | Scan app | Event invitation link, then device-bound tokens (15-minute access token + revocable refresh token) |
-| Salesforce user | Salesforce reports and dashboards | Their usual Salesforce login |
+| Salesforce user | Campaign button, Salesforce reports and dashboards | Their usual Salesforce login; the button calls the hub with the organisation API key (External Credential) |
 
 ## 5. CRM adapters
 
@@ -99,7 +104,8 @@ Every adapter implements the same `CrmAdapter` port and passes the same contract
 | Authentication | External Client App, Client Credentials, integration user | App token (MVP: one account); OAuth for several accounts (V2) | None |
 | Person record | Lead, or existing Contact/Lead matched by email | Contact | One row |
 | Scan details | `Lead_Capture__c` (one record per scan) | Contact properties and a note | Columns |
-| Event | Campaign member | Property (to confirm in CA-41) | Column |
+| Event | Campaign (reused from the button, or created with the first lead) and Campaign member | Object or property (to confirm in CA-41) | Column |
+| Check-in | Campaign member status "Attended" | Property (to confirm in CA-41) | Column |
 | Duplicate key | `Client_Capture_Id__c` External ID, upsert | Unique property (to confirm in CA-41) | Column |
 | Batches | sObject Collections, up to 200 records per call | HubSpot batch endpoints | File |
 
@@ -113,10 +119,12 @@ Every adapter implements the same `CrmAdapter` port and passes the same contract
 
 ## 7. MVP and V2
 
-| MVP (sprints S1 to S4) | V2 (S5 if the MVP is stable, then backlog) |
+| MVP (sprints S1 to S5) | V2 (backlog) |
 |---|---|
 | Console: magic link, events, invitation link, leads, phones | Events with stands, licence and passes |
-| Scan app: vCard and manual entry, qualification, consent | EventSpark badge token, OCR |
-| Offline queue and idempotent sync | Check-in |
-| Salesforce, HubSpot and CSV adapters | Agentforce follow-up draft |
-| Console follow-up and Salesforce dashboard | Passkeys, "Sign in with Salesforce / Google" |
+| Scan app: vCard, manual entry, business card OCR, qualification, consent | EventSpark badge token |
+| Offline queue and idempotent sync | Agentforce follow-up draft |
+| Salesforce, HubSpot and CSV adapters | Passkeys, "Sign in with Salesforce / Google" |
+| Check-in (attendance in the CRM) | Import of the attendee list |
+| Public API and Salesforce Campaign button | |
+| Console follow-up and Salesforce dashboard | |
