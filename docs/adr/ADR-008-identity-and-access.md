@@ -54,8 +54,13 @@ For scanners, only one option fits the constraints: an **event invitation link**
 
 **Scanners (scan app): event invitation link + device-bound tokens.**
 
-- Each event has one invitation link (random secret of at least 128 bits, stored hashed, valid until the event ends). The administrator can regenerate it; phones already registered stay active.
+- Each event has one invitation link, created by the hub when the event is created (from the console or through the public API). It holds a random secret of at least 128 bits. The hub keeps a hash to verify it and an encrypted copy so that the console can show the link again at any time. It is valid until the event ends. The administrator can replace it; phones already registered stay active.
 - Opening the link registers the phone: 15-minute JWT access token + refresh token bound to the device, revocable from the console (CA-80). The session works offline.
+
+**Systems (public API): one API key per organisation.**
+
+- Used by the "Send to scanner" button on the Salesforce Campaign (CA-96) to create an event through `POST /api/v1/events` (CA-95).
+- Created by the CaptureAnywhere team in the MVP, shown once, stored hashed, revocable. In Salesforce it lives in an External Credential, never in code.
 
 **Later (V2):** passkeys, "Sign in with Salesforce / Google", stand administrators, a Salesforce component on the EventSpark event record.
 
@@ -64,7 +69,7 @@ For scanners, only one option fits the constraints: an **event invitation link**
 - **Positive:** no password anywhere; one identity model for every CRM; little security code to write and test.
 - **Negative:** the console depends on email delivery. A delivery provider must be chosen before CA-83 is built; development uses a local SMTP catcher (for example Mailpit). Secrets stay outside Git.
 - **Negative:** revoking a phone takes effect when its access token expires (15 minutes at most), and its unsynced leads can no longer be sent.
-- **Follow-up:** CA-83 (console sign-in), CA-79 (invitation link), CA-19 (scanner session), CA-80 (revocation), CA-93 (organisation set-up). Tests: single-use and expired links, unknown address, regenerated invitation link, revoked device.
+- **Follow-up:** CA-83 (console sign-in), CA-79 (invitation link), CA-19 (scanner session), CA-80 (revocation), CA-93 (organisation set-up), CA-95 (public API key). Tests: single-use and expired links, unknown address, replaced invitation link, revoked device, missing or revoked API key.
 
 ## References
 
