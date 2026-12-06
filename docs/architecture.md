@@ -1,6 +1,6 @@
 # CaptureAnywhere architecture
 
-This page is the single entry point to the system. Detailed decisions live in the [ADRs](adr/README.md).
+This page is the single entry point to the system. Detailed decisions live in the [ADRs](adr/README.md); who does what is in the [use cases](use-cases.md).
 
 **MVP in one sentence:** an administrator creates an event (in the console, or from the Salesforce Campaign), shares its invitation link, colleagues capture leads and check-ins on their phones (even offline), and everything arrives in the organisation's own CRM (Salesforce, HubSpot or CSV), where it can be followed.
 
@@ -55,7 +55,7 @@ sequenceDiagram
   participant D as PostgreSQL
   participant C as Organisation's CRM
   participant A as Console / Salesforce reports
-  S->>S: Scan vCard, photo of a card (OCR) or type contact; qualify, consent
+  S->>S: Scan vCard, photo of a card (OCR) or type contact, then qualify and record consent
   S->>S: Store encrypted in IndexedDB (status Waiting)
   Note over S: Offline: leads stay on the phone
   S->>H: Network back: send batch (clientCaptureId per lead)
