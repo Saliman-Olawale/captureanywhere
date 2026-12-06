@@ -9,7 +9,7 @@ This page is the single entry point to the system. Detailed decisions live in th
 ```mermaid
 flowchart LR
   subgraph Phone["Scanner's phone"]
-    PWA["Scan app (Angular PWA)<br/>encrypted IndexedDB queue"]
+    PWA["Scan app (Angular PWA)<br/>encrypted IndexedDB queue<br/>on-device OCR (Tesseract.js)"]
   end
   subgraph Browser["Administrator's browser"]
     CON["Web console (Angular)<br/>magic-link sign-in"]
@@ -23,7 +23,6 @@ flowchart LR
     SF["Salesforce adapter"]
     HS["HubSpot adapter"]
     CSV["CSV adapter"]
-    OCR["OcrService port"]
   end
   DB[("PostgreSQL")]
   MAIL["Email delivery<br/>(magic links)"]
@@ -45,6 +44,7 @@ flowchart LR
 
 - The phone never talks to a CRM and never holds CRM credentials (ADR-001).
 - Each organisation has one connected CRM; the matching adapter is chosen per organisation.
+- Business card OCR runs in the browser (Tesseract.js, WebAssembly), so it works offline. The engine and language data are cached by the service worker; the photo is never kept.
 
 ## 2. Life of a lead
 

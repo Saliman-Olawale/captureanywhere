@@ -39,10 +39,10 @@ Full overview with diagrams: [`docs/architecture.md`](docs/architecture.md).
 ### Key decisions (see ADRs in `docs/adr/`)
 - **No CRM credentials on devices.** Only the hub talks to Salesforce, through an External Client App using the OAuth Client Credentials flow and an integration user.
 - **Zero duplicates.** Each capture carries a client UUID (`clientCaptureId`) used as a Salesforce External ID; sync is an idempotent upsert via sObject Collections, up to 200 records per call, `allOrNone=false`.
-- **Ports and adapters.** The domain never depends on a CRM. MVP ports: `CrmAdapter` (Salesforce, HubSpot, CSV) and `OcrService`. V2 port: `AttendeeDirectory`. A new CRM is a new adapter.
+- **Ports and adapters.** The domain never depends on a CRM. MVP port in the hub: `CrmAdapter` (Salesforce, HubSpot, CSV). V2 port: `AttendeeDirectory`. A new CRM is a new adapter.
 - **Simple domain model (ADR-009).** `Organisation` → `Event` → `Scanner` → `Capture`. A capture always goes to the CRM of the organisation that owns the event.
 - **Identity (ADR-008).** Administrators sign in to the console with a magic link; scanners join with the event invitation link, then device-bound tokens. No passwords.
-- **Capture sources.** MVP: vCard QR parsed on the device, manual entry, business card OCR (behind an `OcrService` port). V2: EventSpark badge token.
+- **Capture sources.** MVP: vCard QR parsed on the device, manual entry, business card OCR **in the browser** (Tesseract.js, offline, behind an `OcrService` interface in the app; the photo is never kept). V2: EventSpark badge token.
 - **Events in the CRM.** An event is created in the console or from the CRM through the public API (Salesforce: button on the Campaign). `crmEventRef` links it to the CRM event record (Salesforce Campaign), so leads per event are counted in the CRM.
 - **Offline.** Encrypted IndexedDB queue. iOS has no Background Sync: sync runs on app open, on network return and on a manual button.
 - **Beta features stay optional.** Anything in Beta (e.g. Headless 360 MCP Server) is never on the critical path.
