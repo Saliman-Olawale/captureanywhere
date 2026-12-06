@@ -26,5 +26,6 @@ ADRs are written **when the decision is taken, before the code that depends on i
 | ADR-007 | Host the PWA, hub and database on free tiers | Accepted | CA-69 |
 | ADR-008 | Sign in administrators with a magic link and scanners with an event invitation link | Proposed | CA-82 |
 | ADR-009 | Keep a simple domain model (organisation, event, scanner, capture) | Proposed | CA-92 |
+| ADR-010 | Put the scan app and the web console in one Angular workspace (`web/`) | Proposed | CA-97 |
 
 Update this index in the same pull request as the ADR it lists.
