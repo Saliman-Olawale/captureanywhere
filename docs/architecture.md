@@ -113,7 +113,7 @@ Every adapter implements the same `CrmAdapter` port and passes the same contract
 
 | Component | Hosting |
 |---|---|
-| Scan app and console | Cloudflare Pages |
+| Scan app and console (`web/`, ADR-010) | Cloudflare Pages, one site each |
 | Capture Hub | Google Cloud Run (fallback: Render) |
 | PostgreSQL | Neon (fallback: Supabase) |
 

@@ -32,7 +32,7 @@ Full overview with diagrams: [`docs/architecture.md`](docs/architecture.md).
 | Folder | Content | Stack |
 |---|---|---|
 | `hub/` | Capture Hub, hexagonal architecture | Java 25, Spring Boot 4, Maven, PostgreSQL |
-| `app/` | Scan app (PWA) and web console | Angular, IndexedDB, Web Crypto (AES-GCM), ZXing |
+| `web/` | One Angular workspace (ADR-010): `projects/scan` (scan app, PWA), `projects/console` (web console), `projects/shared` (design system, API client, FR/EN) | Angular, IndexedDB, Web Crypto (AES-GCM), ZXing, Tesseract.js |
 | `salesforce/` | Salesforce DX project | `Lead_Capture__c`, record-triggered Flows, Apex, reports, Agentforce / Prompt Builder |
 | `docs/` | Architecture, ADRs (`docs/adr/`), data contract | Markdown |
 
@@ -61,11 +61,11 @@ Full overview with diagrams: [`docs/architecture.md`](docs/architecture.md).
 
 - Every story has Gherkin acceptance criteria in Jira; tests cover them.
 - Use equivalence partitioning and boundary values (badge parsing, quotas, dates), state-transition tests (offline queue, licence status), decision tables where rules combine.
-- Hub: JUnit 5 + Spring Boot tests (`./mvnw verify`). App: `ng test`. Salesforce: Apex tests, aim for 75%+ coverage.
+- Hub: JUnit 5 + Spring Boot tests (`./mvnw verify`). Web: `ng test <project>` for `shared`, `scan` and `console`. Salesforce: Apex tests, aim for 75%+ coverage.
 
 ## CI
 
-`.github/workflows/ci.yml` runs one job per changed folder (`hub`, `app`, `salesforce`) and a `ci-status` job that summarises them; `pr-title.yml` checks the PR title. A folder job skips its build until the folder exists; the `salesforce` job also skips until `force-app/` contains metadata. Keep `ci-status` as the only required CI check.
+`.github/workflows/ci.yml` runs one job per changed folder (`hub`, `web`, `salesforce`) and a `ci-status` job that summarises them; `pr-title.yml` checks the PR title. A folder job skips its build until the folder exists; the `salesforce` job also skips until `force-app/` contains metadata. Keep `ci-status` as the only required CI check.
 
 ## Working agreement for Claude
 

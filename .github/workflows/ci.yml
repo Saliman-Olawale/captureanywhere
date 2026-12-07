@@ -2,7 +2,8 @@
 # One workflow, one job per folder: each job runs only when its folder changes.
 # "ci-status" always runs and summarises the result. It is the ONLY check to mark as required
 # on main: a required check filtered by path would block PRs that do not touch its folder.
-# Folder jobs skip their build until the folder exists (hub: CA-14, app: CA-15, salesforce: CA-12).
+# Folder jobs skip their build until the folder exists (hub: CA-14, web: CA-15, salesforce: CA-12).
+# web/ is one Angular workspace with the scan app, the web console and a shared library (ADR-010).
 name: ci
 
 on:
@@ -23,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       hub: ${{ steps.filter.outputs.hub }}
-      app: ${{ steps.filter.outputs.app }}
+      web: ${{ steps.filter.outputs.web }}
       salesforce: ${{ steps.filter.outputs.salesforce }}
     steps:
       - uses: actions/checkout@v5
@@ -34,8 +35,8 @@ jobs:
             hub:
               - 'hub/**'
               - '.github/workflows/ci.yml'
-            app:
-              - 'app/**'
+            web:
+              - 'web/**'
               - '.github/workflows/ci.yml'
             salesforce:
               - 'salesforce/**'
@@ -63,35 +64,40 @@ jobs:
         working-directory: hub
         run: ./mvnw -B -ntp verify
 
-  app:
-    name: app (Angular PWA)
+  web:
+    name: web (Angular scan app and console)
     needs: changes
-    if: needs.changes.outputs.app == 'true'
+    if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
       - id: has
-        run: echo "ok=$([ -f app/package-lock.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+        run: echo "ok=$([ -f web/package-lock.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
       - if: steps.has.outputs.ok != 'true'
-        run: echo "app/package-lock.json not found yet (skeleton comes with CA-15). Skipping."
+        run: echo "web/package-lock.json not found yet (workspace comes with CA-15). Skipping."
       - if: steps.has.outputs.ok == 'true'
         uses: actions/setup-node@v5
         with:
           node-version: '24'
           cache: npm
-          cache-dependency-path: app/package-lock.json
+          cache-dependency-path: web/package-lock.json
       - if: steps.has.outputs.ok == 'true'
         name: Install dependencies
-        working-directory: app
+        working-directory: web
         run: npm ci
       - if: steps.has.outputs.ok == 'true'
-        name: Test
-        working-directory: app
-        run: npx ng test --watch=false
+        name: Test (shared library, scan app, console)
+        working-directory: web
+        run: |
+          npx ng test shared --watch=false
+          npx ng test scan --watch=false
+          npx ng test console --watch=false
       - if: steps.has.outputs.ok == 'true'
-        name: Build
-        working-directory: app
-        run: npx ng build
+        name: Build (scan app, console)
+        working-directory: web
+        run: |
+          npx ng build scan
+          npx ng build console
 
   salesforce:
     name: salesforce (check-only validation)
@@ -133,7 +139,7 @@ jobs:
   ci-status:
     name: ci-status
     if: always()
-    needs: [changes, hub, app, salesforce]
+    needs: [changes, hub, web, salesforce]
     runs-on: ubuntu-latest
     steps:
       - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')

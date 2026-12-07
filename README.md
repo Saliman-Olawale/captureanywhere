@@ -1,16 +1,27 @@
 # CaptureAnywhere
 
-Offline-first, multi-CRM lead capture for EventSpark events (Hack the Future 2026, Challenge 3: Capture).
+Offline-first lead capture for events, delivered to each organisation's own CRM (Salesforce, HubSpot or CSV).
+Hack the Future 2026, Challenge 3: Capture.
 Team: Esther Muthiora (Business Analyst & PM), Olawalé Saliman (Lead Developer).
+
+## Documentation
+
+- [Architecture overview](docs/architecture.md): components, life of a lead, domain model, identity, CRM adapters, hosting.
+- [Use cases](docs/use-cases.md): who does what, MVP and V2.
+- [Clickable mockup](docs/mockup/README.md): screens of the scan app and the web console.
+- [Architecture Decision Records](docs/adr/README.md).
 
 ## Monorepo layout
 
 | Folder | Content | Story |
 |---|---|---|
-| `hub/` | Capture Hub: Java 25, Spring Boot 4, Maven, hexagonal architecture | CA-14 |
-| `app/` | Capture app: Angular PWA, IndexedDB offline queue | CA-15 |
+| `hub/` | Capture Hub: Java 25, Spring Boot 4, Maven, hexagonal architecture, PostgreSQL | CA-14 |
+| `web/` | One Angular workspace ([ADR-010](docs/adr/ADR-010-front-end-workspace.md)) | CA-15 |
+| `web/projects/scan/` | Scan app (PWA): capture, encrypted offline queue, OCR, check-in | CA-15, CA-72 |
+| `web/projects/console/` | Web console: magic-link sign-in, events, leads, phones | CA-83 |
+| `web/projects/shared/` | Shared library: design system, generated API client, FR/EN | CA-73, CA-74, CA-76 |
 | `salesforce/` | Salesforce DX project: objects, Flows, Apex, reports | CA-12 |
-| `docs/` | Architecture, ADRs (`docs/adr/`), data contract | CA-16, CA-61 |
+| `docs/` | Architecture, use cases, ADRs (`docs/adr/`), data contract | CA-16, CA-58, CA-61 |
 
 ## Conventions
 
@@ -22,11 +33,18 @@ Team: Esther Muthiora (Business Analyst & PM), Olawalé Saliman (Lead Developer)
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs one job per changed folder:
-- `hub`: `./mvnw verify` (build and tests);
-- `app`: `ng test`, then `ng build`;
-- `salesforce`: `sf project deploy validate` (check-only, nothing is deployed).
+Two workflows run on every pull request.
 
-The `ci-status` job summarises the result. It is the check to mark as required.
+**`ci.yml`: build and tests.** One job per folder, run only when that folder changes:
+
+| Job | What it runs | Skipped while |
+|---|---|---|
+| `hub` | `./mvnw verify` (build and tests) | `hub/pom.xml` does not exist |
+| `web` | `ng test` for `shared`, `scan` and `console`, then `ng build scan` and `ng build console` | `web/package-lock.json` does not exist |
+| `salesforce` | `sf project deploy validate` (check-only, nothing is deployed) | `salesforce/force-app/` has no metadata |
+
+The `ci-status` job always runs and fails if any job above failed. It is the only CI check marked as required, because a required job that is skipped by a path filter would block pull requests that do not touch its folder.
+
+**`pr-title.yml`: pull request title.** Checks that the title follows the convention above, for example `docs(adr): record domain model decision (CA-92)`. Allowed types: `feat`, `fix`, `test`, `docs`, `refactor`, `ci`, `build`, `chore`, `perf`. The squash commit on `main` takes this title.
 
 Required secret: `SF_CI_AUTH_URL` (SFDX auth URL of the CI org).
