@@ -8,6 +8,7 @@ Team: Esther Muthiora (Business Analyst & PM), Olawalé Saliman (Lead Developer)
 
 - [Architecture overview](docs/architecture.md): components, life of a lead, domain model, identity, CRM adapters, hosting.
 - [Use cases](docs/use-cases.md): who does what, MVP and V2.
+- [Clickable mockup](docs/mockup/README.md): screens of the scan app and the web console.
 - [Architecture Decision Records](docs/adr/README.md).
 
 ## Monorepo layout
