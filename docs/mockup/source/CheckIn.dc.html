@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Check-in mode</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#FFFFFF;text-decoration:none}a:hover{color:#CCFBF1}
+a:focus-visible,button:focus-visible{outline:3px solid #5EEAD4;outline-offset:2px}
+</style>
+</helmet>
+<div style="width:390px;height:844px;background:#F6F7F9;font-family:Inter,system-ui,sans-serif;color:#0F172A;display:flex;flex-direction:column;overflow:hidden">
+  <div style="background:#0F5257;color:#FFFFFF;padding:20px 16px 18px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <a href="Home.dc.html" style="height:40px;padding:0 12px;border-radius:10px;background:#16676D;display:flex;align-items:center;font-size:14px;font-weight:600">Exit check-in</a>
+      <span style="font-size:12px;font-weight:600;color:#CCFBF1">Reception · Main entrance</span>
+    </div>
+    <div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:40px;font-weight:700;line-height:1">{{ count }}</div>
+      <div style="font-size:13px;color:#CCFBF1">Arrivals recorded today</div>
+    </div>
+  </div>
+
+  <div style="flex:1;overflow-y:auto;padding:16px 20px 20px;display:flex;flex-direction:column;gap:14px">
+    <div style="height:200px;border-radius:18px;background:#111827;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px">
+      <div style="width:140px;height:140px;border:4px solid #5EEAD4;border-radius:16px"></div>
+      <span style="font-size:13px;color:#E2E8F0">Point at the attendee's vCard QR</span>
+    </div>
+    <button type="button" onClick="{{ next }}" style="height:44px;border-radius:12px;border:1px dashed #94A3B8;background:#FFFFFF;font:600 14px Inter,sans-serif;color:#0F172A;cursor:pointer">Prototype: simulate next arrival</button>
+
+    <div style="border-radius:16px;padding:16px;background:{{ bg }};border:2px solid {{ border }};display:flex;flex-direction:column;gap:6px">
+      <div style="font-size:18px;font-weight:700;color:{{ fg }}">{{ title }}</div>
+      <div style="font-size:14px;line-height:1.45;color:#334155">{{ text }}</div>
+      <sc-if value="{{ showWalkIn }}" hint-placeholder-val="{{ false }}">
+        <a href="Contact.dc.html" style="margin-top:6px;height:48px;border-radius:12px;background:#0F5257;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:700">Type the arrival</a>
+      </sc-if>
+    </div>
+
+    <div style="display:flex;gap:10px;background:#FEF3C7;border-radius:12px;padding:12px 14px;color:#78350F">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex-shrink:0;margin-top:1px"><path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5.2-2.7M12 20h.01"></path></svg>
+      <span style="font-size:12px;line-height:1.5">Offline: arrivals are saved on the phone and sent to your CRM at sync, as attendance on the event (CA-45).</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { i: 0, count: 214 }; }
+  renderVals() {
+    const cases = [
+      { title: 'Welcome, Jane Doe', text: 'Northwind Labs · Checked in at 08:42. Marked Attended in the CRM.', bg: '#DCFCE7', border: '#15803D', fg: '#14532D', add: 1 },
+      { title: 'Already checked in', text: 'Kofi Mensah checked in at 08:15 at the main entrance.', bg: '#FEF9C3', border: '#A16207', fg: '#713F12', add: 0 },
+      { title: 'QR not readable', text: 'No readable vCard QR. Type the name and email instead.', bg: '#FEE2E2', border: '#B91C1C', fg: '#7F1D1D', add: 0, walk: true }
+    ];
+    const c = cases[this.state.i];
+    return {
+      ...c, showWalkIn: !!c.walk, count: String(this.state.count),
+      next: () => {
+        const i = (this.state.i + 1) % cases.length;
+        this.setState({ i, count: this.state.count + cases[i].add });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

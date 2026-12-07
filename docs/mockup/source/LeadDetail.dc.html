@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lead detail</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#1D4ED8;text-decoration:none}a:hover{color:#1E3A8A}
+a:focus-visible{outline:3px solid #93C5FD;outline-offset:2px}
+</style>
+</helmet>
+<div style="width:390px;height:844px;background:#F6F7F9;font-family:Inter,system-ui,sans-serif;color:#0F172A;display:flex;flex-direction:column;overflow:hidden">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 16px 8px">
+    <a href="Leads.dc.html" aria-label="Back to leads" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#0F172A">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    </a>
+    <a href="Qualify.dc.html" style="height:40px;padding:0 14px;border-radius:10px;border:1px solid #CBD5E1;background:#FFFFFF;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:#0F172A">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>Edit
+    </a>
+  </div>
+
+  <div style="flex:1;overflow-y:auto;padding:4px 20px 24px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;align-items:center;gap:14px">
+      <div style="width:56px;height:56px;border-radius:28px;background:#E2E8F0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px">JD</div>
+      <div style="flex:1">
+        <h1 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:24px">Jane Doe</h1>
+        <div style="font-size:14px;color:#475569">Head of Operations · Northwind Labs</div>
+      </div>
+      <span style="font-size:13px;font-weight:700;padding:5px 10px;border-radius:8px;background:#FFEDD5;color:#9A3412">Hot</span>
+    </div>
+
+    <div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+      <div><div style="font-size:12px;color:#475569">Email</div><div style="font-size:14px;font-weight:600;overflow-wrap:anywhere">jane.doe@example.com</div></div>
+      <div><div style="font-size:12px;color:#475569">Mobile</div><div style="font-size:14px;font-weight:600">+1 555 0142</div></div>
+      <div><div style="font-size:12px;color:#475569">Interests</div><div style="font-size:14px;font-weight:600">Robotic arms</div></div>
+      <div><div style="font-size:12px;color:#475569">Timeline</div><div style="font-size:14px;font-weight:600">This quarter</div></div>
+      <div><div style="font-size:12px;color:#475569">Follow-up</div><div style="font-size:14px;font-weight:600">Yes · video call</div></div>
+      <div><div style="font-size:12px;color:#475569">Consent</div><div style="font-size:14px;font-weight:600;color:#15803D">Given · text v3</div></div>
+    </div>
+
+    <div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px">
+      <div style="font-size:12px;color:#475569">Notes · Amina, 11:05</div>
+      <div style="font-size:14px;line-height:1.5">Pilot for 3 sites. Send the case study and book a call next week.</div>
+    </div>
+
+    <div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px">
+      <div style="font-size:15px;font-weight:700">Journey to the CRM</div>
+      <sc-for list="{{ steps }}" as="s" hint-placeholder-count="4">
+        <div style="display:flex;gap:12px;align-items:flex-start">
+          <div style="width:22px;height:22px;border-radius:11px;flex-shrink:0;background:{{ s.dot }};border:2px solid {{ s.ring }}"></div>
+          <div>
+            <div style="font-size:14px;font-weight:600;color:{{ s.color }}">{{ s.label }}</div>
+            <div style="font-size:12px;color:#475569">{{ s.detail }}</div>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="font-size:12px;line-height:1.5;color:#475569">An edit after sync updates the same record: the capture keeps its ID (clientCaptureId), so the CRM never gets a duplicate.</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"synced":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const synced = this.props.synced ?? false;
+    const done = { dot: '#15803D', ring: '#15803D', color: '#0F172A' };
+    const todo = { dot: '#FFFFFF', ring: '#CBD5E1', color: '#475569' };
+    const steps = [
+      { label: 'Captured on this phone', detail: '11:05 · encrypted on the device', ...done },
+      { label: 'In the sync queue', detail: synced ? '11:05 → 11:21' : 'Waiting for network', ...(synced ? done : { dot: '#FEF3C7', ring: '#B45309', color: '#0F172A' }) },
+      { label: 'Received by the Capture Hub', detail: synced ? '11:21' : 'Not yet', ...(synced ? done : todo) },
+      { label: 'In HubSpot (Contact, event)', detail: synced ? '11:21 · matched to an existing Contact' : 'Not yet', ...(synced ? done : todo) }
+    ];
+    return { steps };
+  }
+}
+</script>
+</body>
+</html>

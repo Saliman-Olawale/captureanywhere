@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#1D4ED8;text-decoration:none}a:hover{color:#1E3A8A}
+a:focus-visible,button:focus-visible{outline:3px solid #93C5FD;outline-offset:2px}
+</style>
+</helmet>
+<div style="width:390px;height:844px;background:#F6F7F9;font-family:Inter,system-ui,sans-serif;color:#0F172A;display:flex;flex-direction:column;overflow:hidden">
+  <div style="padding:24px 20px 12px;display:flex;align-items:center;justify-content:space-between">
+    <div>
+      <div style="font-size:13px;color:#475569">Demo Summit 2027 · 4–5 March</div>
+      <h1 style="margin:2px 0 0;font-family:'Space Grotesk',sans-serif;font-size:24px">Hi Amina</h1>
+    </div>
+    <a href="Settings.dc.html" style="height:36px;padding:0 12px;border-radius:18px;background:#FFFFFF;border:1px solid #E2E8F0;display:flex;align-items:center;font-size:13px;font-weight:600;color:#0F172A">Acme Robotics</a>
+  </div>
+
+  <div style="flex:1;overflow-y:auto;padding:4px 20px 20px;display:flex;flex-direction:column;gap:16px">
+    <sc-if value="{{ offline }}" hint-placeholder-val="{{ false }}">
+      <a href="Sync.dc.html" style="display:flex;gap:10px;align-items:center;background:#FEF3C7;border-radius:12px;padding:12px 14px;color:#78350F">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex-shrink:0"><path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5.2-2.7M19 13a10 10 0 0 0-2.4-1.7M2 8.8a15 15 0 0 1 4.2-2.7M22 8.8A15 15 0 0 0 10.7 5M12 20h.01"></path></svg>
+        <span style="font-size:13px;line-height:1.4"><strong>Offline.</strong> 4 leads saved on this phone. They sync when the network is back.</span>
+      </a>
+    </sc-if>
+    <sc-if value="{{ online }}" hint-placeholder-val="{{ true }}">
+      <a href="Sync.dc.html" style="display:flex;gap:10px;align-items:center;background:#DCFCE7;border-radius:12px;padding:12px 14px;color:#14532D">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex-shrink:0"><circle cx="12" cy="12" r="9"></circle><path d="M8 12l3 3 5-6"></path></svg>
+        <span style="font-size:13px;line-height:1.4"><strong>Online.</strong> All leads synced 2 min ago.</span>
+      </a>
+    </sc-if>
+
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+      <div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:12px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700">23</div>
+        <div style="font-size:12px;color:#475569">Leads today</div>
+      </div>
+      <div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:12px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:#C2410C">7</div>
+        <div style="font-size:12px;color:#475569">Hot</div>
+      </div>
+      <div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:12px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:{{ toSyncColor }}">{{ toSync }}</div>
+        <div style="font-size:12px;color:#475569">To sync</div>
+      </div>
+    </div>
+
+    <a href="Scan.dc.html" style="display:flex;align-items:center;gap:16px;padding:20px;border-radius:18px;background:#1D4ED8;color:#FFFFFF">
+      <div style="width:56px;height:56px;border-radius:16px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"></path></svg>
+      </div>
+      <div>
+        <div style="font-size:20px;font-weight:700">Scan a lead</div>
+        <div style="font-size:13px;color:#DBEAFE">vCard QR or business card</div>
+      </div>
+    </a>
+
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+      <a href="Contact.dc.html" style="height:48px;border-radius:12px;background:#FFFFFF;border:1px solid #E2E8F0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;color:#0F172A">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>
+        Type a contact
+      </a>
+      <a href="CheckIn.dc.html" style="height:48px;border-radius:12px;background:#FFFFFF;border:1px solid #E2E8F0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;color:#0F172A">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+        Check-in mode
+      </a>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <h2 style="margin:0;font-size:16px">Latest leads</h2>
+      <a href="Leads.dc.html" style="font-size:14px;font-weight:600">See all</a>
+    </div>
+    <div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;display:flex;flex-direction:column">
+      <sc-for list="{{ leads }}" as="l" hint-placeholder-count="3">
+        <a href="LeadDetail.dc.html" style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid #F1F5F9;color:#0F172A">
+          <div style="width:40px;height:40px;border-radius:20px;background:#E2E8F0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0">{{ l.initials }}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:600;font-size:15px">{{ l.name }}</div>
+            <div style="font-size:13px;color:#475569">{{ l.company }} · {{ l.time }}</div>
+          </div>
+          <span style="font-size:12px;font-weight:700;padding:4px 8px;border-radius:8px;background:{{ l.rBg }};color:{{ l.rFg }}">{{ l.rating }}</span>
+        </a>
+      </sc-for>
+    </div>
+  </div>
+
+  <nav aria-label="Main" style="display:flex;justify-content:space-around;align-items:center;height:76px;padding-bottom:8px;background:#FFFFFF;border-top:1px solid #E2E8F0;flex-shrink:0">
+    <a href="Home.dc.html" aria-current="page" style="display:flex;flex-direction:column;align-items:center;gap:3px;min-width:64px;padding:6px 0;font-size:11px;font-weight:700;color:#1D4ED8">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Home</a>
+    <a href="Leads.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:3px;min-width:64px;padding:6px 0;font-size:11px;font-weight:600;color:#475569">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>Leads</a>
+    <a href="Scan.dc.html" aria-label="Scan" style="width:56px;height:56px;border-radius:28px;background:#1D4ED8;display:flex;align-items:center;justify-content:center;color:#FFFFFF;margin-top:-18px">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"></path></svg></a>
+    <a href="Sync.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:3px;min-width:64px;padding:6px 0;font-size:11px;font-weight:600;color:#475569">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M3 21v-5h5"></path></svg>Sync</a>
+    <a href="Settings.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:3px;min-width:64px;padding:6px 0;font-size:11px;font-weight:600;color:#475569">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"></path><circle cx="16" cy="6" r="2"></circle><circle cx="10" cy="12" r="2"></circle><circle cx="18" cy="18" r="2"></circle></svg>Settings</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"offline":{"editor":"boolean","default":true},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const offline = this.props.offline ?? true;
+    const R = { Hot: ['#FFEDD5', '#9A3412'], Warm: ['#FEF9C3', '#854D0E'], Cold: ['#E0F2FE', '#075985'] };
+    const leads = [
+      { name: 'Jane Doe', company: 'Northwind Labs', time: '11:05', rating: 'Hot' },
+      { name: 'Kofi Mensah', company: 'Blue Delta', time: '10:58', rating: 'Warm' },
+      { name: 'Lea Martin', company: 'Fabrikam', time: '10:42', rating: 'Cold' }
+    ].map((l) => ({ ...l, initials: l.name.split(' ').map((s) => s[0]).join(''), rBg: R[l.rating][0], rFg: R[l.rating][1] }));
+    return { offline, online: !offline, toSync: offline ? '4' : '0', toSyncColor: offline ? '#B45309' : '#15803D', leads };
+  }
+}
+</script>
+</body>
+</html>
