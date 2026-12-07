@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Console</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#1D4ED8;text-decoration:none}a:hover{color:#1E3A8A}
+input:focus-visible,select:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid #93C5FD;outline-offset:2px}
+th,td{padding:12px 16px;text-align:left;font-size:14px;border-bottom:1px solid #F1F5F9;white-space:nowrap}
+th{font-size:12px;font-weight:600;color:#475569;background:#F8FAFC}
+</style>
+</helmet>
+<div style="position:relative;min-height:1000px;display:flex;flex-wrap:wrap;background:#F6F7F9;font-family:Inter,system-ui,sans-serif;color:#0F172A">
+
+  <aside style="flex:1 1 220px;max-width:248px;background:#FFFFFF;border-right:1px solid #E2E8F0;padding:24px 14px;display:flex;flex-direction:column;gap:4px">
+    <div style="display:flex;align-items:center;gap:8px;padding:0 10px 20px">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"></path></svg>
+      <span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:17px">CaptureAnywhere</span>
+    </div>
+    <button type="button" onClick="{{ goEvents }}" aria-current="{{ navEventsCurrent }}" style="text-align:left;height:44px;padding:0 12px;border:0;border-radius:10px;background:{{ navEventsBg }};color:{{ navEventsFg }};font:600 14px Inter,sans-serif;cursor:pointer">Events</button>
+    <button type="button" onClick="{{ goCrm }}" aria-current="{{ navCrmCurrent }}" style="text-align:left;height:44px;padding:0 12px;border:0;border-radius:10px;background:{{ navCrmBg }};color:{{ navCrmFg }};font:600 14px Inter,sans-serif;cursor:pointer">Connected CRM</button>
+    <div style="margin-top:auto;padding:16px 12px 0;border-top:1px solid #E2E8F0;display:flex;flex-direction:column;gap:6px">
+      <span style="font-size:13px;font-weight:600">Acme Robotics</span>
+      <span style="font-size:12px;color:#475569">amina@acme.example.com</span>
+      <a href="ConsoleSignIn.dc.html" style="font-size:13px;font-weight:600;margin-top:4px">Sign out</a>
+    </div>
+  </aside>
+
+  <main style="flex:999 1 560px;min-width:0;padding:32px clamp(16px,3vw,48px);display:flex;flex-direction:column;gap:24px">
+
+    <sc-if value="{{ isEvents }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end">
+        <div>
+          <h1 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:32px">Events</h1>
+          <p style="margin:4px 0 0;font-size:15px;color:#475569">Create an event, share its link with your team, follow the leads.</p>
+        </div>
+        <button type="button" onClick="{{ openCreate }}" style="height:44px;padding:0 18px;border:0;border-radius:10px;background:#1D4ED8;color:#FFFFFF;font:700 15px Inter,sans-serif;cursor:pointer">+ New event</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px">
+        <sc-for list="{{ events }}" as="e" hint-placeholder-count="3">
+          <button type="button" onClick="{{ e.open }}" style="text-align:left;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px;font-family:Inter,sans-serif;color:#0F172A;cursor:pointer">
+            <span style="align-self:flex-start;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:{{ e.pillBg }};color:{{ e.pillFg }}">{{ e.status }}</span>
+            <span style="display:flex;flex-direction:column;gap:2px">
+              <span style="font-size:18px;font-weight:700">{{ e.name }}</span>
+              <span style="font-size:14px;color:#475569">{{ e.dates }}</span>
+            </span>
+            <span style="display:flex;gap:24px">
+              <span><span style="display:block;font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700">{{ e.leads }}</span><span style="font-size:12px;color:#475569">leads</span></span>
+              <span><span style="display:block;font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700">{{ e.scanners }}</span><span style="font-size:12px;color:#475569">scanners</span></span>
+            </span>
+          </button>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isEvent }}" hint-placeholder-val="{{ false }}">
+      <button type="button" onClick="{{ goEvents }}" style="align-self:flex-start;height:36px;padding:0;border:0;background:transparent;color:#1D4ED8;font:600 14px Inter,sans-serif;cursor:pointer">← All events</button>
+      <div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end">
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <h1 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:32px">{{ ev.name }}</h1>
+            <span style="padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:{{ ev.pillBg }};color:{{ ev.pillFg }}">{{ ev.status }}</span>
+          </div>
+          <p style="margin:4px 0 0;font-size:15px;color:#475569">{{ ev.dates }} · leads go to HubSpot</p>
+        </div>
+        <button type="button" style="height:40px;padding:0 14px;border-radius:10px;border:1px solid #CBD5E1;background:#FFFFFF;font:600 14px Inter,sans-serif;color:#0F172A;cursor:pointer">Export CSV</button>
+      </div>
+
+      <sc-if value="{{ justCreated }}" hint-placeholder-val="{{ false }}">
+        <div style="background:#DCFCE7;color:#14532D;border-radius:12px;padding:14px 16px;font-size:14px"><strong>Your event is ready.</strong> Copy the link below and send it to your team: they open it on their phone, type their name, and start scanning.</div>
+      </sc-if>
+
+      <section style="background:#FFFFFF;border:2px solid #BFDBFE;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px">
+        <div style="font-size:13px;font-weight:700;color:#1E3A8A">Invitation link</div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+          <code style="flex:1 1 300px;min-width:0;overflow-wrap:anywhere;background:#F1F5F9;border-radius:10px;padding:12px 14px;font-size:15px;color:#0F172A">{{ ev.link }}</code>
+          <button type="button" onClick="{{ copy }}" style="height:44px;min-width:120px;padding:0 16px;border:0;border-radius:10px;background:{{ copyBg }};color:#FFFFFF;font:700 15px Inter,sans-serif;cursor:pointer">{{ copyLabel }}</button>
+        </div>
+        <div style="font-size:13px;color:#475569">Anyone with this link can join as a scanner until the event ends. <button type="button" style="padding:0;border:0;background:transparent;color:#1D4ED8;font:600 13px Inter,sans-serif;cursor:pointer">Create a new link</button> (the old one stops working).</div>
+      </section>
+
+      <div role="tablist" aria-label="Event sections" style="display:flex;gap:4px;border-bottom:1px solid #E2E8F0">
+        <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3">
+          <button type="button" role="tab" aria-selected="{{ t.selected }}" onClick="{{ t.pick }}" style="height:44px;padding:0 16px;border:0;border-bottom:3px solid {{ t.line }};background:transparent;color:{{ t.fg }};font:600 14px Inter,sans-serif;cursor:pointer">{{ t.label }}</button>
+        </sc-for>
+      </div>
+
+      <sc-if value="{{ showEmpty }}" hint-placeholder-val="{{ false }}">
+        <section style="background:#FFFFFF;border:1px dashed #CBD5E1;border-radius:16px;padding:40px 24px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center">
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700">No leads yet</div>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:640px;width:100%">
+            <div style="font-size:14px;color:#334155"><strong style="display:block;font-size:20px;color:#1D4ED8">1</strong>Copy the link</div>
+            <div style="font-size:14px;color:#334155"><strong style="display:block;font-size:20px;color:#1D4ED8">2</strong>Send it to your team</div>
+            <div style="font-size:14px;color:#334155"><strong style="display:block;font-size:20px;color:#1D4ED8">3</strong>Leads appear here</div>
+          </div>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{ showOverview }}" hint-placeholder-val="{{ false }}">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+          <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
+            <div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:16px">
+              <div style="font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:700;color:{{ k.color }}">{{ k.value }}</div>
+              <div style="font-size:13px;color:#475569">{{ k.label }}</div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:16px">
+          <section style="flex:2 1 420px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:16px">
+            <h2 style="margin:0;font-size:16px">Leads per hour</h2>
+            <div style="height:180px;display:flex;align-items:flex-end;gap:10px">
+              <sc-for list="{{ hours }}" as="h" hint-placeholder-count="8">
+                <div style="flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px">
+                  <span style="font-size:12px;font-weight:600;color:#334155">{{ h.v }}</span>
+                  <div style="width:100%;max-width:40px;height:{{ h.pct }};background:#1D4ED8;border-radius:6px 6px 0 0"></div>
+                  <span style="font-size:12px;color:#475569">{{ h.label }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </section>
+          <section style="flex:1 1 280px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px">
+            <h2 style="margin:0;font-size:16px">By scanner</h2>
+            <sc-for list="{{ byScanner }}" as="s" hint-placeholder-count="5">
+              <div style="display:flex;flex-direction:column;gap:4px">
+                <div style="display:flex;justify-content:space-between;font-size:14px"><span>{{ s.name }}</span><strong>{{ s.v }}</strong></div>
+                <div style="height:8px;background:#F1F5F9;border-radius:4px"><div style="height:8px;width:{{ s.pct }};background:#60A5FA;border-radius:4px"></div></div>
+              </div>
+            </sc-for>
+          </section>
+        </div>
+        <section style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:16px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+          <div style="display:flex;align-items:center;gap:10px"><span style="width:10px;height:10px;border-radius:5px;background:#15803D"></span><strong>HubSpot connected</strong><span style="font-size:14px;color:#475569">· last delivery 2 min ago</span></div>
+          <span style="font-size:14px;color:#475569">{{ crmLine }}</span>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{ showLeads }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+          <label for="lead-search" style="position:absolute;left:-9999px">Search leads</label>
+          <input id="lead-search" type="search" placeholder="Search a name or company" style="flex:1 1 260px;height:44px;border:1px solid #CBD5E1;border-radius:10px;padding:0 14px;font-size:15px;font-family:inherit">
+          <sc-for list="{{ filters }}" as="f" hint-placeholder-count="4">
+            <button type="button" aria-pressed="{{ f.pressed }}" onClick="{{ f.pick }}" style="height:40px;padding:0 14px;border-radius:20px;border:1px solid {{ f.border }};background:{{ f.bg }};color:{{ f.fg }};font:600 13px Inter,sans-serif;cursor:pointer">{{ f.label }}</button>
+          </sc-for>
+        </div>
+        <div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse">
+            <thead><tr><th>Name</th><th>Company</th><th>Rating</th><th>Scanner</th><th>Captured</th><th>In CRM</th></tr></thead>
+            <tbody>
+              <sc-for list="{{ rows }}" as="r" hint-placeholder-count="6">
+                <tr>
+                  <td style="font-weight:600">{{ r.name }}</td><td>{{ r.company }}</td>
+                  <td><span style="padding:3px 8px;border-radius:8px;font-size:12px;font-weight:700;background:{{ r.rBg }};color:{{ r.rFg }}">{{ r.rating }}</span></td>
+                  <td>{{ r.scanner }}</td><td>{{ r.time }}</td>
+                  <td style="color:{{ r.sColor }};font-weight:600">{{ r.status }}</td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+        <div style="font-size:13px;color:#475569">{{ rowsNote }}</div>
+      </sc-if>
+
+      <sc-if value="{{ showPhones }}" hint-placeholder-val="{{ false }}">
+        <div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse">
+            <thead><tr><th>Scanner</th><th>Phone</th><th>Last sync</th><th>Action</th></tr></thead>
+            <tbody>
+              <sc-for list="{{ phones }}" as="p" hint-placeholder-count="5">
+                <tr>
+                  <td style="font-weight:600">{{ p.name }}</td><td>{{ p.device }}</td>
+                  <td style="color:{{ p.syncColor }};font-weight:{{ p.syncWeight }}">{{ p.sync }}</td>
+                  <td>
+                    <sc-if value="{{ p.showRevoke }}" hint-placeholder-val="{{ true }}">
+                      <button type="button" onClick="{{ p.ask }}" style="height:36px;padding:0 12px;border-radius:8px;border:1px solid #FECACA;background:#FFFFFF;color:#B91C1C;font:600 13px Inter,sans-serif;cursor:pointer">Revoke</button>
+                    </sc-if>
+                    <sc-if value="{{ p.showConfirm }}" hint-placeholder-val="{{ false }}">
+                      <span style="display:inline-flex;gap:8px;align-items:center;font-size:13px">Leads not yet synced on it will be lost.
+                        <button type="button" onClick="{{ p.revoke }}" style="height:36px;padding:0 12px;border-radius:8px;border:0;background:#B91C1C;color:#FFFFFF;font:600 13px Inter,sans-serif;cursor:pointer">Revoke</button>
+                        <button type="button" onClick="{{ p.cancel }}" style="height:36px;padding:0 12px;border-radius:8px;border:1px solid #CBD5E1;background:#FFFFFF;color:#0F172A;font:600 13px Inter,sans-serif;cursor:pointer">Cancel</button>
+                      </span>
+                    </sc-if>
+                    <sc-if value="{{ p.isRevoked }}" hint-placeholder-val="{{ false }}">
+                      <span style="font-size:13px;font-weight:600;color:#B91C1C">Revoked</span>
+                    </sc-if>
+                  </td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+        <div style="font-size:13px;color:#475569">A phone that stays offline keeps its leads until its next sync. Ask that person to open the app with network.</div>
+      </sc-if>
+    </sc-if>
+
+    <sc-if value="{{ isCrm }}" hint-placeholder-val="{{ false }}">
+      <h1 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:32px">Connected CRM</h1>
+      <section style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:14px;max-width:720px">
+        <div style="display:flex;align-items:center;gap:10px"><span style="width:12px;height:12px;border-radius:6px;background:#15803D"></span><strong style="font-size:18px">HubSpot</strong><span style="font-size:14px;color:#475569">connected</span></div>
+        <p style="margin:0;font-size:15px;line-height:1.55;color:#334155">Every lead of every event of Acme Robotics is sent to this HubSpot account: the Contact is created or updated, with the scan details (rating, answers, notes, consent) and the event name.</p>
+        <p style="margin:0;font-size:14px;line-height:1.55;color:#475569">During the pilot, the CaptureAnywhere team sets up this connection. Other options: Salesforce, or CSV export only.</p>
+      </section>
+    </sc-if>
+  </main>
+
+  <sc-if value="{{ showCreate }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;background:rgba(15,23,42,0.45);display:flex;justify-content:flex-end">
+      <form onSubmit="{{ create }}" style="width:100%;max-width:440px;min-height:100%;background:#FFFFFF;padding:32px;display:flex;flex-direction:column;gap:18px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h2 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:24px">New event</h2>
+          <button type="button" onClick="{{ closeCreate }}" aria-label="Close" style="width:40px;height:40px;border:0;border-radius:20px;background:#F1F5F9;font-size:18px;cursor:pointer">×</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <label for="ev-name" style="font-size:14px;font-weight:600">Event name</label>
+          <input id="ev-name" type="text" placeholder="Product Launch Lagos" onChange="{{ setName }}" style="height:48px;border:1px solid #CBD5E1;border-radius:10px;padding:0 12px;font-size:16px;font-family:inherit">
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <label for="ev-start" style="font-size:14px;font-weight:600">Starts</label>
+            <input id="ev-start" type="date" defaultValue="2027-04-02" style="height:48px;border:1px solid #CBD5E1;border-radius:10px;padding:0 10px;font-size:16px;font-family:inherit">
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <label for="ev-end" style="font-size:14px;font-weight:600">Ends</label>
+            <input id="ev-end" type="date" defaultValue="2027-04-02" style="height:48px;border:1px solid #CBD5E1;border-radius:10px;padding:0 10px;font-size:16px;font-family:inherit">
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <label for="ev-tz" style="font-size:14px;font-weight:600">Time zone</label>
+          <select id="ev-tz" style="height:48px;border:1px solid #CBD5E1;border-radius:10px;padding:0 10px;font-size:16px;font-family:inherit;background:#FFFFFF">
+            <option>Africa/Lagos</option><option>Africa/Abidjan</option><option>Africa/Nairobi</option><option>Africa/Johannesburg</option>
+          </select>
+        </div>
+        <p style="margin:0;font-size:13px;line-height:1.5;color:#475569">Leads will go to HubSpot, the CRM connected to Acme Robotics. The invitation link is created with the event.</p>
+        <button type="submit" style="margin-top:auto;height:52px;border:0;border-radius:12px;background:#1D4ED8;color:#FFFFFF;font:700 16px Inter,sans-serif;cursor:pointer">Create event</button>
+      </form>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { view: 'events', eventId: 'summit', tab: 'overview', showCreate: false, newName: '', created: null, justCreated: false, copied: false, rating: 'All', confirm: null, revoked: [] };
+  }
+  renderVals() {
+    const s = this.state;
+    const PILL = { Live: ['#DCFCE7', '#14532D'], Upcoming: ['#DBEAFE', '#1E3A8A'], Ended: ['#E2E8F0', '#334155'] };
+    const R = { Hot: ['#FFEDD5', '#9A3412'], Warm: ['#FEF9C3', '#854D0E'], Cold: ['#E0F2FE', '#075985'] };
+    const rows = [
+      ['Jane Doe', 'Northwind Labs', 'Hot', 'Amina K.', '11:05', ''], ['Kofi Mensah', 'Blue Delta', 'Warm', 'Amina K.', '10:58', ''],
+      ['Lea Martin', 'Fabrikam', 'Cold', 'Marc D.', '10:42', 'To fix: email rejected'], ['Ravi Patel', 'Contoso', 'Hot', 'Marc D.', '10:20', ''],
+      ['Sara Haddad', 'Tailspin', 'Warm', 'Ines R.', '09:47', ''], ['Tom Becker', 'Litware', 'Hot', 'Sara H.', '09:31', ''],
+      ['Ama Owusu', 'Wingtip', 'Warm', 'Kofi M.', '09:12', 'To fix: last name missing'], ['Li Wei', 'Adventure Works', 'Cold', 'Ines R.', '08:55', '']
+    ];
+    const data = {
+      summit: { name: 'Demo Summit 2027', dates: '4–5 Mar 2027', status: 'Live', leads: 214, hot: 58, errors: 2, link: 'https://capture.example.com/j/7Kq2xR9m',
+        hours: [['8h', 6], ['9h', 18], ['10h', 34], ['11h', 41], ['12h', 22], ['13h', 15], ['14h', 29], ['15h', 31], ['16h', 18]],
+        scanners: [['Amina K.', 61], ['Marc D.', 48], ['Ines R.', 39], ['Kofi M.', 33], ['Sara H.', 21], ['Tom B.', 12]],
+        phones: [['Amina K.', 'iPhone', '2 min ago'], ['Marc D.', 'Android', '5 min ago'], ['Ines R.', 'iPhone', '12 min ago'], ['Kofi M.', 'Android', 'Not synced for 2 h'], ['Sara H.', 'iPhone', '30 min ago'], ['Tom B.', 'Android', '1 h ago']] },
+      openday: { name: 'Open Day Nairobi', dates: '12 Feb 2027', status: 'Ended', leads: 96, hot: 30, errors: 0, link: 'Expired at the end of the event',
+        hours: [['9h', 4], ['10h', 12], ['11h', 20], ['12h', 18], ['13h', 14], ['14h', 16], ['15h', 12]],
+        scanners: [['Amina K.', 40], ['Marc D.', 31], ['Ines R.', 25]],
+        phones: [['Amina K.', 'iPhone', '12 Feb, 17:40'], ['Marc D.', 'Android', '12 Feb, 17:12'], ['Ines R.', 'iPhone', '12 Feb, 16:58']] },
+      roadshow: { name: 'Roadshow Abidjan', dates: '18 Mar 2027', status: 'Upcoming', leads: 0, hot: 0, errors: 0, link: 'https://capture.example.com/j/Pz4mW2cd', hours: [], scanners: [], phones: [] }
+    };
+    if (s.created) data.created = { name: s.created, dates: '2 Apr 2027', status: 'Upcoming', leads: 0, hot: 0, errors: 0, link: 'https://capture.example.com/j/Hn8sQ3vt', hours: [], scanners: [], phones: [] };
+    const order = (s.created ? ['created'] : []).concat(['summit', 'roadshow', 'openday']);
+    const events = order.map((id) => {
+      const d = data[id];
+      return { name: d.name, dates: d.dates, status: d.status, leads: String(d.leads), scanners: String(d.scanners.length), pillBg: PILL[d.status][0], pillFg: PILL[d.status][1],
+        open: () => this.setState({ view: 'event', eventId: id, tab: 'overview', justCreated: false, copied: false, confirm: null }) };
+    });
+    const d = data[s.eventId] || data.summit;
+    const ev = { name: d.name, dates: d.dates, status: d.status, link: d.link, pillBg: PILL[d.status][0], pillFg: PILL[d.status][1] };
+    const maxH = Math.max(1, ...d.hours.map((h) => h[1]));
+    const maxS = Math.max(1, ...d.scanners.map((x) => x[1]));
+    const tabs = [['overview', 'Overview'], ['leads', 'Leads · ' + d.leads], ['phones', 'Phones · ' + d.phones.length]].map(([id, label]) => {
+      const on = s.tab === id;
+      return { label, selected: on ? 'true' : 'false', line: on ? '#1D4ED8' : 'transparent', fg: on ? '#1D4ED8' : '#475569', pick: () => this.setState({ tab: id, confirm: null }) };
+    });
+    const hasLeads = d.leads > 0;
+    const leadRows = (s.eventId === 'openday' ? rows.slice(0, 5).map((r) => [r[0], r[1], r[2], r[3], '12 Feb', '']) : rows)
+      .filter((r) => s.rating === 'All' || r[2] === s.rating)
+      .map(([name, company, rating, scanner, time, err]) => ({ name, company, rating, scanner, time, rBg: R[rating][0], rFg: R[rating][1], status: err || 'Delivered', sColor: err ? '#B91C1C' : '#15803D' }));
+    const filters = ['All', 'Hot', 'Warm', 'Cold'].map((label) => {
+      const on = s.rating === label;
+      return { label, pressed: on ? 'true' : 'false', bg: on ? '#0F172A' : '#FFFFFF', fg: on ? '#FFFFFF' : '#0F172A', border: on ? '#0F172A' : '#CBD5E1', pick: () => this.setState({ rating: label }) };
+    });
+    const phones = d.phones.map(([name, device, sync], i) => {
+      const key = s.eventId + i;
+      const revoked = s.revoked.includes(key);
+      const late = sync.startsWith('Not synced');
+      return { name, device, sync, syncColor: late ? '#B45309' : '#334155', syncWeight: late ? '700' : '400',
+        showRevoke: !revoked && s.confirm !== key, showConfirm: !revoked && s.confirm === key, isRevoked: revoked,
+        ask: () => this.setState({ confirm: key }), cancel: () => this.setState({ confirm: null }),
+        revoke: () => this.setState({ revoked: [...s.revoked, key], confirm: null }) };
+    });
+    const onEvent = s.view === 'event';
+    const nav = (on) => [on ? '#EFF6FF' : 'transparent', on ? '#1D4ED8' : '#334155', on ? 'page' : 'false'];
+    const ne = nav(s.view !== 'crm'), nc = nav(s.view === 'crm');
+    return {
+      isEvents: s.view === 'events', isEvent: onEvent, isCrm: s.view === 'crm',
+      navEventsBg: ne[0], navEventsFg: ne[1], navEventsCurrent: ne[2], navCrmBg: nc[0], navCrmFg: nc[1], navCrmCurrent: nc[2],
+      goEvents: () => this.setState({ view: 'events', justCreated: false }), goCrm: () => this.setState({ view: 'crm' }),
+      events, ev, tabs, filters, phones, justCreated: s.justCreated,
+      showEmpty: onEvent && !hasLeads && s.tab !== 'phones',
+      showOverview: hasLeads && s.tab === 'overview', showLeads: hasLeads && s.tab === 'leads', showPhones: s.tab === 'phones',
+      kpis: [[String(d.leads), 'Leads', '#0F172A'], [String(d.hot), 'Hot', '#C2410C'], [String(d.leads - d.errors), 'Delivered to HubSpot', '#15803D'], [String(d.errors), 'To fix', d.errors ? '#B91C1C' : '#0F172A']].map(([value, label, color]) => ({ value, label, color })),
+      hours: d.hours.map(([label, v]) => ({ label, v: String(v), pct: Math.round((v / maxH) * 100) + '%' })),
+      byScanner: d.scanners.map(([name, v]) => ({ name, v: String(v), pct: Math.round((v / maxS) * 100) + '%' })),
+      crmLine: (d.leads - d.errors) + ' delivered · ' + d.errors + ' to fix in the app',
+      rows: leadRows, rowsNote: 'Sample of the ' + d.leads + ' leads. Only leads that reached the hub appear here.',
+      copy: () => this.setState({ copied: true }), copyLabel: s.copied ? 'Copied' : 'Copy link', copyBg: s.copied ? '#15803D' : '#1D4ED8',
+      showCreate: s.showCreate, openCreate: () => this.setState({ showCreate: true }), closeCreate: () => this.setState({ showCreate: false }),
+      setName: (e) => this.setState({ newName: e.target.value }),
+      create: (e) => { e.preventDefault(); this.setState({ showCreate: false, created: s.newName || 'Product Launch Lagos', view: 'event', eventId: 'created', tab: 'overview', justCreated: true, copied: false }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

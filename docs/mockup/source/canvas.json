@@ -1,0 +1,223 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "CheckIn.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "12 · Check-in mode (CA-43, CA-45)",
+      "w": 390,
+      "x": 2350,
+      "y": 1264
+    },
+    "Console.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "14 · Console — events, invitation link, leads, phones (CA-17, CA-79, CA-47, CA-80, CA-93)",
+      "w": 1440,
+      "x": 1520,
+      "y": 2528
+    },
+    "ConsoleSignIn.dc.html": {
+      "expand": "fill",
+      "h": 860,
+      "is_interactive": true,
+      "title": "13 · Console — sign in with a magic link (CA-83)",
+      "w": 1440,
+      "x": 0,
+      "y": 2528
+    },
+    "Contact.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "5 · Contact (CA-22, CA-24, CA-52)",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "Home.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "3 · Home (CA-32, CA-47)",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "LeadDetail.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "9 · Lead detail (CA-27, CA-32)",
+      "w": 390,
+      "x": 470,
+      "y": 1264
+    },
+    "Leads.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "8 · My leads (CA-27)",
+      "w": 390,
+      "x": 0,
+      "y": 1264
+    },
+    "Main.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "1 · Join the event (CA-79, CA-19)",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Permissions.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "2 · Set up the device (CA-75)",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Qualify.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "6 · Qualify + consent (CA-25, CA-26)",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "Saved.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "7 · Saved (CA-29)",
+      "w": 390,
+      "x": 2820,
+      "y": 0
+    },
+    "Scan.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "4 · Scan (CA-22, CA-24)",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "Settings.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "11 · Settings (CA-78, CA-53)",
+      "w": 390,
+      "x": 1410,
+      "y": 1264
+    },
+    "Stand.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "V2 · My stand (CA-18, CA-67)",
+      "w": 390,
+      "x": 1880,
+      "y": 1264
+    },
+    "Sync.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "10 · Sync (CA-30, CA-32, CA-34)",
+      "w": 390,
+      "x": 940,
+      "y": 1264
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-05T19:58:38Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "t1",
+    "t2",
+    "t3",
+    "n1",
+    "n2",
+    "n3"
+  ],
+  "notes": {
+    "n1": {
+      "fill": "blue",
+      "text": "How to read this mockup\n\n• Press Play on screen 1 and tap through: Join → Set up → Home → Scan → Contact → Qualify → Saved.\n• Console: press Play on screen 13 (sign in), then create an event, copy its link, open Leads and Phones.\n• Each frame title lists the Jira stories it covers. Frames marked V2 are not in the MVP.\n• Sample data is fictitious (example.com).",
+      "w": 460,
+      "x": 3300,
+      "y": 0
+    },
+    "n2": {
+      "fill": "teal",
+      "text": "MVP access principle (ADR-008)\n\n• Administrator: web console, magic link by email. No password. First administrator created by our team for each pilot.\n• Scanner: opens the event invitation link, types a name. 15-min access token + revocable refresh token bound to the phone. Works offline.\n• Salesforce customers also follow leads in Salesforce dashboards (CA-48).",
+      "w": 460,
+      "x": 3300,
+      "y": 700
+    },
+    "n3": {
+      "fill": "orange",
+      "text": "States the build must cover\n\n• Empty: no lead yet, no network at first launch.\n• Loading: syncing.\n• Errors: camera denied, invitation expired or revoked, lead rejected by the CRM, storage full.\n• iPhone: no background sync, so sync runs on app open, on network return and on the Sync now button.",
+      "w": 440,
+      "x": 2820,
+      "y": 1264
+    },
+    "t1": {
+      "kind": "title1",
+      "maxW": 3210,
+      "text": "Scan app (Angular PWA) — capture flow",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "t2": {
+      "kind": "title1",
+      "maxW": 2740,
+      "text": "Scan app — leads, sync, settings (V2 screens on the right)",
+      "w": 240,
+      "x": 0,
+      "y": 964
+    },
+    "t3": {
+      "kind": "title1",
+      "maxW": 2960,
+      "text": "Web console (MVP) — create the event, share the link, follow the leads",
+      "w": 240,
+      "x": 0,
+      "y": 2228
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Permissions.dc.html",
+    "Home.dc.html",
+    "Scan.dc.html",
+    "Contact.dc.html",
+    "Qualify.dc.html",
+    "Saved.dc.html",
+    "Leads.dc.html",
+    "LeadDetail.dc.html",
+    "Sync.dc.html",
+    "Settings.dc.html",
+    "Stand.dc.html",
+    "CheckIn.dc.html",
+    "ConsoleSignIn.dc.html",
+    "Console.dc.html"
+  ],
+  "pages": [],
+  "title": "CaptureAnywhere — Maquette cliquable de l'application de scan"
+}

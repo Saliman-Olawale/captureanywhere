@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My stand</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#1D4ED8;text-decoration:none}a:hover{color:#1E3A8A}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #93C5FD;outline-offset:2px}
+</style>
+</helmet>
+<div style="width:390px;height:844px;background:#F6F7F9;font-family:Inter,system-ui,sans-serif;color:#0F172A;display:flex;flex-direction:column;overflow:hidden">
+  <div style="display:flex;align-items:center;gap:6px;padding:20px 16px 8px">
+    <a href="Settings.dc.html" aria-label="Back to settings" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#0F172A">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    </a>
+    <div>
+      <h1 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:22px">Acme Robotics · B12</h1>
+      <div style="font-size:13px;color:#475569">You are the stand admin</div>
+    </div>
+  </div>
+
+  <div style="flex:1;overflow-y:auto;padding:4px 20px 24px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;align-items:center;justify-content:space-between;background:#DCFCE7;border-radius:12px;padding:12px 14px;color:#14532D">
+      <span style="font-size:14px;font-weight:700">Stand pass active</span>
+      <span style="font-size:13px">Unlimited scanners</span>
+    </div>
+
+    <section style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:16px;display:flex;gap:14px;align-items:center">
+      <div role="img" aria-label="Team invitation QR code (placeholder)" style="width:96px;height:96px;flex-shrink:0;border-radius:10px;border:2px dashed #94A3B8;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#475569;text-align:center">Team QR</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="font-weight:700;font-size:15px">Add a teammate</div>
+        <div style="font-size:13px;line-height:1.45;color:#475569">They scan this code with their phone and join as scanner. No account to create.</div>
+        <button type="button" style="align-self:flex-start;height:40px;padding:0 14px;border-radius:10px;border:1px solid #CBD5E1;background:#FFFFFF;font:600 14px Inter,sans-serif;color:#0F172A;cursor:pointer">Copy invite link</button>
+      </div>
+    </section>
+
+    <section style="display:flex;flex-direction:column;gap:8px">
+      <h2 style="margin:0;font-size:16px">Devices</h2>
+      <div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;display:flex;flex-direction:column">
+        <sc-for list="{{ devices }}" as="d" hint-placeholder-count="3">
+          <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid #F1F5F9">
+            <div style="flex:1">
+              <div style="font-weight:600;font-size:14px">{{ d.who }}</div>
+              <div style="font-size:12px;color:{{ d.color }}">{{ d.detail }}</div>
+            </div>
+            <sc-if value="{{ d.canRevoke }}" hint-placeholder-val="{{ true }}">
+              <button type="button" onClick="{{ d.revoke }}" style="height:40px;padding:0 12px;border-radius:10px;border:1px solid #FECACA;background:#FFFFFF;color:#B91C1C;font:600 13px Inter,sans-serif;cursor:pointer">Revoke</button>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+      <div style="font-size:12px;color:#475569;line-height:1.45">Lost phone? Revoke it: its access ends within 15 minutes at most (access token lifetime). Leads it had not synced can no longer be sent.</div>
+    </section>
+
+    <section style="display:flex;flex-direction:column;gap:8px">
+      <h2 style="margin:0;font-size:16px">Where do our leads go?</h2>
+      <div role="radiogroup" aria-label="Lead destination" style="display:flex;flex-direction:column;gap:8px">
+        <sc-for list="{{ dests }}" as="o" hint-placeholder-count="3">
+          <button type="button" role="radio" aria-checked="{{ o.checked }}" onClick="{{ o.pick }}" style="text-align:left;display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:14px;border:2px solid {{ o.border }};background:#FFFFFF;font-family:Inter,sans-serif;color:#0F172A;cursor:pointer">
+            <span style="width:20px;height:20px;border-radius:10px;border:2px solid {{ o.border }};background:{{ o.dot }};flex-shrink:0;margin-top:1px"></span>
+            <span style="display:flex;flex-direction:column;gap:2px">
+              <span style="font-size:14px;font-weight:700">{{ o.title }}</span>
+              <span style="font-size:12px;line-height:1.45;color:#475569">{{ o.text }}</span>
+            </span>
+          </button>
+        </sc-for>
+      </div>
+    </section>
+
+    <button type="button" style="height:48px;border-radius:12px;border:1px solid #CBD5E1;background:#FFFFFF;font:600 15px Inter,sans-serif;color:#0F172A;cursor:pointer">Export our leads (CSV)</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { revoked: [], dest: 'host' }; }
+  renderVals() {
+    const s = this.state;
+    const devices = [
+      ['Amina K. · this iPhone', 'Active now', false],
+      ['Marc D. · Android', 'Last sync 10:58', true],
+      ['Ines R. · iPhone', 'Last sync yesterday', true]
+    ].map(([who, detail, can], i) => {
+      const off = s.revoked.includes(i);
+      return { who, detail: off ? 'Revoked' : detail, color: off ? '#B91C1C' : '#475569', canRevoke: can && !off, revoke: () => this.setState({ revoked: [...s.revoked, i] }) };
+    });
+    const opts = [
+      ['host', "Organiser's Salesforce (default)", 'Leads go to the event org, linked to the event Campaign. The organiser shares them with you.'],
+      ['hubspot', 'Our own HubSpot', 'Connect your HubSpot account once. Planned: CA-41 (Could).'],
+      ['csv', 'CSV export only', 'No CRM: download your leads at any time.']
+    ];
+    const dests = opts.map(([id, title, text]) => {
+      const on = s.dest === id;
+      return { title, text, checked: on ? 'true' : 'false', border: on ? '#1D4ED8' : '#E2E8F0', dot: on ? '#1D4ED8' : '#FFFFFF', pick: () => this.setState({ dest: id }) };
+    });
+    return { devices, dests };
+  }
+}
+</script>
+</body>
+</html>
