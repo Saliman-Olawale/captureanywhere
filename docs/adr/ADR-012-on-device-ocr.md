@@ -1,6 +1,6 @@
 # ADR-012: Read business cards on the phone, offline, with Tesseract.js
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-08
 - **Deciders:** Olawalé Saliman (Lead Developer, approver)
 - **Informed:** Esther Muthiora (Business Analyst & PM)
