@@ -1,6 +1,6 @@
 # ADR-005: Store captures offline in an encrypted IndexedDB queue and sync on app events
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-08
 - **Deciders:** Olawalé Saliman (Lead Developer, approver)
 - **Informed:** Esther Muthiora (Business Analyst & PM)
