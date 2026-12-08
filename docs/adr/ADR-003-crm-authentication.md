@@ -1,6 +1,6 @@
 # ADR-003: Connect the hub to each CRM with server-side credentials; no CRM credentials on devices
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-08
 - **Deciders:** Olawalé Saliman (Lead Developer, approver)
 - **Informed:** Esther Muthiora (Business Analyst & PM)
