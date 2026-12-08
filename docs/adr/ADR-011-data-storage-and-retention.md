@@ -1,6 +1,6 @@
 # ADR-011: Store hub data in PostgreSQL with encrypted secrets and limited retention of personal data
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-08
 - **Deciders:** Olawalé Saliman (Lead Developer, approver)
 - **Informed:** Esther Muthiora (Business Analyst & PM)
