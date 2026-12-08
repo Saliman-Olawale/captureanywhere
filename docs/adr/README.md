@@ -19,15 +19,15 @@ ADRs are written **when the decision is taken, before the code that depends on i
 |---|---|---|---|
 | ADR-001 | Use an external Capture Hub rather than a 100% Salesforce solution | Accepted | CA-62 |
 | ADR-002 | Use a hexagonal (ports and adapters) architecture in the hub | Accepted | CA-63 |
-| ADR-003 | Connect the hub to each CRM with server-side credentials; no CRM credentials on devices | Proposed | CA-64 |
-| ADR-004 | Make sync idempotent with a client-generated capture id, used as an External ID in the CRM | Proposed | CA-65 |
-| ADR-005 | Store captures offline in an encrypted IndexedDB queue and sync on app events | Proposed | CA-66 |
+| ADR-003 | Connect the hub to each CRM with server-side credentials; no CRM credentials on devices | Accepted | CA-64 |
+| ADR-004 | Make sync idempotent with a client-generated capture id, used as an External ID in the CRM | Accepted | CA-65 |
+| ADR-005 | Store captures offline in an encrypted IndexedDB queue and sync on app events | Accepted | CA-66 |
 | ADR-006 | Choose the technology stack (PWA, hub, database) | Accepted | CA-68 |
 | ADR-007 | Host the PWA, hub and database on free tiers | Accepted | CA-69 |
-| ADR-008 | Sign in administrators with a magic link and scanners with an event invitation link | Proposed | CA-82 |
-| ADR-009 | Keep a simple domain model (organisation, event, scanner, capture) | Proposed | CA-92 |
-| ADR-010 | Put the scan app and the web console in one Angular workspace (`web/`) | Proposed | CA-97 |
-| ADR-011 | Store hub data in PostgreSQL with encrypted secrets and limited retention of personal data | Proposed | CA-98 |
-| ADR-012 | Read business cards on the phone, offline, with Tesseract.js | Proposed | CA-99 |
+| ADR-008 | Sign in administrators with a magic link and scanners with an event invitation link | Accepted | CA-82 |
+| ADR-009 | Keep a simple domain model (organisation, event, scanner, capture) | Accepted | CA-92 |
+| ADR-010 | Put the scan app and the web console in one Angular workspace (`web/`) | Accepted | CA-97 |
+| ADR-011 | Store hub data in PostgreSQL with encrypted secrets and limited retention of personal data | Accepted | CA-98 |
+| ADR-012 | Read business cards on the phone, offline, with Tesseract.js | Accepted | CA-99 |
 
 Update this index in the same pull request as the ADR it lists.
