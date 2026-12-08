@@ -1,6 +1,6 @@
 # ADR-004: Make sync idempotent with a client-generated capture id, used as an External ID in the CRM
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-08
 - **Deciders:** Olawalé Saliman (Lead Developer, approver)
 - **Informed:** Esther Muthiora (Business Analyst & PM)
