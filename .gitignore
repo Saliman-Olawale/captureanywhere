@@ -11,8 +11,8 @@ hub/target/
 
 # Angular / Node
 node_modules/
-app/dist/
-app/.angular/
+web/dist/
+web/.angular/
 npm-debug.log*
 
 # Salesforce CLI
