@@ -1,6 +1,6 @@
 # ADR-010: Put the scan app and the web console in one Angular workspace (`web/`)
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-06
 - **Deciders:** Olawalé Saliman (Lead Developer, approver)
 - **Informed:** Esther Muthiora (Business Analyst & PM)
