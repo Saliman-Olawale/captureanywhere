@@ -1,0 +1,376 @@
+# Sprint 1 test cases
+
+Test specification for the Sprint 1 stories. It is the test design part of the Sprint 1 test plan (CA-100): the plan, `docs/test-plan-s1.md` (to be added), holds the approach and the entry and exit criteria, and links here for the cases.
+
+- **Sprint:** S1 · Send a capture to the CRM and app foundations (19/12/2026 → 01/01/2027)
+- **Stories:** CA-12, CA-14, CA-15, CA-31, CA-35, CA-36, CA-37, CA-38, CA-40, CA-72, CA-84
+- **Test basis:** the Gherkin acceptance criteria and technical notes of each story in Jira, ADR-002 to ADR-005, ADR-008, ADR-009, ADR-011, [`data-model.md`](data-model.md)
+- **Author:** Olawalé Saliman · **Review:** 18/12/2026, with Esther Muthiora for the business expected results
+
+## 1. Conventions
+
+**Test case ID:** `TC-<story>-<seq>`, for example `TC-37-05`. An ID is unique, never reused and never renumbered. A removed case keeps its ID with the status *Withdrawn*. There is no Jira ticket per test case: the story is the Jira item.
+
+**Where the ID appears:**
+
+- automated test: in the test name, for example `@DisplayName("TC-37-05 201 captures are sent in 2 requests")` (JUnit), `it('TC-72-01 ...')` (Angular), or the Apex test method comment;
+- manual test: in the checklist recorded in `docs/test-reports/` (one file per story and run, with date, tester, result and evidence).
+
+**Test levels (ISTQB):**
+
+| Code | Level | Example |
+|---|---|---|
+| CT | Component test (unit) | JUnit on a domain class, Angular service test |
+| CIT | Component integration test | Spring Boot test with Testcontainers PostgreSQL and WireMock as Salesforce; Angular TestBed with the router |
+| ST | System test | The running hub end to end with a stubbed CRM; the built PWA in a browser |
+| SIT | System integration test | The hub against the real Salesforce org; Apex or Flow tests in the org |
+| AT | Acceptance test | Manual check on the real org or on a real phone |
+
+**Techniques:** EP (equivalence partitioning), BVA (boundary value analysis), DT (decision table), STT (state transition testing), CL (checklist-based testing), ST-smoke (smoke test), EG (error guessing).
+
+**Mode:** Auto (runs in CI) or Manual.
+
+**Status:** *Ready* (expected result known), or *OQ-nn* (blocked by an open question: the expected result is not decided yet, see section 13).
+
+**Test data rules:** fictitious people only, emails on `@example.com`, phone numbers in the fictitious range `+1 202 555 01xx`. Never real attendee data, never secrets in test code (CLAUDE.md).
+
+## 2. CA-12 · Prepare the Salesforce org
+
+Test conditions: org edition and package, EventSpark prerequisites, user permissions, test event and Delegates, SFDX connection, CI secret, integration user.
+
+All cases: technique **CL**, level **AT**, mode **Manual**, result recorded in `docs/test-reports/s1-CA-12.md`.
+
+| ID | Test case | Preconditions / data | Expected result | Trace | Status |
+|---|---|---|---|---|---|
+| TC-12-01 | Org edition | Org `ca-dev` | Setup › Company Information shows Developer Edition; Agentforce and Data 360 are available | Given | Ready |
+| TC-12-02 | EventSpark installed | — | Setup › Installed Packages lists EventSpark with namespace `evsprk`; the version is recorded in the report | When | Ready |
+| TC-12-03 | My Domain | — | My Domain is deployed | Prerequisites | Ready |
+| TC-12-04 | Enhanced Email and Email Tracking | — | Enhanced Email on; "Enable Email Tracking" ticked | Prerequisites | Ready |
+| TC-12-05 | Content Deliveries and Public Links | — | Feature enabled for users | Prerequisites | Ready |
+| TC-12-06 | Email-to-Case | — | "Enable Email-to-Case" ticked | Prerequisites | Ready |
+| TC-12-07 | Email Deliverability | — | Access level = All email | Prerequisites | Ready |
+| TC-12-08 | Lead Mobile field | — | Lead.MobilePhone visible for the System Administrator profile | Prerequisites | Ready |
+| TC-12-09 | Developer user permissions | Developer user | EventSpark System Administrator and EventSpark Ops Center Access assigned; Marketing User ticked; Import Custom Objects granted | Then (permission sets) | Ready |
+| TC-12-10 | Test event with 20 Delegates | One test Event/Function | Exactly 20 Delegates linked to the test event (report or SOQL count) | And (20 Delegates) | Ready |
+| TC-12-11 | Test data hygiene | All records created by the team | Every Delegate, Contact and Lead email created by the team ends with `@example.com` (SOQL check) | CLAUDE.md data rule | Ready |
+| TC-12-12 | Registration credits | Before importing | The import status of the 20 Delegates is chosen knowingly: each Delegate at *Completed*, *Attended* or *Walk-In* uses 1 EventSpark registration credit. The number of credits used is recorded | Risk | Ready |
+| TC-12-13 | SFDX project connected | `salesforce/` project, alias `ca-dev` | `sf org display --target-org ca-dev` shows a connected org; a `sf project deploy validate` of the project succeeds | And (SFDX) | Ready |
+| TC-12-14 | CI secret | GitHub secret `SF_CI_AUTH_URL` | The `salesforce` CI job logs in to the org; the secret value never appears in the job log | Decision 30/11 | Ready |
+| TC-12-15 | Integration user | ADR-003 | A dedicated integration user exists, has only the integration permission set (CA-36), and is the Run As user of the External Client App | ADR-003, CA-100 scope | Ready |
+| TC-12-16 | No secret in Git | Repository | `git ls-files` shows no auth URL, `.env` or `.sfdx`/`.sf` folder; `.gitignore` covers them | CLAUDE.md | Ready |
+
+## 3. CA-14 · Capture Hub skeleton
+
+Test conditions: start-up, health, OpenAPI contract, Flyway migrations, hexagonal structure, CI.
+
+| ID | Test case | Technique | Level | Mode | Preconditions / data | Expected result | Trace | Status |
+|---|---|---|---|---|---|---|---|---|
+| TC-14-01 | The hub starts with PostgreSQL | ST-smoke | CIT | Auto | Testcontainers PostgreSQL | The Spring context loads without error | Given / When | Ready |
+| TC-14-02 | Health endpoint UP | ST-smoke | CIT | Auto | Hub started | `GET /actuator/health` → 200 with `"status":"UP"` | Then UP | Ready |
+| TC-14-03 | Health endpoint with the database down | EP | CIT | Auto | Database container stopped after start-up | `GET /actuator/health` → 503 with `"status":"DOWN"` | EG | Ready |
+| TC-14-04 | OpenAPI documentation served | ST-smoke | CIT | Auto | Hub started | `GET /v3/api-docs` → 200, valid OpenAPI JSON; `/swagger-ui.html` serves the UI | And OpenAPI | Ready |
+| TC-14-05 | Migrations applied on an empty database | ST-smoke | CIT | Auto | Empty database | `flyway_schema_history` lists every script with success; the tables of `data-model.md` exist | And migrations | Ready |
+| TC-14-06 | Restart on a migrated database | STT | CIT | Auto | Database already migrated | The hub starts; no script is applied again | EG | Ready |
+| TC-14-07 | Edited migration script | EG | CIT | Auto | An applied script changed after it ran | Start-up fails with a Flyway validation error (checksum mismatch) | EG | Ready |
+| TC-14-08 | Hexagonal dependency rule | CL | CT | Auto | Packages `domain`, `application`, `adapters` | `domain` depends on neither `adapters`, Spring nor JPA (for example with an ArchUnit rule) | ADR-002 | Ready |
+| TC-14-09 | No secret in start-up logs | EG | CIT | Auto | Database password set by environment variable | The start-up log never contains the password | CLAUDE.md | Ready |
+| TC-14-10 | Hub CI job | ST-smoke | ST | Auto | `hub/pom.xml` exists | The `hub` CI job runs `./mvnw -B -ntp verify` (it no longer skips) and is green | CI | Ready |
+
+## 4. CA-15 · Capture application skeleton (PWA)
+
+Test conditions: manifest, service worker, offline start, installation on Android and iPhone, updates, CI.
+
+| ID | Test case | Technique | Level | Mode | Preconditions / data | Expected result | Trace | Status |
+|---|---|---|---|---|---|---|---|---|
+| TC-15-01 | Web app manifest | CL | CT | Auto | `ng build scan` output | `manifest.webmanifest` has `name`, `short_name`, `start_url`, `display: standalone`, 192 px and 512 px icons | Installable | Ready |
+| TC-15-02 | Service worker generated | ST-smoke | CT | Auto | `ng build scan` output | `ngsw-worker.js` and `ngsw.json` are present; the app shell is in the asset groups | Works offline | Ready |
+| TC-15-03 | First visit caches the shell | ST-smoke | ST | Manual | Production build served over HTTPS or localhost | After the first visit, the service worker is active and the shell files are in Cache Storage (browser DevTools) | Given opened once | Ready |
+| TC-15-04 | Offline start on Android | ST-smoke | AT | Manual | Android phone, Chrome; app opened once with network, then installed | Network off (airplane mode) → the app opens from the home screen and shows its home screen | Then (Gherkin) | Ready |
+| TC-15-05 | Offline start on iPhone | ST-smoke | AT | Manual | iPhone, Safari; Add to Home Screen | Same as TC-15-04 | Then (Gherkin) | Ready |
+| TC-15-06 | Never opened online | EP | ST | Manual | New browser profile, network off, first visit | The app cannot load (browser offline page): documents the precondition "opened once with network" | Given (invalid partition) | Ready |
+| TC-15-07 | New version deployed | STT | ST | Manual | Version N cached; version N+1 deployed | After reopening with network, the app runs version N+1 at the latest on the next start; never a blank screen | EG | Ready |
+| TC-15-08 | Install offered on Android | ST-smoke | AT | Manual | Chrome on Android | Chrome offers to install the app | When add to home screen | Ready |
+| TC-15-09 | Web CI job | ST-smoke | ST | Auto | `web/package-lock.json` exists | The `web` CI job runs `ng test` and `ng build scan` and is green | CI | Ready |
+
+## 5. CA-31 · Make the synchronisation API idempotent
+
+Test conditions: first reception, identical resend, edited resend, resend after delivery or error, mixed batch, concurrency, ownership, input validation, transaction, logs.
+
+**Capture states in the hub** (state names to be fixed by the data contract, CA-16):
+
+| Current state | Event | Next state | Side effect |
+|---|---|---|---|
+| (none) | New capture X received | RECEIVED | 1 `capture` row + 1 `outbox` row |
+| RECEIVED | Same X, same content | RECEIVED | Nothing new; same result |
+| RECEIVED | Same X, edited content | RECEIVED | Row updated; one pending send with the latest content |
+| RECEIVED | Outbox sent, CRM OK | IN_CRM | `crm_record_id` stored |
+| RECEIVED | Outbox sent, record refused by the CRM | ERROR | Error message stored |
+| IN_CRM | Same X, same content | IN_CRM | No CRM call |
+| IN_CRM | Same X, edited content | RECEIVED | Row updated; new outbox row; CRM upsert updates the same record |
+| ERROR | Same X, corrected content | RECEIVED | New outbox row |
+
+| ID | Test case | Technique | Level | Mode | Preconditions / data | Expected result | Trace | Status |
+|---|---|---|---|---|---|---|---|---|
+| TC-31-01 | New capture | STT | CIT | Auto | Empty database; batch with X | Result for X = RECEIVED; 1 `capture` row; 1 `outbox` row | Given received | Ready |
+| TC-31-02 | Identical batch sent again | STT | CIT | Auto | X already RECEIVED | Same result for X as the first answer; still 1 row; no new outbox row | Scenario (hub) | Ready |
+| TC-31-03 | Lost answer, end to end | STT | ST | Auto | WireMock as Salesforce; X sent, answer dropped by the client, X sent again, outbox processed | Database: 1 row for X. Salesforce stub: every upsert for X uses the same `Client_Capture_Id__c`, so a single CRM record | Scenario (DB and CRM) | Ready |
+| TC-31-04 | Edited before delivery | STT | CIT | Auto | X RECEIVED, then X with a new phone number | 1 row with the new content; one pending send, with the latest content | ADR-004 | Ready |
+| TC-31-05 | Edited after delivery | STT | ST | Auto | X IN_CRM, then X edited | Row updated; new outbox row; CRM upsert answers `created: false` on the same record | ADR-004 | Ready |
+| TC-31-06 | Identical resend after delivery | STT | ST | Auto | X IN_CRM | Result IN_CRM; no new CRM call | ADR-004 | Ready |
+| TC-31-07 | Corrected after an error | STT | ST | Auto | X in ERROR, then X with corrected content | X back to RECEIVED, then IN_CRM after the send | ADR-005 errors | Ready |
+| TC-31-08 | Unchanged resend after an error | STT | CIT | Auto | X in ERROR, same content | Result ERROR again; no new CRM call | ADR-005 errors | OQ-01 |
+| TC-31-09 | Mixed batch | EP | CIT | Auto | X known + Y new | X: same result as before; Y: RECEIVED; 2 rows in total | Scenario | Ready |
+| TC-31-10 | Same id twice in one batch | EP | CIT | Auto | Batch with X (content A) and X (content B) | — | EG | OQ-02 |
+| TC-31-11 | Concurrent identical requests | EG | CIT | Auto | Two parallel requests with X | 1 row; both answers succeed with the same result; never a 500 from the unique constraint | Scenario | Ready |
+| TC-31-12 | Id owned by another event | EG | CIT | Auto | X belongs to event E1; X sent for event E2 | X refused for E2; the E1 row is unchanged (no cross-event or cross-organisation overwrite) | ADR-009 | Ready |
+| TC-31-13 | Invalid `clientCaptureId` | EP | CT | Auto | Missing, empty, not a UUID (`abc`), UUID with braces | The capture is refused with a validation error; the other captures of the batch are processed | Input validation | Ready |
+| TC-31-14 | Upper-case UUID | EP | CIT | Auto | X received in lower case, then the same UUID in upper case | Treated as the same capture (id normalised to lower case) | ADR-004 | OQ-03 |
+| TC-31-15 | Empty batch | BVA | CT | Auto | `[]` | — | Input validation | OQ-04 |
+| TC-31-16 | Batch size limit | BVA | CIT | Auto | 200 and 201 captures | 200 accepted; 201: — | ADR-005 (batches ≤ 200) | OQ-04 |
+| TC-31-17 | Atomic save | EG | CIT | Auto | Outbox insert forced to fail | The capture is not saved either (rollback); a resend then succeeds | ADR-004 outbox | Ready |
+| TC-31-18 | No personal data in logs | EG | CIT | Auto | X with name, email, phone | Logs contain `clientCaptureId`; never the name, email or phone | CLAUDE.md, ADR-011 | Ready |
+
+## 6. CA-35 · Connect the hub to Salesforce with OAuth
+
+Test conditions: token request, cache, renewal, wrong or missing secret, revoked app, missing permission, network errors, secrets.
+
+**Decision table (token):**
+
+| Rule | Secret | App enabled | Token state | Expected |
+|---|---|---|---|---|
+| R1 | valid | yes | none | Token obtained; calls run as the integration user |
+| R2 | valid | yes | cached, valid | Token reused, no new token request |
+| R3 | valid | yes | expired (401) | New token, call retried once |
+| R4 | wrong or missing | – | – | Degraded mode; Salesforce adapter DOWN |
+| R5 | valid | no (revoked) | – | Token refused; adapter DOWN; captures kept |
+
+| ID | Test case | Technique | Level | Mode | Preconditions / data | Expected result | Trace | Status |
+|---|---|---|---|---|---|---|---|---|
+| TC-35-01 | Token request shape | DT R1 | CIT | Auto | WireMock token endpoint | `POST https://<my-domain>/services/oauth2/token` with `grant_type=client_credentials`, client id and secret in the body, over HTTPS | Scenario 1 | Ready |
+| TC-35-02 | Token obtained on the real org | DT R1 | SIT | Manual | External Client App, integration user | Token returned; a test `Lead_Capture__c` created through the hub has the integration user as CreatedBy | Scenario 1 | Ready |
+| TC-35-03 | Token cached | DT R2 | CIT | Auto | Two API calls in a row | One token request only | Scenario 1 | Ready |
+| TC-35-04 | Expired token renewed | DT R3 | CIT | Auto | API answers 401 `INVALID_SESSION_ID`, then OK | New token requested; the call is retried once and succeeds | Scenario 1 (renewal) | Ready |
+| TC-35-05 | New token also refused | DT R3 | CIT | Auto | API answers 401 twice | No endless loop: captures stay pending in the outbox; adapter DOWN | EG | Ready |
+| TC-35-06 | Wrong secret at start-up | DT R4 | CIT | Auto | Wrong secret | The hub starts; `/actuator/health` shows the Salesforce component DOWN; captures are still received | Scenario 2 | Ready |
+| TC-35-07 | Missing secret | DT R4 | CIT | Auto | Environment variable absent | Same as TC-35-06; a clear log message without any secret value | Scenario 2 | Ready |
+| TC-35-08 | Recovery after correction | STT | CIT | Auto | Wrong secret, then right secret and restart | Salesforce component UP; pending captures are sent | Scenario 2 | Ready |
+| TC-35-09 | App revoked in Salesforce | DT R5 | SIT | Manual | External Client App disabled | Token refused; adapter DOWN; no capture lost | ADR-003 tests | Ready |
+| TC-35-10 | Credentials of another org | DT R4 | CIT | Auto | Credentials not valid for the configured My Domain | Token refused; adapter DOWN | ADR-003 tests | Ready |
+| TC-35-11 | Integration user lacks a permission | EG | SIT | Manual | Permission on `Lead_Capture__c` removed | Each record comes back with an access error; captures are not lost; the Salesforce message is stored | ADR-003 tests | OQ-05 |
+| TC-35-12 | Token endpoint timeout or 5xx | EP | CIT | Auto | WireMock delay or 503 | Temporary error: captures stay pending and are retried later | EG | Ready |
+| TC-35-13 | Secrets never exposed | EG | CIT | Auto | DEBUG log level | Client secret and access token never appear in logs or in the health output | Technical notes | Ready |
+
+## 7. CA-36 · Create the capture data model in Salesforce
+
+Test conditions: deployment, fields, External ID uniqueness, lookups, upsert, least privilege, V2 exclusions.
+
+| ID | Test case | Technique | Level | Mode | Preconditions / data | Expected result | Trace | Status |
+|---|---|---|---|---|---|---|---|---|
+| TC-36-01 | Metadata deploys | ST-smoke | SIT | Auto | `salesforce/` metadata | `sf project deploy validate` succeeds; the `salesforce` CI job is green | When deploy | Ready |
+| TC-36-02 | Fields present | CL | SIT | Manual | Object Manager | `Lead_Capture__c` has every field of the story notes with the expected type | Then object | Ready |
+| TC-36-03 | External ID settings | CL | SIT | Manual | `Client_Capture_Id__c` | External ID and Unique ticked; case sensitivity setting recorded | Then External ID | Ready |
+| TC-36-04 | Duplicate External ID refused | EP | SIT | Auto (Apex) | Insert two records with the same id | Second insert fails with `DUPLICATE_VALUE` | Then External ID | Ready |
+| TC-36-05 | Same id, different case | EP | SIT | Auto (Apex) | Same UUID in lower and upper case | Treated as a duplicate | ADR-004 | OQ-03 |
+| TC-36-06 | Lookups available | CL | SIT | Manual | Lead, Contact, Campaign | `Lead__c`, `Contact__c`, `Campaign__c` exist and accept a record id | And relationships | Ready |
+| TC-36-07 | Upsert creates then updates | STT | SIT | Auto | REST upsert twice on the same id, as the integration user | First answer `created: true`, second `created: false`, same Salesforce Id | ADR-004 | Ready |
+| TC-36-08 | Least-privilege permission set | CL | SIT | Manual | Integration permission set | Exactly: `Lead_Capture__c` Read, Create, Edit (no Delete, no View All, no Modify All); Read on Lead, Contact, Campaign; Create on CampaignMember | And permission set, ADR-003 | Ready |
+| TC-36-09 | Rights outside the set refused | EP | SIT | Manual | As the integration user | Deleting a `Lead_Capture__c` or reading an Opportunity is refused | And permission set | Ready |
+| TC-36-10 | Field-level security | CL | SIT | Manual | Integration permission set | Edit access on every field the hub writes, consent fields included | And permission set | Ready |
+| TC-36-11 | No V2 metadata | CL | SIT | Manual | `salesforce/` metadata | No Delegate lookup and no stand field in the MVP metadata | V2 note | Ready |
+
+## 8. CA-37 · Send captures in batches (upsert)
+
+Test conditions: batch size boundaries, request shape, one status per capture, partial failure, total failure, edits, logs.
+
+| ID | Test case | Technique | Level | Mode | Preconditions / data | Expected result | Trace | Status |
+|---|---|---|---|---|---|---|---|---|
+| TC-37-01 | 0 pending captures | BVA | CIT | Auto | Empty outbox | No HTTP call | EG | Ready |
+| TC-37-02 | 1 capture | BVA | CIT | Auto | 1 pending | 1 request with 1 record | Scenario 1 | Ready |
+| TC-37-03 | 199 captures | BVA | CIT | Auto | 199 pending | 1 request with 199 records | Scenario 1 | Ready |
+| TC-37-04 | 200 captures | BVA | CIT | Auto | 200 pending | 1 request with 200 records | Scenario 1 | Ready |
+| TC-37-05 | 201 captures | BVA | CIT | Auto | 201 pending | 2 requests: 200, then 1 | ADR-004 tests | Ready |
+| TC-37-06 | 250 captures | BVA | CIT | Auto | 250 pending | 2 requests: 200, then 50 | Scenario 1 | Ready |
+| TC-37-07 | 400 and 401 captures | BVA | CIT | Auto | 400, then 401 pending | 400 → 2 requests; 401 → 3 requests (200, 200, 1) | EG | Ready |
+| TC-37-08 | Request shape | CL | CIT | Auto | WireMock request matching | `PATCH .../composite/sobjects/Lead_Capture__c/Client_Capture_Id__c`, body with `allOrNone: false`, each record typed `Lead_Capture__c` | Scenario 1 (upsert) | Ready |
+| TC-37-09 | One status per capture | EP | CIT | Auto | 250 captures, all accepted | Each capture is IN_CRM with its own `crm_record_id`; results are matched in request order | Scenario 1 (status) | Ready |
+| TC-37-10 | 1 record in error among 200 | EP | CIT | Auto | Stub answers `success: false` for record 57 | 199 IN_CRM; record 57 in ERROR with the Salesforce message and status code | Scenario 2 | Ready |
+| TC-37-11 | All 200 in error | EP | CIT | Auto | Stub refuses every record | 200 in ERROR; no exception; the next batch is processed | EG | Ready |
+| TC-37-12 | Whole request fails | EP | CIT | Auto | Stub answers 503 or times out | The 200 captures stay pending; `attempts` + 1, `next_attempt_at` set; the later resend creates no duplicate | ADR-004 | OQ-06 |
+| TC-37-13 | Edited capture | STT | CIT | Auto | Capture already IN_CRM, edited | Upsert answers `created: false`; same Salesforce Id kept | ADR-004 | Ready |
+| TC-37-14 | Real org, 250 captures | BVA | SIT | Manual | Real org, 250 fictitious captures | 250 `Lead_Capture__c` records, no duplicates; the batch is within API limits | Scenario 1 | Ready |
+| TC-37-15 | Error messages kept out of logs | EG | CIT | Auto | Salesforce error that quotes a field value (for example an invalid email) | The message is stored on the capture; the log line has only `clientCaptureId` and the status code | CLAUDE.md | Ready |
+
+Token renewal during a batch is covered by TC-35-04.
+
+## 9. CA-38 · Match the capture to a Contact or a Lead
+
+Test conditions: Contact found, Lead found, nobody found, priority, several matches, missing data, bulk, edits.
+
+**Decision table:**
+
+| Rule | Email on the capture | Contacts with this email | Unconverted Leads with this email | Expected |
+|---|---|---|---|---|
+| R1 | yes | 1 | any | Link to the Contact; no Lead created |
+| R2 | yes | 0 | 1 | Link to the Lead |
+| R3 | yes | 0 | 0 | Create a Lead (LeadSource "CaptureAnywhere", event name) and link it |
+| R4 | yes | more than 1 | any | — (OQ-07) |
+| R5 | yes | 0 | more than 1 | — (OQ-07) |
+| R6 | no | – | – | — (OQ-08) |
+
+| ID | Test case | Technique | Level | Mode | Preconditions / data | Expected result | Trace | Status |
+|---|---|---|---|---|---|---|---|---|
+| TC-38-01 | Existing Contact | DT R1 | SIT | Auto (Apex or Flow test) | Contact `jane@example.com` | Capture linked to the Contact; no Lead created | Scenario 1 | Ready |
+| TC-38-02 | Contact and Lead with the same email | DT R1 | SIT | Auto | Contact and unconverted Lead, both `jane@example.com` | Linked to the Contact (search order: Contact first) | Technical notes | Ready |
+| TC-38-03 | Existing Lead | DT R2 | SIT | Auto | Unconverted Lead `kofi@example.com` | Capture linked to this Lead | Scenario 2 | Ready |
+| TC-38-04 | Converted Lead | EP | SIT | Auto | Lead `ama@example.com` converted to a Contact | Linked to the Contact, not to the converted Lead | Scenario 2 (unconverted) | Ready |
+| TC-38-05 | Unknown person | DT R3 | SIT | Auto | No record with `new@example.com` | A Lead is created with LeadSource "CaptureAnywhere" and the event name; the capture is linked to it | Scenario 3 | Ready |
+| TC-38-06 | Email case | EP | SIT | Auto | Contact `jane@example.com`, capture `JANE@EXAMPLE.COM` | Linked to the Contact | EG | Ready |
+| TC-38-07 | Spaces around the email | EP | CT (hub) | Auto | Capture `" jane@example.com "` | Email trimmed before sending; linked to the Contact | EG | OQ-09 |
+| TC-38-08 | Several Contacts with the email | DT R4 | SIT | Auto | 2 Contacts `dup@example.com` | — | EG | OQ-07 |
+| TC-38-09 | Several Leads with the email | DT R5 | SIT | Auto | 2 Leads `dup@example.com` | — | EG | OQ-07 |
+| TC-38-10 | Capture without email | DT R6 | SIT | Auto | Name and phone only | — | Known Gherkin gap | OQ-08 |
+| TC-38-11 | New Lead without company | EP | SIT | Auto | Unknown email, no company | — (Company is required on Lead) | EG | OQ-10 |
+| TC-38-12 | Same unknown person twice in one batch | EG | SIT | Auto (Apex) | 2 captures `twice@example.com` inserted in the same transaction | One Lead created; both captures linked to it | ADR-004 consequences | Ready |
+| TC-38-13 | Bulk of 200 | BVA | SIT | Auto (Apex) | 200 captures in one upsert, mix of R1, R2, R3 | All linked correctly; no governor limit error | CA-37 batch size | Ready |
+| TC-38-14 | Edited capture | STT | SIT | Auto | Capture already linked, then updated by upsert | No second Lead; link unchanged | ADR-004 | Ready |
+| TC-38-15 | LeadSource value | CL | SIT | Manual | Lead Source picklist | Value "CaptureAnywhere" exists, so Lead creation cannot fail on it | Scenario 3 | Ready |
+| TC-38-16 | Standard Duplicate Rules active | EG | SIT | Manual | Standard Lead and Contact duplicate rules on | Matching and creation run without a duplicate-rule error | Technical notes | Ready |
+| TC-38-17 | Apex coverage | CL | SIT | Auto | `RunLocalTests` in the `salesforce` CI job | Org coverage ≥ 75%; all tests pass | CLAUDE.md | Ready |
+
+## 10. CA-40 · Export captures to CSV
+
+Test conditions: format and encoding, escaping, formula injection, empty values, number of rows, event isolation, columns.
+
+| ID | Test case | Technique | Level | Mode | Preconditions / data | Expected result | Trace | Status |
+|---|---|---|---|---|---|---|---|---|
+| TC-40-01 | Export of an event | EP | CIT | Auto | Event with 3 captures | UTF-8 CSV; header row with the columns of the canonical contract (CA-16); 3 data rows | Scenario | Ready (columns from CA-16) |
+| TC-40-02 | Event without captures | BVA | CT | Auto | 0 captures | Header row only | EG | Ready |
+| TC-40-03 | Event with one capture | BVA | CT | Auto | 1 capture | Header + 1 row | EG | Ready |
+| TC-40-04 | Comma in a value | EP | CT | Auto | Company `Acme, Inc.` | Field quoted; a CSV parser reads `Acme, Inc.` | Scenario (commas) | Ready |
+| TC-40-05 | Double quote in a value | EP | CT | Auto | Notes `Said "call me"` | Field quoted, inner quotes doubled; read back unchanged | EG | Ready |
+| TC-40-06 | Line breaks | EP | CT | Auto | Notes with LF, then with CRLF | Field quoted; the parser still sees one record per capture | Scenario (line breaks) | Ready |
+| TC-40-07 | Accents and other scripts | EP | CT | Auto | `Kouassi Aké`, `Łukasz`, `北京`, `مرحبا`, emoji | Bytes preserved in UTF-8; read back unchanged | Scenario (UTF-8) | Ready |
+| TC-40-08 | Byte order mark | EP | CT | Auto | Any export | — (with or without BOM: Excel needs it to read UTF-8 accents) | EG | OQ-11 |
+| TC-40-09 | Formula injection | EP | CT | Auto | Values starting with `=`, `+`, `-`, `@`, tab, carriage return (for example `=HYPERLINK(...)`) | Each value is neutralised so a spreadsheet shows it as text | Technical notes (known gap) | Ready |
+| TC-40-10 | Phone number starting with `+` | EG | CT | Auto | Phone `+1 202 555 0143` | — (the formula rule would alter real phone numbers) | EG | OQ-12 |
+| TC-40-11 | Empty and missing values | EP | CT | Auto | No phone, no notes | Empty cells; every row has the same number of columns | EG | Ready |
+| TC-40-12 | `clientCaptureId` column | CL | CT | Auto | Any export | Column present, one value per row | ADR-004 | Ready |
+| TC-40-13 | Event isolation | EP | CIT | Auto | Events E1 (org A) and E2 (org B) | Export of E1 holds only E1 captures; org A cannot export E2 | ADR-009 | Ready |
+| TC-40-14 | Check-in captures | EP | CIT | Auto | Event with LEAD and CHECK_IN captures | — (included with a type column, or excluded) | ADR-009 | OQ-13 |
+| TC-40-15 | Round trip | EP | CIT | Auto | 50 generated captures mixing every case above | Parsing the file gives back exactly the source values (except neutralised formulas) | Scenario | Ready |
+| TC-40-16 | HTTP response | CL | CIT | Auto | Export endpoint | `Content-Type: text/csv; charset=utf-8`; attachment file name without personal data | EG | Ready |
+
+## 11. CA-72 · Application shell, routing and navigation
+
+Test conditions: session guard, offline start, navigation bar, lazy loading, unknown routes, MVP scope of routes.
+
+**Decision table (guard):**
+
+| Rule | Session | Network | Route asked | Expected |
+|---|---|---|---|---|
+| R1 | none | any | any protected route | `/join` |
+| R2 | valid | off | `/` | `/home`, no blocking network call |
+| R3 | valid | on | `/` | `/home` |
+| R4 | revoked | any | protected route | `/join` |
+| R5 | any | any | unknown route | 404 page |
+
+| ID | Test case | Technique | Level | Mode | Preconditions / data | Expected result | Trace | Status |
+|---|---|---|---|---|---|---|---|---|
+| TC-72-01 | First launch without a session | DT R1 | CIT | Auto | No token | Opening the app → `/join` | Scenario 1 | Ready |
+| TC-72-02 | Deep link without a session | DT R1 | CIT | Auto | No token; open `/leads` | → `/join` | Scenario 1 | Ready |
+| TC-72-03 | Valid session offline | DT R2 | CIT | Auto | Session stubbed (real tokens come with CA-19); HTTP mocked offline | Home shown; no HTTP request is awaited before the first render | Scenario 2 | Ready |
+| TC-72-04 | Valid session online | DT R3 | CIT | Auto | Session stubbed | → `/home` | Scenario 2 | Ready |
+| TC-72-05 | Revoked session | DT R4 | CIT | Auto | Session stubbed as revoked | → `/join` | ADR-008 | Ready |
+| TC-72-06 | Unknown route | DT R5 | CIT | Auto | `/does-not-exist` | 404 page with a way back home | Scope (404) | Ready |
+| TC-72-07 | Bottom navigation | CL | CIT | Auto | Valid session | Home, Leads, Scan (central), Sync, Settings each open their route; the active item is marked | Scope (navigation bar) | Ready |
+| TC-72-08 | Lazy loading | CL | CT | Auto | `ng build scan` output | Each feature route is its own lazy chunk | Scope (lazy routes) | Ready |
+| TC-72-09 | Offline navigation on a real phone | DT R2 | AT | Manual | Installed app, airplane mode | Every MVP screen opens without a network error | Scenario 2 | Ready |
+| TC-72-10 | `/join` with a valid session | EG | CIT | Auto | Valid session; open `/join` | — (stay, or go to home) | EG | OQ-14 |
+| TC-72-11 | Access by role | DT | CIT | Auto | Gherkin Scenario Outline | — | Scenario Outline | OQ-15 |
+| TC-72-12 | V2 route `/stand` | EP | CIT | Auto | MVP build | `/stand` is not registered → 404 | CA-100 scope (V2 excluded) | OQ-15 |
+
+## 12. CA-84 · Front-end unit tests and coverage threshold in CI
+
+Test conditions: headless run, coverage threshold boundaries, scope of the measure, report.
+
+Proposed threshold: 80% (story). Values are given with the two decimals the coverage report shows.
+
+| ID | Test case | Technique | Level | Mode | Preconditions / data | Expected result | Trace | Status |
+|---|---|---|---|---|---|---|---|---|
+| TC-84-01 | Coverage just below the threshold | BVA | ST | Manual (test PR) | Coverage 79.99% | `web` job fails; `ci-status` red | Scenario | Ready |
+| TC-84-02 | Coverage at the threshold | BVA | ST | Manual (test PR) | Coverage 80.00% | `web` job passes | Scenario | Ready |
+| TC-84-03 | Coverage just above | BVA | ST | Manual (test PR) | Coverage 80.01% | `web` job passes | Scenario | Ready |
+| TC-84-04 | Scope of the measure | CL | CT | Manual | Coverage configuration | The threshold applies to services and utilities as decided in the story | Scope | Ready |
+| TC-84-05 | Failing test | EP | ST | Manual (test PR) | One failing assertion, coverage above threshold | `web` job fails | EG | Ready |
+| TC-84-06 | Headless run of the three projects | ST-smoke | ST | Auto | CI | `ng test shared`, `scan` and `console` run without watch and without a visible browser | Scope | Ready |
+| TC-84-07 | Coverage report published | CL | ST | Manual | CI run | The coverage report is available as a job artifact | Scope | Ready |
+
+## 13. Open questions (expected results to decide)
+
+A case marked *OQ-nn* is designed but cannot pass or fail until the question is answered. Business questions go to Esther; technical questions are decided by Olawalé (an ADR if the decision is structural).
+
+| OQ | Question | Owner | Cases |
+|---|---|---|---|
+| OQ-01 | A capture in ERROR is resent unchanged: answer ERROR again without calling the CRM? | Olawalé | TC-31-08 |
+| OQ-02 | The same `clientCaptureId` twice in one batch with different content: last one wins, or the batch refuses it? | Olawalé | TC-31-10 |
+| OQ-03 | Are UUIDs normalised to lower case in the hub, and is `Client_Capture_Id__c` case-insensitive? | Olawalé | TC-31-14, TC-36-05 |
+| OQ-04 | Hub batch limits: what answer for an empty batch, and for more than 200 captures? | Olawalé (contract CA-16) | TC-31-15, TC-31-16 |
+| OQ-05 | A missing Salesforce permission: capture in ERROR (to fix) or kept pending (temporary)? | Olawalé | TC-35-11 |
+| OQ-06 | Outbox retry policy in the hub (delays, maximum attempts). ADR-005 covers the phone only | Olawalé | TC-37-12 |
+| OQ-07 | Several Contacts or several Leads with the same email: which one is linked? | Esther | TC-38-08, TC-38-09 |
+| OQ-08 | A capture without email: create a Lead anyway, match on another field, or leave it unlinked? | Esther | TC-38-10 |
+| OQ-09 | Does the hub trim and lower-case emails before sending? | Olawalé | TC-38-07 |
+| OQ-10 | A new Lead without company (required in Salesforce): which value goes in Company? | Esther | TC-38-11 |
+| OQ-11 | CSV with or without a UTF-8 byte order mark? | Esther | TC-40-08 |
+| OQ-12 | Formula injection rule versus phone numbers starting with `+`: exception for the phone column, or neutralise everything? | Olawalé, Esther | TC-40-10 |
+| OQ-13 | Are check-in captures part of the CSV export? | Esther | TC-40-14 |
+| OQ-14 | A scanner already signed in opens an invitation link (`/join`): what happens? | Esther | TC-72-10 |
+| OQ-15 | CA-72 roles: `stand-admin` and `/stand` are V2; `reception` is not in ADR-008 or ADR-009. Which roles and routes exist in the MVP, and who reaches `/check-in`? | Esther, Olawalé | TC-72-11, TC-72-12 |
+
+## 14. Traceability matrix
+
+Every Gherkin scenario of every Sprint 1 story is traced to at least one test case.
+
+| Story | Gherkin scenario | Test cases |
+|---|---|---|
+| CA-12 | The org is ready for development | TC-12-01 to TC-12-10, TC-12-13 |
+| CA-14 | The hub starts and exposes its contract | TC-14-01, TC-14-02, TC-14-04, TC-14-05 |
+| CA-15 | The application is installable and works offline | TC-15-03, TC-15-04, TC-15-05, TC-15-08 |
+| CA-31 | Same capture sent twice | TC-31-02, TC-31-03, TC-31-09, TC-31-11 |
+| CA-35 | Token obtained and renewed | TC-35-01 to TC-35-04 |
+| CA-35 | Missing or invalid secret | TC-35-06, TC-35-07, TC-35-08 |
+| CA-36 | Capture object deployed | TC-36-01 to TC-36-04, TC-36-06, TC-36-08 to TC-36-10 |
+| CA-37 | Batch of 250 captures | TC-37-06, TC-37-08, TC-37-09, TC-37-14 |
+| CA-37 | One record in error | TC-37-10 |
+| CA-38 | Existing Contact | TC-38-01, TC-38-02 |
+| CA-38 | Existing Lead | TC-38-03, TC-38-04 |
+| CA-38 | Unknown person | TC-38-05, TC-38-15 |
+| CA-40 | Exporting an event | TC-40-01, TC-40-04, TC-40-06, TC-40-07, TC-40-15 |
+| CA-72 | First launch without a session | TC-72-01, TC-72-02 |
+| CA-72 | Valid session offline | TC-72-03, TC-72-09 |
+| CA-72 | Access by role (Scenario Outline) | TC-72-11, TC-72-12 (blocked by OQ-15) |
+| CA-84 | Insufficient coverage | TC-84-01 |
+
+**Cases beyond the Gherkin** (from technical notes, ADRs or error guessing) are traced in the *Trace* column of each table. The ones that reveal a missing acceptance criterion should become Gherkin scenarios in Jira:
+
+- CA-31: edited capture resent (TC-31-04, TC-31-05);
+- CA-37: 200 and 201 captures (TC-37-04, TC-37-05);
+- CA-38: capture without email (TC-38-10);
+- CA-40: formula injection (TC-40-09).
+
+## 15. Summary
+
+| Story | Cases | Auto | Manual | Blocked (OQ) |
+|---|---|---|---|---|
+| CA-12 | 16 | 0 | 16 | 0 |
+| CA-14 | 10 | 10 | 0 | 0 |
+| CA-15 | 9 | 3 | 6 | 0 |
+| CA-31 | 18 | 18 | 0 | 5 |
+| CA-35 | 13 | 10 | 3 | 1 |
+| CA-36 | 11 | 4 | 7 | 1 |
+| CA-37 | 15 | 14 | 1 | 1 |
+| CA-38 | 17 | 15 | 2 | 5 |
+| CA-40 | 16 | 16 | 0 | 3 |
+| CA-72 | 12 | 11 | 1 | 3 |
+| CA-84 | 7 | 1 | 6 | 0 |
+| **Total** | **144** | **102** | **42** | **19** |
