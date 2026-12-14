@@ -21,12 +21,17 @@ Test specification for the Sprint 1 stories. It is the test design part of the S
 | Code | Level | Example |
 |---|---|---|
 | CT | Component test (unit) | JUnit on a domain class, Angular service test |
-| CIT | Component integration test | Spring Boot test with Testcontainers PostgreSQL and WireMock as Salesforce; Angular TestBed with the router |
+| CIT | Component integration test | Spring Boot test with Testcontainers PostgreSQL and WireMock as Salesforce; Angular TestBed with the router; Apex and Flow tests, and checks of our metadata, inside the Salesforce org |
 | ST | System test | The running hub end to end with a stubbed CRM; the built PWA in a browser |
-| SIT | System integration test | The hub against the real Salesforce org; Apex or Flow tests in the org |
+| SIT | System integration test | The hub against the real Salesforce org (interface between our system and an external system) |
 | AT | Acceptance test | Manual check on the real org or on a real phone |
 
-**Techniques:** EP (equivalence partitioning), BVA (boundary value analysis), DT (decision table), STT (state transition testing), CL (checklist-based testing), ST-smoke (smoke test), EG (error guessing).
+**Test techniques (ISTQB CTFL v4.0):**
+
+- black-box: EP (equivalence partitioning), BVA (boundary value analysis), DT (decision table testing), STT (state transition testing);
+- experience-based: EG (error guessing), CL (checklist-based testing).
+
+**Smoke tests** are not a test technique. TC-14-01, TC-14-02 and TC-15-04 also serve as smoke tests: passing them is an entry criterion of the test plan.
 
 **Mode:** Auto (runs in CI) or Manual.
 
@@ -65,16 +70,16 @@ Test conditions: start-up, health, OpenAPI contract, Flyway migrations, hexagona
 
 | ID | Test case | Technique | Level | Mode | Preconditions / data | Expected result | Trace | Status |
 |---|---|---|---|---|---|---|---|---|
-| TC-14-01 | The hub starts with PostgreSQL | ST-smoke | CIT | Auto | Testcontainers PostgreSQL | The Spring context loads without error | Given / When | Ready |
-| TC-14-02 | Health endpoint UP | ST-smoke | CIT | Auto | Hub started | `GET /actuator/health` → 200 with `"status":"UP"` | Then UP | Ready |
+| TC-14-01 | The hub starts with PostgreSQL | EP | CIT | Auto | Testcontainers PostgreSQL | The Spring context loads without error | Given / When | Ready |
+| TC-14-02 | Health endpoint UP | EP | CIT | Auto | Hub started | `GET /actuator/health` → 200 with `"status":"UP"` | Then UP | Ready |
 | TC-14-03 | Health endpoint with the database down | EP | CIT | Auto | Database container stopped after start-up | `GET /actuator/health` → 503 with `"status":"DOWN"` | EG | Ready |
-| TC-14-04 | OpenAPI documentation served | ST-smoke | CIT | Auto | Hub started | `GET /v3/api-docs` → 200, valid OpenAPI JSON; `/swagger-ui.html` serves the UI | And OpenAPI | Ready |
-| TC-14-05 | Migrations applied on an empty database | ST-smoke | CIT | Auto | Empty database | `flyway_schema_history` lists every script with success; the tables of `data-model.md` exist | And migrations | Ready |
+| TC-14-04 | OpenAPI documentation served | CL | CIT | Auto | Hub started | `GET /v3/api-docs` → 200, valid OpenAPI JSON; `/swagger-ui.html` serves the UI | And OpenAPI | Ready |
+| TC-14-05 | Migrations applied on an empty database | STT | CIT | Auto | Empty database | `flyway_schema_history` lists every script with success; the tables of `data-model.md` exist | And migrations | Ready |
 | TC-14-06 | Restart on a migrated database | STT | CIT | Auto | Database already migrated | The hub starts; no script is applied again | EG | Ready |
 | TC-14-07 | Edited migration script | EG | CIT | Auto | An applied script changed after it ran | Start-up fails with a Flyway validation error (checksum mismatch) | EG | Ready |
 | TC-14-08 | Hexagonal dependency rule | CL | CT | Auto | Packages `domain`, `application`, `adapters` | `domain` depends on neither `adapters`, Spring nor JPA (for example with an ArchUnit rule) | ADR-002 | Ready |
 | TC-14-09 | No secret in start-up logs | EG | CIT | Auto | Database password set by environment variable | The start-up log never contains the password | CLAUDE.md | Ready |
-| TC-14-10 | Hub CI job | ST-smoke | ST | Auto | `hub/pom.xml` exists | The `hub` CI job runs `./mvnw -B -ntp verify` (it no longer skips) and is green | CI | Ready |
+| TC-14-10 | Hub CI job | CL | ST | Auto | `hub/pom.xml` exists | The `hub` CI job runs `./mvnw -B -ntp verify` (it no longer skips) and is green | CI | Ready |
 
 ## 4. CA-15 · Capture application skeleton (PWA)
 
@@ -83,14 +88,14 @@ Test conditions: manifest, service worker, offline start, installation on Androi
 | ID | Test case | Technique | Level | Mode | Preconditions / data | Expected result | Trace | Status |
 |---|---|---|---|---|---|---|---|---|
 | TC-15-01 | Web app manifest | CL | CT | Auto | `ng build scan` output | `manifest.webmanifest` has `name`, `short_name`, `start_url`, `display: standalone`, 192 px and 512 px icons | Installable | Ready |
-| TC-15-02 | Service worker generated | ST-smoke | CT | Auto | `ng build scan` output | `ngsw-worker.js` and `ngsw.json` are present; the app shell is in the asset groups | Works offline | Ready |
-| TC-15-03 | First visit caches the shell | ST-smoke | ST | Manual | Production build served over HTTPS or localhost | After the first visit, the service worker is active and the shell files are in Cache Storage (browser DevTools) | Given opened once | Ready |
-| TC-15-04 | Offline start on Android | ST-smoke | AT | Manual | Android phone, Chrome; app opened once with network, then installed | Network off (airplane mode) → the app opens from the home screen and shows its home screen | Then (Gherkin) | Ready |
-| TC-15-05 | Offline start on iPhone | ST-smoke | AT | Manual | iPhone, Safari; Add to Home Screen | Same as TC-15-04 | Then (Gherkin) | Ready |
+| TC-15-02 | Service worker generated | CL | CT | Auto | `ng build scan` output | `ngsw-worker.js` and `ngsw.json` are present; the app shell is in the asset groups | Works offline | Ready |
+| TC-15-03 | First visit caches the shell | STT | ST | Manual | Production build served over HTTPS or localhost | After the first visit, the service worker is active and the shell files are in Cache Storage (browser DevTools) | Given opened once | Ready |
+| TC-15-04 | Offline start on Android | EP | AT | Manual | Android phone, Chrome; app opened once with network, then installed | Network off (airplane mode) → the app opens from the home screen and shows its home screen | Then (Gherkin) | Ready |
+| TC-15-05 | Offline start on iPhone | EP | AT | Manual | iPhone, Safari; Add to Home Screen | Same as TC-15-04 | Then (Gherkin) | Ready |
 | TC-15-06 | Never opened online | EP | ST | Manual | New browser profile, network off, first visit | The app cannot load (browser offline page): documents the precondition "opened once with network" | Given (invalid partition) | Ready |
 | TC-15-07 | New version deployed | STT | ST | Manual | Version N cached; version N+1 deployed | After reopening with network, the app runs version N+1 at the latest on the next start; never a blank screen | EG | Ready |
-| TC-15-08 | Install offered on Android | ST-smoke | AT | Manual | Chrome on Android | Chrome offers to install the app | When add to home screen | Ready |
-| TC-15-09 | Web CI job | ST-smoke | ST | Auto | `web/package-lock.json` exists | The `web` CI job runs `ng test` and `ng build scan` and is green | CI | Ready |
+| TC-15-08 | Install offered on Android | CL | AT | Manual | Chrome on Android | Chrome offers to install the app | When add to home screen | Ready |
+| TC-15-09 | Web CI job | CL | ST | Auto | `web/package-lock.json` exists | The `web` CI job runs `ng test` and `ng build scan` and is green | CI | Ready |
 
 ## 5. CA-31 · Make the synchronisation API idempotent
 
@@ -166,17 +171,17 @@ Test conditions: deployment, fields, External ID uniqueness, lookups, upsert, le
 
 | ID | Test case | Technique | Level | Mode | Preconditions / data | Expected result | Trace | Status |
 |---|---|---|---|---|---|---|---|---|
-| TC-36-01 | Metadata deploys | ST-smoke | SIT | Auto | `salesforce/` metadata | `sf project deploy validate` succeeds; the `salesforce` CI job is green | When deploy | Ready |
-| TC-36-02 | Fields present | CL | SIT | Manual | Object Manager | `Lead_Capture__c` has every field of the story notes with the expected type | Then object | Ready |
-| TC-36-03 | External ID settings | CL | SIT | Manual | `Client_Capture_Id__c` | External ID and Unique ticked; case sensitivity setting recorded | Then External ID | Ready |
-| TC-36-04 | Duplicate External ID refused | EP | SIT | Auto (Apex) | Insert two records with the same id | Second insert fails with `DUPLICATE_VALUE` | Then External ID | Ready |
-| TC-36-05 | Same id, different case | EP | SIT | Auto (Apex) | Same UUID in lower and upper case | Treated as a duplicate | ADR-004 | OQ-03 |
-| TC-36-06 | Lookups available | CL | SIT | Manual | Lead, Contact, Campaign | `Lead__c`, `Contact__c`, `Campaign__c` exist and accept a record id | And relationships | Ready |
+| TC-36-01 | Metadata deploys | CL | CIT | Auto | `salesforce/` metadata | `sf project deploy validate` succeeds; the `salesforce` CI job is green | When deploy | Ready |
+| TC-36-02 | Fields present | CL | CIT | Manual | Object Manager | `Lead_Capture__c` has every field of the story notes with the expected type | Then object | Ready |
+| TC-36-03 | External ID settings | CL | CIT | Manual | `Client_Capture_Id__c` | External ID and Unique ticked; case sensitivity setting recorded | Then External ID | Ready |
+| TC-36-04 | Duplicate External ID refused | EP | CIT | Auto (Apex) | Insert two records with the same id | Second insert fails with `DUPLICATE_VALUE` | Then External ID | Ready |
+| TC-36-05 | Same id, different case | EP | CIT | Auto (Apex) | Same UUID in lower and upper case | Treated as a duplicate | ADR-004 | OQ-03 |
+| TC-36-06 | Lookups available | CL | CIT | Manual | Lead, Contact, Campaign | `Lead__c`, `Contact__c`, `Campaign__c` exist and accept a record id | And relationships | Ready |
 | TC-36-07 | Upsert creates then updates | STT | SIT | Auto | REST upsert twice on the same id, as the integration user | First answer `created: true`, second `created: false`, same Salesforce Id | ADR-004 | Ready |
-| TC-36-08 | Least-privilege permission set | CL | SIT | Manual | Integration permission set | Exactly: `Lead_Capture__c` Read, Create, Edit (no Delete, no View All, no Modify All); Read on Lead, Contact, Campaign; Create on CampaignMember | And permission set, ADR-003 | Ready |
+| TC-36-08 | Least-privilege permission set | CL | CIT | Manual | Integration permission set | Exactly: `Lead_Capture__c` Read, Create, Edit (no Delete, no View All, no Modify All); Read on Lead, Contact, Campaign; Create on CampaignMember | And permission set, ADR-003 | Ready |
 | TC-36-09 | Rights outside the set refused | EP | SIT | Manual | As the integration user | Deleting a `Lead_Capture__c` or reading an Opportunity is refused | And permission set | Ready |
-| TC-36-10 | Field-level security | CL | SIT | Manual | Integration permission set | Edit access on every field the hub writes, consent fields included | And permission set | Ready |
-| TC-36-11 | No V2 metadata | CL | SIT | Manual | `salesforce/` metadata | No Delegate lookup and no stand field in the MVP metadata | V2 note | Ready |
+| TC-36-10 | Field-level security | CL | CIT | Manual | Integration permission set | Edit access on every field the hub writes, consent fields included | And permission set | Ready |
+| TC-36-11 | No V2 metadata | CL | CIT | Manual | `salesforce/` metadata | No Delegate lookup and no stand field in the MVP metadata | V2 note | Ready |
 
 ## 8. CA-37 · Send captures in batches (upsert)
 
@@ -219,23 +224,23 @@ Test conditions: Contact found, Lead found, nobody found, priority, several matc
 
 | ID | Test case | Technique | Level | Mode | Preconditions / data | Expected result | Trace | Status |
 |---|---|---|---|---|---|---|---|---|
-| TC-38-01 | Existing Contact | DT R1 | SIT | Auto (Apex or Flow test) | Contact `jane@example.com` | Capture linked to the Contact; no Lead created | Scenario 1 | Ready |
-| TC-38-02 | Contact and Lead with the same email | DT R1 | SIT | Auto | Contact and unconverted Lead, both `jane@example.com` | Linked to the Contact (search order: Contact first) | Technical notes | Ready |
-| TC-38-03 | Existing Lead | DT R2 | SIT | Auto | Unconverted Lead `kofi@example.com` | Capture linked to this Lead | Scenario 2 | Ready |
-| TC-38-04 | Converted Lead | EP | SIT | Auto | Lead `ama@example.com` converted to a Contact | Linked to the Contact, not to the converted Lead | Scenario 2 (unconverted) | Ready |
-| TC-38-05 | Unknown person | DT R3 | SIT | Auto | No record with `new@example.com` | A Lead is created with LeadSource "CaptureAnywhere" and the event name; the capture is linked to it | Scenario 3 | Ready |
-| TC-38-06 | Email case | EP | SIT | Auto | Contact `jane@example.com`, capture `JANE@EXAMPLE.COM` | Linked to the Contact | EG | Ready |
+| TC-38-01 | Existing Contact | DT R1 | CIT | Auto (Apex or Flow test) | Contact `jane@example.com` | Capture linked to the Contact; no Lead created | Scenario 1 | Ready |
+| TC-38-02 | Contact and Lead with the same email | DT R1 | CIT | Auto | Contact and unconverted Lead, both `jane@example.com` | Linked to the Contact (search order: Contact first) | Technical notes | Ready |
+| TC-38-03 | Existing Lead | DT R2 | CIT | Auto | Unconverted Lead `kofi@example.com` | Capture linked to this Lead | Scenario 2 | Ready |
+| TC-38-04 | Converted Lead | EP | CIT | Auto | Lead `ama@example.com` converted to a Contact | Linked to the Contact, not to the converted Lead | Scenario 2 (unconverted) | Ready |
+| TC-38-05 | Unknown person | DT R3 | CIT | Auto | No record with `new@example.com` | A Lead is created with LeadSource "CaptureAnywhere" and the event name; the capture is linked to it | Scenario 3 | Ready |
+| TC-38-06 | Email case | EP | CIT | Auto | Contact `jane@example.com`, capture `JANE@EXAMPLE.COM` | Linked to the Contact | EG | Ready |
 | TC-38-07 | Spaces around the email | EP | CT (hub) | Auto | Capture `" jane@example.com "` | Email trimmed before sending; linked to the Contact | EG | OQ-09 |
-| TC-38-08 | Several Contacts with the email | DT R4 | SIT | Auto | 2 Contacts `dup@example.com` | — | EG | OQ-07 |
-| TC-38-09 | Several Leads with the email | DT R5 | SIT | Auto | 2 Leads `dup@example.com` | — | EG | OQ-07 |
-| TC-38-10 | Capture without email | DT R6 | SIT | Auto | Name and phone only | — | Known Gherkin gap | OQ-08 |
-| TC-38-11 | New Lead without company | EP | SIT | Auto | Unknown email, no company | — (Company is required on Lead) | EG | OQ-10 |
-| TC-38-12 | Same unknown person twice in one batch | EG | SIT | Auto (Apex) | 2 captures `twice@example.com` inserted in the same transaction | One Lead created; both captures linked to it | ADR-004 consequences | Ready |
-| TC-38-13 | Bulk of 200 | BVA | SIT | Auto (Apex) | 200 captures in one upsert, mix of R1, R2, R3 | All linked correctly; no governor limit error | CA-37 batch size | Ready |
-| TC-38-14 | Edited capture | STT | SIT | Auto | Capture already linked, then updated by upsert | No second Lead; link unchanged | ADR-004 | Ready |
-| TC-38-15 | LeadSource value | CL | SIT | Manual | Lead Source picklist | Value "CaptureAnywhere" exists, so Lead creation cannot fail on it | Scenario 3 | Ready |
-| TC-38-16 | Standard Duplicate Rules active | EG | SIT | Manual | Standard Lead and Contact duplicate rules on | Matching and creation run without a duplicate-rule error | Technical notes | Ready |
-| TC-38-17 | Apex coverage | CL | SIT | Auto | `RunLocalTests` in the `salesforce` CI job | Org coverage ≥ 75%; all tests pass | CLAUDE.md | Ready |
+| TC-38-08 | Several Contacts with the email | DT R4 | CIT | Auto | 2 Contacts `dup@example.com` | — | EG | OQ-07 |
+| TC-38-09 | Several Leads with the email | DT R5 | CIT | Auto | 2 Leads `dup@example.com` | — | EG | OQ-07 |
+| TC-38-10 | Capture without email | DT R6 | CIT | Auto | Name and phone only | — | Known Gherkin gap | OQ-08 |
+| TC-38-11 | New Lead without company | EP | CIT | Auto | Unknown email, no company | — (Company is required on Lead) | EG | OQ-10 |
+| TC-38-12 | Same unknown person twice in one batch | EG | CIT | Auto (Apex) | 2 captures `twice@example.com` inserted in the same transaction | One Lead created; both captures linked to it | ADR-004 consequences | Ready |
+| TC-38-13 | Bulk of 200 | BVA | CIT | Auto (Apex) | 200 captures in one upsert, mix of R1, R2, R3 | All linked correctly; no governor limit error | CA-37 batch size | Ready |
+| TC-38-14 | Edited capture | STT | CIT | Auto | Capture already linked, then updated by upsert | No second Lead; link unchanged | ADR-004 | Ready |
+| TC-38-15 | LeadSource value | CL | CIT | Manual | Lead Source picklist | Value "CaptureAnywhere" exists, so Lead creation cannot fail on it | Scenario 3 | Ready |
+| TC-38-16 | Standard Duplicate Rules active | EG | CIT | Manual | Standard Lead and Contact duplicate rules on | Matching and creation run without a duplicate-rule error | Technical notes | Ready |
+| TC-38-17 | Apex coverage | CL | CIT | Auto | `RunLocalTests` in the `salesforce` CI job | Org coverage ≥ 75%; all tests pass | CLAUDE.md | Ready |
 
 ## 10. CA-40 · Export captures to CSV
 
@@ -302,7 +307,7 @@ Proposed threshold: 80% (story). Values are given with the two decimals the cove
 | TC-84-03 | Coverage just above | BVA | ST | Manual (test PR) | Coverage 80.01% | `web` job passes | Scenario | Ready |
 | TC-84-04 | Scope of the measure | CL | CT | Manual | Coverage configuration | The threshold applies to services and utilities as decided in the story | Scope | Ready |
 | TC-84-05 | Failing test | EP | ST | Manual (test PR) | One failing assertion, coverage above threshold | `web` job fails | EG | Ready |
-| TC-84-06 | Headless run of the three projects | ST-smoke | ST | Auto | CI | `ng test shared`, `scan` and `console` run without watch and without a visible browser | Scope | Ready |
+| TC-84-06 | Headless run of the three projects | CL | ST | Auto | CI | `ng test shared`, `scan` and `console` run without watch and without a visible browser | Scope | Ready |
 | TC-84-07 | Coverage report published | CL | ST | Manual | CI run | The coverage report is available as a job artifact | Scope | Ready |
 
 ## 13. Open questions (expected results to decide)
