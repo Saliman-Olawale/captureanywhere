@@ -12,6 +12,7 @@ hub/target/
 # Angular / Node
 node_modules/
 web/dist/
+web/coverage/
 web/.angular/
 npm-debug.log*
 

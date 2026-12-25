@@ -18,7 +18,7 @@ ADRs are written **when the decision is taken, before the code that depends on i
 | ADR | Decision | Status | Jira |
 |---|---|---|---|
 | ADR-001 | Use an external Capture Hub rather than a 100% Salesforce solution | Accepted | CA-62 |
-| ADR-002 | Use a hexagonal (ports and adapters) architecture in the hub | Accepted | CA-63 |
+| ADR-002 | Use a hexagonal (ports and adapters) architecture in the hub | Accepted; port list and layout superseded by ADR-014 | CA-63 |
 | ADR-003 | Connect the hub to each CRM with server-side credentials; no CRM credentials on devices | Accepted | CA-64 |
 | ADR-004 | Make sync idempotent with a client-generated capture id, used as an External ID in the CRM | Accepted | CA-65 |
 | ADR-005 | Store captures offline in an encrypted IndexedDB queue and sync on app events | Accepted | CA-66 |
@@ -30,5 +30,6 @@ ADRs are written **when the decision is taken, before the code that depends on i
 | ADR-011 | Store hub data in PostgreSQL with encrypted secrets and limited retention of personal data | Accepted | CA-98 |
 | ADR-012 | Read business cards on the phone, offline, with Tesseract.js | Accepted | CA-99 |
 | ADR-013 | Host the Capture Hub on a Render free web service instead of Cloud Run | Accepted | CA-101 |
+| ADR-014 | Deliver captures through one `CrmPort`, one adapter per CRM and a registry | Accepted | CA-102 |
 
 Update this index in the same pull request as the ADR it lists.

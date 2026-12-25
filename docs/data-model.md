@@ -79,7 +79,7 @@ erDiagram
     json qualification
     boolean consent
     timestamp captured_at
-    string sync_status
+    string sync_status "RECEIVED, IN_CRM, READY_TO_EXPORT, ERROR"
     string crm_record_id
     string error
   }

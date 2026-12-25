@@ -19,7 +19,7 @@ flowchart LR
     API["REST API /api/v1"]
     DOM["Domain: Organisation, Event,<br/>Scanner, Capture"]
     OUT["Outbox + retries"]
-    PORT["CrmAdapter port"]
+    PORT["CrmPort + registry"]
     SF["Salesforce adapter"]
     HS["HubSpot adapter"]
     CSV["CSV adapter"]
@@ -97,7 +97,7 @@ V2 extensions do not break this model: an optional stand on scanners and capture
 
 ## 5. CRM adapters
 
-Every adapter implements the same `CrmAdapter` port and passes the same contract tests. What changes from one CRM to another:
+Every adapter implements the same `CrmPort`; a registry picks the one of the organisation ([ADR-014](adr/ADR-014-crm-port-and-registry.md)). Salesforce and HubSpot pass the same contract tests. For CSV, the hub marks the capture as ready and the administrator downloads the file. What changes from one CRM to another:
 
 | Concern | Salesforce | HubSpot | CSV |
 |---|---|---|---|
