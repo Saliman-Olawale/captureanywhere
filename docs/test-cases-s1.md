@@ -130,7 +130,7 @@ Test conditions: first reception, identical resend, edited resend, resend after 
 | TC-31-10 | Same id twice in one batch | EP | CIT | Auto | Batch with X (content A) and X (content B) | Both lines refused; the other captures of the batch are processed | EG | Ready |
 | TC-31-11 | Concurrent identical requests | EG | CIT | Auto | Two parallel requests with X | 1 row; both answers succeed with the same result; never a 500 from the unique constraint | Scenario | Ready |
 | TC-31-12 | Id owned by another event | EG | CIT | Auto | X belongs to event E1; X sent for event E2 | X refused for E2; the E1 row is unchanged (no cross-event or cross-organisation overwrite) | ADR-009 | Ready |
-| TC-31-13 | Invalid `clientCaptureId` | EP | CT | Auto | Missing, empty, not a UUID (`abc`), UUID with braces | The capture is refused with a validation error; the other captures of the batch are processed | Input validation | Ready |
+| TC-31-13 | Invalid `clientCaptureId` | EP | CT | Auto | Missing, empty, not a UUID (`abc`), UUID with braces | Result ERROR with `INVALID_DATA`, the field and its position (`index`) in the batch; nothing saved for it; the other captures of the batch are processed | CA-16 | Ready |
 | TC-31-14 | Upper-case UUID | EP | CIT | Auto | X received in lower case, then the same UUID in upper case | Treated as the same capture (id normalised to lower case) | ADR-004 | Ready |
 | TC-31-15 | Empty batch | BVA | CT | Auto | `[]` | 400, nothing saved | Input validation | Ready |
 | TC-31-16 | Batch size limit | BVA | CIT | Auto | 200 and 201 captures | 200 accepted; 201: 413, nothing saved | ADR-005 (batches ≤ 200) | Ready |
@@ -257,7 +257,7 @@ Test conditions: format and encoding, escaping, formula injection, empty values,
 
 | ID | Test case | Technique | Level | Mode | Preconditions / data | Expected result | Trace | Status |
 |---|---|---|---|---|---|---|---|---|
-| TC-40-01 | Export of an event | EP | CIT | Auto | Event with 3 captures | UTF-8 CSV; header row with the columns of the canonical contract (CA-16); 3 data rows | Scenario | Ready (columns from CA-16) |
+| TC-40-01 | Export of an event | EP | CIT | Auto | Event with 3 captures | UTF-8 CSV; header row with the columns of the canonical contract (CA-16); 3 data rows | Scenario | Ready |
 | TC-40-02 | Event without captures | BVA | CT | Auto | 0 captures | Header row only | EG | Ready |
 | TC-40-03 | Event with one capture | BVA | CT | Auto | 1 capture | Header + 1 row | EG | Ready |
 | TC-40-04 | Comma in a value | EP | CT | Auto | Company `Acme, Inc.` | Field quoted; a CSV parser reads `Acme, Inc.` | Scenario (commas) | Ready |

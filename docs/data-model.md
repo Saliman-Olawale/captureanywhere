@@ -1,6 +1,6 @@
 # Data model
 
-Where CaptureAnywhere keeps data, and the tables of the Capture Hub. Decisions: [ADR-009](adr/ADR-009-domain-model.md) (domain model), [ADR-011](adr/ADR-011-data-storage-and-retention.md) (storage, encryption, retention), [ADR-005](adr/ADR-005-offline-queue-and-sync.md) (phone), [ADR-004](adr/ADR-004-idempotent-sync.md) (zero duplicates).
+Where CaptureAnywhere keeps data, and the tables of the Capture Hub. Decisions: [ADR-009](adr/ADR-009-domain-model.md) (domain model), [ADR-011](adr/ADR-011-data-storage-and-retention.md) (storage, encryption, retention), [ADR-005](adr/ADR-005-offline-queue-and-sync.md) (phone), [ADR-004](adr/ADR-004-idempotent-sync.md) (zero duplicates). Fields exchanged with the hub, with their limits: [API contract](api/openapi-v1.yaml).
 
 ## 1. Where data lives
 

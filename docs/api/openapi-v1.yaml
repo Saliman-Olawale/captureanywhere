@@ -1,0 +1,844 @@
+openapi: 3.0.3
+info:
+  title: CaptureAnywhere Capture Hub API
+  version: 1.0.0
+  description: |
+    Data contract between the scan app, the web console, the CRMs and the Capture Hub (CA-16).
+    This file is the reference: the hub implements it and the web API client is generated from it (CA-74).
+
+    **Rules that a schema cannot express**
+
+    1. The event and the scanner of a capture come from the access token, never from the body.
+       A phone can only write to the event it joined.
+    2. `clientCaptureId` is created once on the phone. Sending the same capture again never creates a duplicate (ADR-004).
+    3. A batch is processed capture by capture: a refused capture never blocks the others.
+    4. The hub answers `RECEIVED` before it sends to the CRM (ADR-015). The phone reads the final status with
+       `POST /captures/statuses`.
+    5. `consent` is required when `type` is `LEAD`.
+    6. An email or a phone number is never required. An email is never invented (ADR-016).
+
+    **Changes**
+
+    Within v1, only additions are allowed: new optional fields, new endpoints, new enum values.
+    Clients must ignore fields and treat enum values they do not know as "unknown".
+
+    Codes, not messages, are meant for the user interface: the front ends translate them (ADR-018).
+servers:
+  - url: http://localhost:8080/api/v1
+    description: Local hub
+  - url: https://{host}/api/v1
+    description: Deployed hub (ADR-013)
+    variables:
+      host:
+        default: hub.example.com
+tags:
+  - name: Captures
+    description: Send captures and follow their delivery (Sprint 1)
+  - name: Export
+    description: Download the captures of an event (Sprint 1)
+  - name: Events
+    description: Create an event (Sprint 2 from the console, Sprint 4 from a CRM)
+  - name: Scanners
+    description: Join an event (Sprint 2)
+
+paths:
+  /captures:
+    post:
+      tags: [Captures]
+      operationId: sendCaptures
+      summary: Send a batch of captures
+      description: |
+        Accepts 1 to 200 captures. The phone splits a longer queue into several batches.
+
+        | Situation | Result for the capture |
+        |---|---|
+        | New capture | `RECEIVED` |
+        | Same id, same content | Current status, nothing is sent again |
+        | Same id, new content | `RECEIVED`, the same CRM record is updated |
+        | Same id, same content, in `ERROR` for `INVALID_DATA` | `ERROR` again, the CRM is not called |
+        | Same id, same content, in `ERROR` for `DELIVERY_EXPIRED` | `RECEIVED`, a new 24-hour period starts |
+        | Invalid field, or missing `clientCaptureId` | `ERROR`, not saved |
+        | Same id twice in the batch with different contents | `ERROR` for both, not saved |
+      security:
+        - scannerToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CaptureBatch'
+            examples:
+              mixedBatch:
+                $ref: '#/components/examples/MixedBatch'
+      responses:
+        '200':
+          description: One result per capture, in the order of the request. Refused captures are listed here too.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncResultList'
+              examples:
+                mixedResults:
+                  $ref: '#/components/examples/MixedResults'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '413':
+          $ref: '#/components/responses/BatchTooLarge'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+
+  /captures/statuses:
+    post:
+      tags: [Captures]
+      operationId: getCaptureStatuses
+      summary: Read the current status of captures
+      description: |
+        Read only. Called by the phone for the captures that are not yet delivered, for example when the app opens.
+        An id that is unknown for this event is left out of the answer: the phone sends that capture again.
+      security:
+        - scannerToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StatusRequest'
+            example:
+              clientCaptureIds:
+                - 3f0c1b8e-6a56-4a55-9a0e-0c3d5a1f7b21
+      responses:
+        '200':
+          description: The captures known for this event
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaptureStatusList'
+              example:
+                captures:
+                  - clientCaptureId: 3f0c1b8e-6a56-4a55-9a0e-0c3d5a1f7b21
+                    status: IN_CRM
+                    deliveredAt: '2027-01-20T10:31:04Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '413':
+          $ref: '#/components/responses/BatchTooLarge'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+
+  /events/{eventId}/captures/export:
+    get:
+      tags: [Export]
+      operationId: exportCaptures
+      summary: Download the captures of an event as CSV
+      description: |
+        Available for every organisation, whatever its CRM. UTF-8 with a byte order mark, comma separated,
+        quoted as in RFC 4180. Values that a spreadsheet would run as a formula are neutralised, except a real
+        phone number in the `phone` column (CA-40).
+
+        Columns, in this order:
+        `clientCaptureId`, `type`, `status`, `capturedAt`, `eventName`, `scannerName`, `source`, `personKey`,
+        `firstName`, `lastName`, `company`, `jobTitle`, `email`, `phone`, `rating`, `interests`, `answers`,
+        `notes`, `consentGiven`, `consentTextVersion`, `consentRecordedAt`.
+
+        `personKey` is the same for the scans of one person in the event (ADR-016). `interests` are separated by `; `,
+        and `answers` are written `question=answer`, separated by `; `. A missing value is an empty cell.
+      security:
+        - consoleSession: []
+      parameters:
+        - $ref: '#/components/parameters/EventId'
+        - name: status
+          in: query
+          required: false
+          description: Keep only this status, for example `ERROR` to import the refused contacts by hand (ADR-015).
+          schema:
+            $ref: '#/components/schemas/CaptureStatus'
+      responses:
+        '200':
+          description: The CSV file. An event without captures gives the header row only.
+          headers:
+            Content-Disposition:
+              description: Attachment. The file name holds no personal data.
+              schema:
+                type: string
+                example: attachment; filename="captures.csv"
+          content:
+            text/csv:
+              schema:
+                type: string
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+
+  /events:
+    post:
+      tags: [Events]
+      operationId: createEvent
+      summary: Create an event
+      description: |
+        The organisation comes from the session or the API key, and so does the CRM that receives the leads.
+        Calling again with the same `crmEventRef` returns the existing event, unchanged.
+      security:
+        - consoleSession: []
+        - apiKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventDetails'
+      responses:
+        '200':
+          description: An event with this `crmEventRef` already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+        '201':
+          description: Event created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+
+  /scanners:
+    post:
+      tags: [Scanners]
+      operationId: joinEvent
+      summary: Join an event with its invitation link
+      description: Registers the phone and gives it its tokens (ADR-008). Token renewal is added with CA-19.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JoinRequest'
+      responses:
+        '201':
+          description: Phone registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScannerSession'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          description: Invitation unknown, replaced or expired. The answer does not say which.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                title: Invitation not valid
+                status: 404
+                code: INVITATION_NOT_VALID
+        '503':
+          $ref: '#/components/responses/Unavailable'
+
+components:
+  securitySchemes:
+    scannerToken:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access token of the phone, 15 minutes. It carries the event and the scanner (ADR-008).
+    consoleSession:
+      type: apiKey
+      in: cookie
+      name: SESSION
+      description: Session of an administrator, opened with a magic link (ADR-008).
+    apiKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: Key of an organisation, for its CRM or tools (ADR-008).
+
+  parameters:
+    EventId:
+      name: eventId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+  schemas:
+    CaptureBatch:
+      type: object
+      required: [captures]
+      properties:
+        captures:
+          type: array
+          minItems: 1
+          maxItems: 200
+          items:
+            $ref: '#/components/schemas/Capture'
+
+    Capture:
+      type: object
+      description: One scan. The model is the same for every CRM.
+      required: [clientCaptureId, type, source, capturedAt, contact]
+      properties:
+        clientCaptureId:
+          $ref: '#/components/schemas/ClientCaptureId'
+        type:
+          $ref: '#/components/schemas/CaptureType'
+        source:
+          $ref: '#/components/schemas/CaptureSource'
+        capturedAt:
+          type: string
+          format: date-time
+          description: Time of the scan on the phone, not of the synchronisation.
+          example: '2027-01-20T10:30:00Z'
+        contact:
+          $ref: '#/components/schemas/Contact'
+        qualification:
+          $ref: '#/components/schemas/Qualification'
+        consent:
+          $ref: '#/components/schemas/Consent'
+
+    ClientCaptureId:
+      type: string
+      format: uuid
+      description: UUID v4 created on the phone. The hub stores it in lower case, so letter case does not matter.
+      example: 3f0c1b8e-6a56-4a55-9a0e-0c3d5a1f7b21
+
+    CaptureType:
+      type: string
+      enum: [LEAD, CHECK_IN]
+
+    CaptureSource:
+      type: string
+      description: How the contact was read. V2 adds the EventSpark badge.
+      enum: [QR_VCARD, OCR, MANUAL]
+
+    Contact:
+      type: object
+      description: |
+        Spaces at both ends are removed, then lengths are checked. Limits are those of the strictest supported CRM.
+        Send no field, rather than an empty text, when a value is unknown.
+      required: [firstName, lastName]
+      properties:
+        firstName:
+          type: string
+          minLength: 1
+          maxLength: 40
+          example: Jane
+        lastName:
+          type: string
+          minLength: 1
+          maxLength: 80
+          example: Doe
+        company:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: Northwind Labs
+        jobTitle:
+          type: string
+          minLength: 1
+          maxLength: 128
+          example: Head of Operations
+        email:
+          type: string
+          format: email
+          maxLength: 80
+          description: Must have a domain with an extension. The hub stores it in lower case.
+          example: jane.doe@example.com
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 40
+          example: '+1 202 555 0143'
+
+    Qualification:
+      type: object
+      description: Everything is optional. Ignored for a check-in.
+      properties:
+        rating:
+          $ref: '#/components/schemas/Rating'
+        interests:
+          type: array
+          maxItems: 20
+          items:
+            type: string
+            minLength: 1
+            maxLength: 80
+          example: [Robotic arms, Pricing]
+        answers:
+          type: array
+          maxItems: 20
+          description: |
+            Answers to the event questions. The MVP asks `BUYING_TIMELINE` (`THIS_QUARTER`, `THIS_YEAR`, `LATER`),
+            `FOLLOW_UP_MEETING` (`YES`, `NO`) and `PREFERRED_CHANNEL` (`VIDEO_CALL`, `ON_SITE`, `EMAIL`).
+            Configurable questions (CA-20, V2) will use the same structure.
+          items:
+            $ref: '#/components/schemas/Answer'
+        notes:
+          type: string
+          maxLength: 5000
+
+    Rating:
+      type: string
+      enum: [HOT, WARM, COLD]
+
+    Answer:
+      type: object
+      required: [question, answer]
+      properties:
+        question:
+          type: string
+          minLength: 1
+          maxLength: 80
+          example: BUYING_TIMELINE
+        answer:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: THIS_QUARTER
+
+    Consent:
+      type: object
+      description: Choice of the attendee about commercial follow-up (CA-26).
+      required: [given, textVersion, recordedAt]
+      properties:
+        given:
+          type: boolean
+        textVersion:
+          type: string
+          minLength: 1
+          maxLength: 40
+          description: Version of the consent text that was shown.
+          example: '2027-01'
+        recordedAt:
+          type: string
+          format: date-time
+          example: '2027-01-20T10:30:20Z'
+
+    CaptureStatus:
+      type: string
+      description: |
+        - `RECEIVED`: saved by the hub, on its way to the CRM (retries included)
+        - `IN_CRM`: delivered to the CRM
+        - `READY_TO_EXPORT`: organisation without a CRM, available in the CSV export
+        - `ERROR`: refused, see `reason`
+
+        `PENDING` and `SENDING` exist on the phone only (ADR-005).
+      enum: [RECEIVED, IN_CRM, READY_TO_EXPORT, ERROR]
+
+    ErrorReason:
+      type: string
+      description: |
+        - `INVALID_DATA`: refused by the hub or by the CRM. Correct the contact, then send it again.
+        - `DELIVERY_EXPIRED`: the CRM could not be reached for 24 hours. Send it again without changes.
+      enum: [INVALID_DATA, DELIVERY_EXPIRED]
+
+    SyncResultList:
+      type: object
+      required: [results]
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SyncResult'
+
+    SyncResult:
+      type: object
+      required: [index, status]
+      properties:
+        index:
+          type: integer
+          minimum: 0
+          description: Position of the capture in the request, starting at 0. Identifies a capture sent without a valid id.
+        clientCaptureId:
+          $ref: '#/components/schemas/ClientCaptureId'
+        status:
+          $ref: '#/components/schemas/CaptureStatus'
+        deliveredAt:
+          type: string
+          format: date-time
+          description: Present when `IN_CRM` or `READY_TO_EXPORT`. The phone deletes the contact details 24 hours later (ADR-017).
+        reason:
+          $ref: '#/components/schemas/ErrorReason'
+        errors:
+          type: array
+          description: Details, when `reason` is `INVALID_DATA`.
+          items:
+            $ref: '#/components/schemas/FieldError'
+
+    StatusRequest:
+      type: object
+      required: [clientCaptureIds]
+      properties:
+        clientCaptureIds:
+          type: array
+          minItems: 1
+          maxItems: 200
+          items:
+            $ref: '#/components/schemas/ClientCaptureId'
+
+    CaptureStatusList:
+      type: object
+      required: [captures]
+      properties:
+        captures:
+          type: array
+          items:
+            $ref: '#/components/schemas/CaptureStatusItem'
+
+    CaptureStatusItem:
+      type: object
+      required: [clientCaptureId, status]
+      properties:
+        clientCaptureId:
+          $ref: '#/components/schemas/ClientCaptureId'
+        status:
+          $ref: '#/components/schemas/CaptureStatus'
+        deliveredAt:
+          type: string
+          format: date-time
+        reason:
+          $ref: '#/components/schemas/ErrorReason'
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldError'
+
+    FieldError:
+      type: object
+      required: [code]
+      properties:
+        field:
+          type: string
+          description: Path of the field in the object. Absent when the error is not about one field.
+          example: contact.email
+        code:
+          $ref: '#/components/schemas/FieldErrorCode'
+
+    FieldErrorCode:
+      type: string
+      description: |
+        - `REQUIRED`, `TOO_LONG`, `INVALID_FORMAT`, `INVALID_VALUE`: problem with the value
+        - `END_BEFORE_START`: event dates in the wrong order
+        - `DUPLICATE_IN_BATCH`: same id twice in the batch, with different contents
+        - `ID_NOT_AVAILABLE`: this id cannot be used for this event
+        - `REFUSED_BY_CRM`: refused by a rule of the CRM
+      enum:
+        - REQUIRED
+        - TOO_LONG
+        - INVALID_FORMAT
+        - INVALID_VALUE
+        - END_BEFORE_START
+        - DUPLICATE_IN_BATCH
+        - ID_NOT_AVAILABLE
+        - REFUSED_BY_CRM
+
+    CrmType:
+      type: string
+      enum: [SALESFORCE, HUBSPOT, CSV]
+
+    Organisation:
+      type: object
+      description: Customer that owns the event. It is created by the CaptureAnywhere team in the MVP (CA-93).
+      required: [id, name, crmType]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          maxLength: 255
+          example: Northwind Labs
+        crmType:
+          $ref: '#/components/schemas/CrmType'
+
+    EventDetails:
+      type: object
+      required: [name, startsOn, endsOn, timeZone]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+          example: Roadshow Abidjan
+        startsOn:
+          type: string
+          format: date
+          description: First day, in the time zone of the event.
+          example: '2027-01-20'
+        endsOn:
+          type: string
+          format: date
+          description: Last day, included. Not before `startsOn`.
+          example: '2027-01-21'
+        timeZone:
+          type: string
+          maxLength: 64
+          description: IANA time zone.
+          example: Africa/Abidjan
+        crmEventRef:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: Id of the event in the CRM, for example a Salesforce Campaign. Unique within the organisation.
+          example: 701000000000001AAA
+
+    Event:
+      allOf:
+        - $ref: '#/components/schemas/EventDetails'
+        - type: object
+          required: [id, organisation, invitationLink]
+          properties:
+            id:
+              type: string
+              format: uuid
+            organisation:
+              $ref: '#/components/schemas/Organisation'
+            invitationLink:
+              type: string
+              format: uri
+              description: Link that scanners open to join. Its secret has at least 128 bits (ADR-008).
+              example: https://app.example.com/j/Zk3rX8vQ1mT6bY0wLp9sHd
+
+    JoinRequest:
+      type: object
+      required: [invitation, displayName, deviceId]
+      properties:
+        invitation:
+          type: string
+          minLength: 22
+          maxLength: 128
+          description: Secret part of the invitation link.
+          example: Zk3rX8vQ1mT6bY0wLp9sHd
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 80
+          description: Name typed by the scanner.
+          example: Amina
+        deviceId:
+          type: string
+          format: uuid
+          description: Random id created by the app at first launch. Not a hardware id.
+
+    Scanner:
+      type: object
+      required: [id, displayName]
+      properties:
+        id:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+          example: Amina
+
+    EventSummary:
+      type: object
+      description: What the scan app needs to know about its event.
+      required: [id, name, startsOn, endsOn, timeZone]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        startsOn:
+          type: string
+          format: date
+        endsOn:
+          type: string
+          format: date
+        timeZone:
+          type: string
+
+    ScannerSession:
+      type: object
+      required: [scanner, event, accessToken, expiresIn, refreshToken]
+      properties:
+        scanner:
+          $ref: '#/components/schemas/Scanner'
+        event:
+          $ref: '#/components/schemas/EventSummary'
+        accessToken:
+          type: string
+        expiresIn:
+          type: integer
+          description: Life of the access token, in seconds.
+          example: 900
+        refreshToken:
+          type: string
+          description: Bound to the phone and revocable (CA-80).
+
+    Problem:
+      type: object
+      description: Error of the whole request (RFC 9457). It never contains personal data or internal details.
+      required: [title, status, code]
+      properties:
+        type:
+          type: string
+          format: uri-reference
+          default: about:blank
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        code:
+          $ref: '#/components/schemas/ProblemCode'
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldError'
+
+    ProblemCode:
+      type: string
+      enum:
+        - INVALID_REQUEST
+        - EMPTY_BATCH
+        - BATCH_TOO_LARGE
+        - UNAUTHORIZED
+        - NOT_FOUND
+        - INVITATION_NOT_VALID
+        - HUB_UNAVAILABLE
+
+  responses:
+    BadRequest:
+      description: The request cannot be read, or the batch is empty. Nothing is saved.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            emptyBatch:
+              value:
+                title: The batch is empty
+                status: 400
+                code: EMPTY_BATCH
+            invalidRequest:
+              value:
+                title: The request is not valid
+                status: 400
+                code: INVALID_REQUEST
+                errors:
+                  - field: endsOn
+                    code: END_BEFORE_START
+    Unauthorized:
+      description: Token, session or API key missing, expired or revoked
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            title: Authentication required
+            status: 401
+            code: UNAUTHORIZED
+    NotFound:
+      description: Unknown, or owned by another organisation. The answer does not say which.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            title: Not found
+            status: 404
+            code: NOT_FOUND
+    BatchTooLarge:
+      description: More than 200 items. Nothing is saved.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            title: The batch has more than 200 items
+            status: 413
+            code: BATCH_TOO_LARGE
+    Unavailable:
+      description: The hub is starting or its database is down. The client tries again later (ADR-005).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            title: The hub is not available
+            status: 503
+            code: HUB_UNAVAILABLE
+
+  examples:
+    MixedBatch:
+      summary: A complete lead, a lead without email, and a check-in
+      value:
+        captures:
+          - clientCaptureId: 3f0c1b8e-6a56-4a55-9a0e-0c3d5a1f7b21
+            type: LEAD
+            source: QR_VCARD
+            capturedAt: '2027-01-20T10:30:00Z'
+            contact:
+              firstName: Jane
+              lastName: Doe
+              company: Northwind Labs
+              jobTitle: Head of Operations
+              email: jane.doe@example.com
+              phone: '+1 202 555 0143'
+            qualification:
+              rating: HOT
+              interests: [Robotic arms]
+              answers:
+                - question: BUYING_TIMELINE
+                  answer: THIS_QUARTER
+                - question: FOLLOW_UP_MEETING
+                  answer: 'YES'
+              notes: Wants a demo next month
+            consent:
+              given: true
+              textVersion: '2027-01'
+              recordedAt: '2027-01-20T10:30:20Z'
+          - clientCaptureId: 9d2f7c14-1b3a-4e0d-8c55-7a9e2b6f4d10
+            type: LEAD
+            source: MANUAL
+            capturedAt: '2027-01-20T10:42:00Z'
+            contact:
+              firstName: Kofi
+              lastName: Mensah
+            consent:
+              given: false
+              textVersion: '2027-01'
+              recordedAt: '2027-01-20T10:42:15Z'
+          - clientCaptureId: c7a1e5b2-4f68-4d9b-b3c0-15e8d2a7f963
+            type: CHECK_IN
+            source: OCR
+            capturedAt: '2027-01-20T08:05:00Z'
+            contact:
+              firstName: Ama
+              lastName: Owusu
+              company: Contoso
+    MixedResults:
+      summary: Received, already delivered, and refused
+      value:
+        results:
+          - index: 0
+            clientCaptureId: 3f0c1b8e-6a56-4a55-9a0e-0c3d5a1f7b21
+            status: RECEIVED
+          - index: 1
+            clientCaptureId: 9d2f7c14-1b3a-4e0d-8c55-7a9e2b6f4d10
+            status: IN_CRM
+            deliveredAt: '2027-01-20T10:43:02Z'
+          - index: 2
+            status: ERROR
+            reason: INVALID_DATA
+            errors:
+              - field: clientCaptureId
+                code: REQUIRED
