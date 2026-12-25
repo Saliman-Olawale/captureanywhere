@@ -1,6 +1,6 @@
 # ADR-002: Use a hexagonal (ports and adapters) architecture in the hub
 
-- **Status:** Accepted
+- **Status:** Accepted; port list and package layout superseded by [ADR-014](ADR-014-crm-port-and-registry.md) (OCR moved to the phone by ADR-012, `AttendeeDirectory` moved to V2 by ADR-009)
 - **Date:** 2026-11-29
 - **Deciders:** Olawalé Saliman (Lead Developer, approver)
 - **Informed:** Esther Muthiora (Business Analyst & PM)

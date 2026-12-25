@@ -34,9 +34,11 @@ jobs:
           filters: |
             hub:
               - 'hub/**'
+              - 'docs/api/**'
               - '.github/workflows/ci.yml'
             web:
               - 'web/**'
+              - 'docs/api/**'
               - '.github/workflows/ci.yml'
             salesforce:
               - 'salesforce/**'

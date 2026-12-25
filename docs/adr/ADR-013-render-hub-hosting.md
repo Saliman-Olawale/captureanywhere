@@ -56,7 +56,7 @@ How we live with the limits:
 
 - **Memory and CPU:** cap the JVM heap and use a small connection pool. CA-14 measures memory use and start time on Render and records them.
 - **Spin-down:** the phone's queue and retries (ADR-005) absorb a slow first request. The console and the Salesforce button show a waiting state. We send a warm-up request before the demo.
-- **No free background jobs:** background work runs inside requests or is triggered from outside. The design is decision D2, to be recorded in ADR-014 before CA-37.
+- **No free background jobs:** background work runs inside requests or is triggered from outside. The design is decision D2, to be recorded in ADR-015 before CA-37.
 - **No SMTP:** magic-link emails go through an email provider with an HTTP API (decision D6, before CA-83).
 - **One service only:** we deploy one free web service and do not keep it awake around the clock, so the 750 hours are enough.
 
@@ -66,12 +66,12 @@ How we live with the limits:
 - **Negative:**
   - The first request after 15 minutes of idle time takes about a minute.
   - 0.1 CPU makes the Spring Boot start slow, and 512 MB leaves little room.
-  - Background work needs its own design (ADR-014).
+  - Background work needs its own design (ADR-015).
   - Render's documentation gives no figure for the included outbound bandwidth or for the traffic threshold that can suspend a free service.
   - Free-tier terms can change without notice.
 - **Follow-up:**
   - CA-14: Dockerfile under `hub/`, Render service, health check, JVM memory settings; acceptance criterion "the hub starts and runs within 512 MB", start time recorded.
-  - ADR-014 (decision D2): background processing without a cron job, before CA-37.
+  - ADR-015 (decision D2): background processing without a cron job, before CA-37.
   - Decision D6: an email provider with an HTTP API, before CA-83.
   - CA-96: the Apex callout to the hub must handle the spin-up time (default timeout 10 s, maximum 120 s).
   - ADR-011: the "host's secret store" for the encryption key is now Render's environment variables.
