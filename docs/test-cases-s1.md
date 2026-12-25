@@ -246,8 +246,10 @@ Test conditions: Contact found, Lead found, nobody found, priority, several matc
 | TC-38-15 | LeadSource value | CL | CIT | Manual | Lead Source picklist | Value "CaptureAnywhere" exists, so Lead creation cannot fail on it | Scenario 3 | Ready |
 | TC-38-16 | Standard Duplicate Rules active | EG | CIT | Manual | Standard Lead and Contact duplicate rules on | Matching and creation run without a duplicate-rule error | Technical notes | Ready |
 | TC-38-17 | Apex coverage | CL | CIT | Auto | `RunLocalTests` in the `salesforce` CI job | Org coverage ≥ 75%; all tests pass | CLAUDE.md | Ready |
-| TC-38-18 | Same person, same event, no email | DT R6 | CIT | Auto (Apex) | 2 captures, same name and phone, same event | One Lead; two `Lead_Capture__c` linked to it | ADR-016 | To confirm (Esther) |
-| TC-38-19 | Same person, two events, no email | DT R6 | CIT | Auto (Apex) | Same name and phone, events E1 and E2 | Two Leads | ADR-016 | To confirm (Esther) |
+| TC-38-18 | Same person, same event, no email | DT R6 | CIT | Auto (Apex) | 2 captures without email, same first and last name, same event; phone given only once | One Lead; two `Lead_Capture__c` linked to it | ADR-016 | To confirm (Esther) |
+| TC-38-19 | Same person, two events, no email | DT R6 | CIT | Auto (Apex) | Same name without email, events E1 and E2 | Two Leads | ADR-016 | To confirm (Esther) |
+| TC-38-20 | Same name, different companies | DT R6 | CIT | Auto | 2 captures without email, same event, companies `Acme` and `Globex` | Two Leads | ADR-016 | To confirm (Esther) |
+| TC-38-21 | Email given at the second scan only | DT R6 | CIT | Auto | Same name, same event; first without email, then with one | One Lead, with the email filled in; two `Lead_Capture__c` linked to it | ADR-016 | To confirm (Esther) |
 
 ## 10. CA-40 · Export captures to CSV
 
@@ -381,8 +383,8 @@ Every Gherkin scenario of every Sprint 1 story is traced to at least one test ca
 | CA-35 | 13 | 10 | 3 | 0 |
 | CA-36 | 11 | 4 | 7 | 0 |
 | CA-37 | 18 | 17 | 1 | 0 |
-| CA-38 | 19 | 17 | 2 | 6 |
+| CA-38 | 21 | 19 | 2 | 8 |
 | CA-40 | 16 | 16 | 0 | 3 |
 | CA-72 | 12 | 11 | 1 | 3 |
 | CA-84 | 7 | 1 | 6 | 0 |
-| **Total** | **149** | **107** | **42** | **12** |
+| **Total** | **151** | **109** | **42** | **14** |

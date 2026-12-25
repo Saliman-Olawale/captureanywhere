@@ -35,5 +35,6 @@ ADRs are written **when the decision is taken, before the code that depends on i
 | ADR-016 | The hub writes `Lead_Capture__c`; Salesforce automation does the rest | Accepted | CA-103 |
 | ADR-017 | Keep contact details on the phone for 24 hours after delivery | Accepted | CA-103 |
 | ADR-018 | Translate the front ends with Transloco | Accepted | CA-103 |
+| ADR-019 | Send magic-link emails through the Brevo API | Accepted | CA-103 |
 
 Update this index in the same pull request as the ADR it lists.

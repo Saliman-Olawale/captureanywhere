@@ -49,9 +49,15 @@ In every case, the capture is saved in `Lead_Capture__c` and linked to the perso
 
 - A Lead is created with an empty email, listed under "Email to complete".
 - We never write a made-up address: everyone without an email would share it and be matched to the same person.
-- **Same event, same person:** no second Lead. The hub computes `personKey`, a hash of the event id, first name, last name and phone (or company if there is no phone), after normalising them. The new scan is linked to the Lead that already has this key.
-- **Another event:** the key differs, so a new Lead is created.
-- Limit: if the phone is given in one scan and not in the other, the person is not recognised.
+### Same person, same event
+
+Emails are not always given, so the hub also recognises a person by name. It does this once, for every CRM:
+
+- **Same person:** same first name and last name (case, accents and spaces ignored) in the same event, and nothing contradicts it. Two different emails, or two different companies, mean two people. A missing value contradicts nothing.
+- **The phone number is not used**, because people do not always give it.
+- The hub gives these captures the same `personKey`. Each adapter sends it, so the new scan joins the Lead or Contact that the first one created. If that Lead had no email and the new scan has one, the email is filled in.
+- An email match (above) always comes first.
+- **Another event:** no comparison by name, so a person without an email gets a new Lead.
 
 ### Campaign member status
 
@@ -60,9 +66,9 @@ The status only goes up: `Scanned`, then `Attended`. A scan after check-in does 
 ## Consequences
 
 - **Positive:** a leaked integration secret cannot change Leads or Contacts; one call per batch; no lost scan and no invented data.
-- **Negative:** Salesforce holds logic that needs its own tests; two people with the same name and no phone or company count as one within an event.
+- **Negative:** Salesforce holds logic that needs its own tests; two people with the same name count as one within an event when no email or company tells them apart. Every scan is still kept, so the mistake can be corrected.
 - **To verify in CA-12:** that automation started by the integration user can create a Campaign without the Marketing User option.
-- **To confirm by Esther:** the matching order, the two rules for missing data, and the status rule.
+- **To confirm by Esther:** the matching order, the rules for missing data and for the same person, and the status rule.
 - **Follow-up:** CA-12, CA-36 (`Person_Key__c`, `Capture_Type__c`), CA-38, CA-39, CA-26 (opt-out), CA-41 (HubSpot: `personKey` as a unique property, to confirm).
 
 ## References

@@ -76,7 +76,7 @@ erDiagram
     string type "LEAD, CHECK_IN"
     string source "QR_VCARD, OCR, MANUAL"
     json contact "deleted after retention"
-    string person_key "only without email, deleted with contact"
+    string person_key "same person in the event (ADR-016)"
     json qualification
     boolean consent
     timestamp captured_at

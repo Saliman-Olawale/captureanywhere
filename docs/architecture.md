@@ -116,6 +116,7 @@ Every adapter implements the same `CrmPort`; a registry picks the one of the org
 | Scan app and console (`web/`, ADR-010) | Cloudflare Pages, one site each |
 | Capture Hub | Render free web service, Docker (ADR-013) |
 | PostgreSQL | Neon (fallback: Supabase) |
+| Magic-link emails | Brevo, HTTP API (ADR-019) |
 
 ## 7. MVP and V2
 
