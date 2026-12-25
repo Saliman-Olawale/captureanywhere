@@ -15,7 +15,7 @@ info:
     4. The hub answers `RECEIVED` before it sends to the CRM (ADR-015). The phone reads the final status with
        `POST /captures/statuses`.
     5. `consent` is required when `type` is `LEAD`.
-    6. An email or a phone number is never required. An email is never invented (ADR-016).
+    6. The email is required and the phone number is optional. An email is never invented (ADR-016).
 
     **Changes**
 
@@ -330,7 +330,7 @@ components:
       description: |
         Spaces at both ends are removed, then lengths are checked. Limits are those of the strictest supported CRM.
         Send no field, rather than an empty text, when a value is unknown.
-      required: [firstName, lastName]
+      required: [firstName, lastName, email]
       properties:
         firstName:
           type: string
@@ -779,7 +779,7 @@ components:
 
   examples:
     MixedBatch:
-      summary: A complete lead, a lead without email, and a check-in
+      summary: A complete lead, a lead with the required fields only, and a check-in
       value:
         captures:
           - clientCaptureId: 3f0c1b8e-6a56-4a55-9a0e-0c3d5a1f7b21
@@ -813,6 +813,7 @@ components:
             contact:
               firstName: Kofi
               lastName: Mensah
+              email: kofi.mensah@example.com
             consent:
               given: false
               textVersion: '2027-01'
@@ -825,6 +826,7 @@ components:
               firstName: Ama
               lastName: Owusu
               company: Contoso
+              email: ama.owusu@example.com
     MixedResults:
       summary: Received, already delivered, and refused
       value:

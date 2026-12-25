@@ -225,7 +225,7 @@ Test conditions: Contact found, Lead found, nobody found, priority, several matc
 | R3 | yes | 0 | 0 | Create a Lead (LeadSource "CaptureAnywhere", event name) and link it |
 | R4 | yes | more than 1 | any | Link to the most recently modified Contact |
 | R5 | yes | 0 | more than 1 | Link to the most recently modified Lead |
-| R6 | no | – | – | Same `personKey`: link to its Lead. Otherwise: create a Lead without email |
+| R6 | no | – | – | Refused by the hub: nothing reaches the CRM |
 
 | ID | Test case | Technique | Level | Mode | Preconditions / data | Expected result | Trace | Status |
 |---|---|---|---|---|---|---|---|---|
@@ -238,7 +238,7 @@ Test conditions: Contact found, Lead found, nobody found, priority, several matc
 | TC-38-07 | Spaces around the email | EP | CT (hub) | Auto | Capture `" jane@example.com "` | Email trimmed and in lower case before sending; linked to the Contact | EG | Ready |
 | TC-38-08 | Several Contacts with the email | DT R4 | CIT | Auto | 2 Contacts `dup@example.com` | Linked to the most recently modified Contact; no Lead created | EG | Ready |
 | TC-38-09 | Several Leads with the email | DT R5 | CIT | Auto | 2 Leads `dup@example.com` | Linked to the most recently modified Lead | EG | Ready |
-| TC-38-10 | Capture without email | DT R6 | CIT | Auto | Name and phone only | Lead created with an empty email and linked to the capture | Known Gherkin gap | Ready |
+| TC-38-10 | Capture without email | DT R6 | CIT | Auto | First name, last name and phone only | Result ERROR with `INVALID_DATA`, field `contact.email`, code `REQUIRED`; nothing saved, nothing sent to the CRM | ADR-016, CA-16 | Ready |
 | TC-38-11 | New Lead without company | EP | CIT | Auto | Unknown email, no company | Lead created with Company `[Not provided]` | EG | Ready |
 | TC-38-12 | Same unknown person twice in one batch | EG | CIT | Auto (Apex) | 2 captures `twice@example.com` inserted in the same transaction | One Lead created; both captures linked to it | ADR-004 consequences | Ready |
 | TC-38-13 | Bulk of 200 | BVA | CIT | Auto (Apex) | 200 captures in one upsert, mix of R1, R2, R3 | All linked correctly; no governor limit error | CA-37 batch size | Ready |
@@ -246,10 +246,10 @@ Test conditions: Contact found, Lead found, nobody found, priority, several matc
 | TC-38-15 | LeadSource value | CL | CIT | Manual | Lead Source picklist | Value "CaptureAnywhere" exists, so Lead creation cannot fail on it | Scenario 3 | Ready |
 | TC-38-16 | Standard Duplicate Rules active | EG | CIT | Manual | Standard Lead and Contact duplicate rules on | Matching and creation run without a duplicate-rule error | Technical notes | Ready |
 | TC-38-17 | Apex coverage | CL | CIT | Auto | `RunLocalTests` in the `salesforce` CI job | Org coverage ≥ 75%; all tests pass | CLAUDE.md | Ready |
-| TC-38-18 | Same person, same event, no email | DT R6 | CIT | Auto (Apex) | 2 captures without email, same first and last name, same event; phone given only once | One Lead; two `Lead_Capture__c` linked to it | ADR-016 | Ready |
-| TC-38-19 | Same person, two events, no email | DT R6 | CIT | Auto (Apex) | Same first and last name, no email, events E1 and E2 | Two Leads | ADR-016 | Ready |
-| TC-38-20 | Same first and last name, different companies | DT R6 | CIT | Auto | 2 captures without email, same event, companies `Acme` and `Globex` | Two Leads | ADR-016 | Ready |
-| TC-38-21 | Email given at the second scan only | DT R6 | CIT | Auto | Same first and last name, same event; first without email, then with one | One Lead, with the email filled in; two `Lead_Capture__c` linked to it | ADR-016 | Ready |
+| TC-38-18 | Same person, same event, two batches | DT R2 | CIT | Auto (Apex) | 2 captures with the same email and name, same event, sent one after the other; phone given only once | One Lead; two `Lead_Capture__c` linked to it | ADR-016 | Ready |
+| TC-38-19 | Same person, two events | DT R2 | CIT | Auto (Apex) | Same email and name, events E1 then E2 | One Lead; two `Lead_Capture__c` linked to it | ADR-016 | Ready |
+| TC-38-20 | Same first and last name, different emails | DT R3 | CIT | Auto | 2 captures, same event, `jane.a@example.com` and `jane.b@example.com` | Two Leads | ADR-016 | Ready |
+| TC-38-21 | Capture without phone | DT R3 | CIT | Auto | First name, last name and unknown email, no phone | Lead created with an empty phone and linked to the capture | ADR-016 | Ready |
 
 ## 10. CA-40 · Export captures to CSV
 
@@ -332,7 +332,7 @@ All questions were answered by Olawalé on 25/12/2026. He also validated the bus
 | OQ-05 | Keep pending and alert at once | Olawalé | ADR-015 |
 | OQ-06 | 1 min, 5 min, then hourly; alert after 5 failures; refused after 24 h | Olawalé | ADR-015 |
 | OQ-07 | A Contact before a Lead, then the most recently modified | Olawalé | ADR-016 |
-| OQ-08 | Create a Lead without email; one Lead per person and event | Olawalé | ADR-016 |
+| OQ-08 | The email is required: a capture without email is refused. The phone is optional | Olawalé | ADR-016 |
 | OQ-09 | Yes, trim and lower case | Olawalé | ADR-016 |
 | OQ-10 | `[Not provided]` in Salesforce, empty elsewhere | Olawalé | ADR-016 |
 | OQ-11 | With a byte order mark | Olawalé | CA-40 |
