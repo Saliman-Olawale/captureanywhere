@@ -35,7 +35,7 @@ Test specification for the Sprint 1 stories. It is the test design part of the S
 
 **Mode:** Auto (runs in CI) or Manual.
 
-**Status:** *Ready* (expected result known), or *OQ-nn* (blocked by an open question: the expected result is not decided yet, see section 13).
+**Status:** *Ready* (expected result known), or *OQ-nn* (blocked by an open question, see section 13).
 
 **Test data rules:** fictitious people only, emails on `@example.com`, phone numbers in the fictitious range `+1 202 555 01xx`. Never real attendee data, never secrets in test code (CLAUDE.md).
 
@@ -110,6 +110,8 @@ Test conditions: first reception, identical resend, edited resend, resend after 
 | RECEIVED | Same X, edited content | RECEIVED | Row updated; one pending send with the latest content |
 | RECEIVED | Outbox sent, CRM OK | IN_CRM | `crm_record_id` stored |
 | RECEIVED | Outbox sent, record refused by the CRM | ERROR | Error message stored |
+| RECEIVED | Not delivered 24 h after reception | ERROR | Reason `DELIVERY_EXPIRED` |
+| ERROR (`DELIVERY_EXPIRED`) | Same X, same content | RECEIVED | New outbox row, new 24-hour period |
 | IN_CRM | Same X, same content | IN_CRM | No CRM call |
 | IN_CRM | Same X, edited content | RECEIVED | Row updated; new outbox row; CRM upsert updates the same record |
 | ERROR | Same X, corrected content | RECEIVED | New outbox row |
@@ -123,15 +125,15 @@ Test conditions: first reception, identical resend, edited resend, resend after 
 | TC-31-05 | Edited after delivery | STT | ST | Auto | X IN_CRM, then X edited | Row updated; new outbox row; CRM upsert answers `created: false` on the same record | ADR-004 | Ready |
 | TC-31-06 | Identical resend after delivery | STT | ST | Auto | X IN_CRM | Result IN_CRM; no new CRM call | ADR-004 | Ready |
 | TC-31-07 | Corrected after an error | STT | ST | Auto | X in ERROR, then X with corrected content | X back to RECEIVED, then IN_CRM after the send | ADR-005 errors | Ready |
-| TC-31-08 | Unchanged resend after an error | STT | CIT | Auto | X in ERROR, same content | Result ERROR again; no new CRM call | ADR-005 errors | OQ-01 |
+| TC-31-08 | Unchanged resend after an error | STT | CIT | Auto | X in ERROR, same content | Result ERROR again; no new CRM call (except `DELIVERY_EXPIRED`, see TC-37-17) | ADR-005 errors | Ready |
 | TC-31-09 | Mixed batch | EP | CIT | Auto | X known + Y new | X: same result as before; Y: RECEIVED; 2 rows in total | Scenario | Ready |
-| TC-31-10 | Same id twice in one batch | EP | CIT | Auto | Batch with X (content A) and X (content B) | — | EG | OQ-02 |
+| TC-31-10 | Same id twice in one batch | EP | CIT | Auto | Batch with X (content A) and X (content B) | Both lines refused; the other captures of the batch are processed | EG | Ready |
 | TC-31-11 | Concurrent identical requests | EG | CIT | Auto | Two parallel requests with X | 1 row; both answers succeed with the same result; never a 500 from the unique constraint | Scenario | Ready |
 | TC-31-12 | Id owned by another event | EG | CIT | Auto | X belongs to event E1; X sent for event E2 | X refused for E2; the E1 row is unchanged (no cross-event or cross-organisation overwrite) | ADR-009 | Ready |
 | TC-31-13 | Invalid `clientCaptureId` | EP | CT | Auto | Missing, empty, not a UUID (`abc`), UUID with braces | The capture is refused with a validation error; the other captures of the batch are processed | Input validation | Ready |
-| TC-31-14 | Upper-case UUID | EP | CIT | Auto | X received in lower case, then the same UUID in upper case | Treated as the same capture (id normalised to lower case) | ADR-004 | OQ-03 |
-| TC-31-15 | Empty batch | BVA | CT | Auto | `[]` | — | Input validation | OQ-04 |
-| TC-31-16 | Batch size limit | BVA | CIT | Auto | 200 and 201 captures | 200 accepted; 201: — | ADR-005 (batches ≤ 200) | OQ-04 |
+| TC-31-14 | Upper-case UUID | EP | CIT | Auto | X received in lower case, then the same UUID in upper case | Treated as the same capture (id normalised to lower case) | ADR-004 | Ready |
+| TC-31-15 | Empty batch | BVA | CT | Auto | `[]` | 400, nothing saved | Input validation | Ready |
+| TC-31-16 | Batch size limit | BVA | CIT | Auto | 200 and 201 captures | 200 accepted; 201: 413, nothing saved | ADR-005 (batches ≤ 200) | Ready |
 | TC-31-17 | Atomic save | EG | CIT | Auto | Outbox insert forced to fail | The capture is not saved either (rollback); a resend then succeeds | ADR-004 outbox | Ready |
 | TC-31-18 | No personal data in logs | EG | CIT | Auto | X with name, email, phone | Logs contain `clientCaptureId`; never the name, email or phone | CLAUDE.md, ADR-011 | Ready |
 
@@ -161,7 +163,7 @@ Test conditions: token request, cache, renewal, wrong or missing secret, revoked
 | TC-35-08 | Recovery after correction | STT | CIT | Auto | Wrong secret, then right secret and restart | Salesforce component UP; pending captures are sent | Scenario 2 | Ready |
 | TC-35-09 | App revoked in Salesforce | DT R5 | SIT | Manual | External Client App disabled | Token refused; adapter DOWN; no capture lost | ADR-003 tests | Ready |
 | TC-35-10 | Credentials of another org | DT R4 | CIT | Auto | Credentials not valid for the configured My Domain | Token refused; adapter DOWN | ADR-003 tests | Ready |
-| TC-35-11 | Integration user lacks a permission | EG | SIT | Manual | Permission on `Lead_Capture__c` removed | Each record comes back with an access error; captures are not lost; the Salesforce message is stored | ADR-003 tests | OQ-05 |
+| TC-35-11 | Integration user lacks a permission | EG | SIT | Manual | Permission on `Lead_Capture__c` removed | Captures stay pending; the administrator is alerted at once; the Salesforce message is stored | ADR-003 tests | Ready |
 | TC-35-12 | Token endpoint timeout or 5xx | EP | CIT | Auto | WireMock delay or 503 | Temporary error: captures stay pending and are retried later | EG | Ready |
 | TC-35-13 | Secrets never exposed | EG | CIT | Auto | DEBUG log level | Client secret and access token never appear in logs or in the health output | Technical notes | Ready |
 
@@ -175,7 +177,7 @@ Test conditions: deployment, fields, External ID uniqueness, lookups, upsert, le
 | TC-36-02 | Fields present | CL | CIT | Manual | Object Manager | `Lead_Capture__c` has every field of the story notes with the expected type | Then object | Ready |
 | TC-36-03 | External ID settings | CL | CIT | Manual | `Client_Capture_Id__c` | External ID and Unique ticked; case sensitivity setting recorded | Then External ID | Ready |
 | TC-36-04 | Duplicate External ID refused | EP | CIT | Auto (Apex) | Insert two records with the same id | Second insert fails with `DUPLICATE_VALUE` | Then External ID | Ready |
-| TC-36-05 | Same id, different case | EP | CIT | Auto (Apex) | Same UUID in lower and upper case | Treated as a duplicate | ADR-004 | OQ-03 |
+| TC-36-05 | Same id, different case | EP | CIT | Auto (Apex) | Same UUID in lower and upper case | Treated as a duplicate (field set to case-insensitive) | ADR-004 | Ready |
 | TC-36-06 | Lookups available | CL | CIT | Manual | Lead, Contact, Campaign | `Lead__c`, `Contact__c`, `Campaign__c` exist and accept a record id | And relationships | Ready |
 | TC-36-07 | Upsert creates then updates | STT | SIT | Auto | REST upsert twice on the same id, as the integration user | First answer `created: true`, second `created: false`, same Salesforce Id | ADR-004 | Ready |
 | TC-36-08 | Least-privilege permission set | CL | CIT | Manual | Integration permission set | Exactly: `Lead_Capture__c` Read, Create, Edit (no Delete, no View All, no Modify All); Read on Lead, Contact, Campaign; Create on CampaignMember | And permission set, ADR-003 | Ready |
@@ -200,10 +202,13 @@ Test conditions: batch size boundaries, request shape, one status per capture, p
 | TC-37-09 | One status per capture | EP | CIT | Auto | 250 captures, all accepted | Each capture is IN_CRM with its own `crm_record_id`; results are matched in request order | Scenario 1 (status) | Ready |
 | TC-37-10 | 1 record in error among 200 | EP | CIT | Auto | Stub answers `success: false` for record 57 | 199 IN_CRM; record 57 in ERROR with the Salesforce message and status code | Scenario 2 | Ready |
 | TC-37-11 | All 200 in error | EP | CIT | Auto | Stub refuses every record | 200 in ERROR; no exception; the next batch is processed | EG | Ready |
-| TC-37-12 | Whole request fails | EP | CIT | Auto | Stub answers 503 or times out | The 200 captures stay pending; `attempts` + 1, `next_attempt_at` set; the later resend creates no duplicate | ADR-004 | OQ-06 |
+| TC-37-12 | Whole request fails | EP | CIT | Auto | Stub answers 503 or times out | The 200 captures stay pending; `attempts` + 1; `next_attempt_at` after 1 min, then 5 min, then every hour; the later resend creates no duplicate | ADR-004 | Ready |
 | TC-37-13 | Edited capture | STT | CIT | Auto | Capture already IN_CRM, edited | Upsert answers `created: false`; same Salesforce Id kept | ADR-004 | Ready |
 | TC-37-14 | Real org, 250 captures | BVA | SIT | Manual | Real org, 250 fictitious captures | 250 `Lead_Capture__c` records, no duplicates; the batch is within API limits | Scenario 1 | Ready |
 | TC-37-15 | Error messages kept out of logs | EG | CIT | Auto | Salesforce error that quotes a field value (for example an invalid email) | The message is stored on the capture; the log line has only `clientCaptureId` and the status code | CLAUDE.md | Ready |
+| TC-37-16 | Delivery period ends | BVA | CIT | Auto | CRM down; 23 h 59 min, then 24 h after reception | 23 h 59 min: pending; 24 h: ERROR with `DELIVERY_EXPIRED`, listed in refused contacts | ADR-015 | Ready |
+| TC-37-17 | Resend after expiry | STT | CIT | Auto | Capture in `DELIVERY_EXPIRED`, resent unchanged, CRM back | Sent to the CRM, then IN_CRM; no duplicate | ADR-015 | Ready |
+| TC-37-18 | Alert to the administrator | BVA | CIT | Auto | 4, then 5 failed attempts | 4: no alert; 5: alert raised; retries go on | ADR-015 | Ready |
 
 Token renewal during a batch is covered by TC-35-04.
 
@@ -218,9 +223,9 @@ Test conditions: Contact found, Lead found, nobody found, priority, several matc
 | R1 | yes | 1 | any | Link to the Contact; no Lead created |
 | R2 | yes | 0 | 1 | Link to the Lead |
 | R3 | yes | 0 | 0 | Create a Lead (LeadSource "CaptureAnywhere", event name) and link it |
-| R4 | yes | more than 1 | any | — (OQ-07) |
-| R5 | yes | 0 | more than 1 | — (OQ-07) |
-| R6 | no | – | – | — (OQ-08) |
+| R4 | yes | more than 1 | any | Link to the most recently modified Contact |
+| R5 | yes | 0 | more than 1 | Link to the most recently modified Lead |
+| R6 | no | – | – | Same `personKey`: link to its Lead. Otherwise: create a Lead without email |
 
 | ID | Test case | Technique | Level | Mode | Preconditions / data | Expected result | Trace | Status |
 |---|---|---|---|---|---|---|---|---|
@@ -230,17 +235,21 @@ Test conditions: Contact found, Lead found, nobody found, priority, several matc
 | TC-38-04 | Converted Lead | EP | CIT | Auto | Lead `ama@example.com` converted to a Contact | Linked to the Contact, not to the converted Lead | Scenario 2 (unconverted) | Ready |
 | TC-38-05 | Unknown person | DT R3 | CIT | Auto | No record with `new@example.com` | A Lead is created with LeadSource "CaptureAnywhere" and the event name; the capture is linked to it | Scenario 3 | Ready |
 | TC-38-06 | Email case | EP | CIT | Auto | Contact `jane@example.com`, capture `JANE@EXAMPLE.COM` | Linked to the Contact | EG | Ready |
-| TC-38-07 | Spaces around the email | EP | CT (hub) | Auto | Capture `" jane@example.com "` | Email trimmed before sending; linked to the Contact | EG | OQ-09 |
-| TC-38-08 | Several Contacts with the email | DT R4 | CIT | Auto | 2 Contacts `dup@example.com` | — | EG | OQ-07 |
-| TC-38-09 | Several Leads with the email | DT R5 | CIT | Auto | 2 Leads `dup@example.com` | — | EG | OQ-07 |
-| TC-38-10 | Capture without email | DT R6 | CIT | Auto | Name and phone only | — | Known Gherkin gap | OQ-08 |
-| TC-38-11 | New Lead without company | EP | CIT | Auto | Unknown email, no company | — (Company is required on Lead) | EG | OQ-10 |
+| TC-38-07 | Spaces around the email | EP | CT (hub) | Auto | Capture `" jane@example.com "` | Email trimmed and in lower case before sending; linked to the Contact | EG | Ready |
+| TC-38-08 | Several Contacts with the email | DT R4 | CIT | Auto | 2 Contacts `dup@example.com` | Linked to the most recently modified Contact; no Lead created | EG | Ready |
+| TC-38-09 | Several Leads with the email | DT R5 | CIT | Auto | 2 Leads `dup@example.com` | Linked to the most recently modified Lead | EG | Ready |
+| TC-38-10 | Capture without email | DT R6 | CIT | Auto | Name and phone only | Lead created with an empty email and linked to the capture | Known Gherkin gap | Ready |
+| TC-38-11 | New Lead without company | EP | CIT | Auto | Unknown email, no company | Lead created with Company `[Not provided]` | EG | Ready |
 | TC-38-12 | Same unknown person twice in one batch | EG | CIT | Auto (Apex) | 2 captures `twice@example.com` inserted in the same transaction | One Lead created; both captures linked to it | ADR-004 consequences | Ready |
 | TC-38-13 | Bulk of 200 | BVA | CIT | Auto (Apex) | 200 captures in one upsert, mix of R1, R2, R3 | All linked correctly; no governor limit error | CA-37 batch size | Ready |
 | TC-38-14 | Edited capture | STT | CIT | Auto | Capture already linked, then updated by upsert | No second Lead; link unchanged | ADR-004 | Ready |
 | TC-38-15 | LeadSource value | CL | CIT | Manual | Lead Source picklist | Value "CaptureAnywhere" exists, so Lead creation cannot fail on it | Scenario 3 | Ready |
 | TC-38-16 | Standard Duplicate Rules active | EG | CIT | Manual | Standard Lead and Contact duplicate rules on | Matching and creation run without a duplicate-rule error | Technical notes | Ready |
 | TC-38-17 | Apex coverage | CL | CIT | Auto | `RunLocalTests` in the `salesforce` CI job | Org coverage ≥ 75%; all tests pass | CLAUDE.md | Ready |
+| TC-38-18 | Same person, same event, no email | DT R6 | CIT | Auto (Apex) | 2 captures without email, same first and last name, same event; phone given only once | One Lead; two `Lead_Capture__c` linked to it | ADR-016 | Ready |
+| TC-38-19 | Same person, two events, no email | DT R6 | CIT | Auto (Apex) | Same first and last name, no email, events E1 and E2 | Two Leads | ADR-016 | Ready |
+| TC-38-20 | Same first and last name, different companies | DT R6 | CIT | Auto | 2 captures without email, same event, companies `Acme` and `Globex` | Two Leads | ADR-016 | Ready |
+| TC-38-21 | Email given at the second scan only | DT R6 | CIT | Auto | Same first and last name, same event; first without email, then with one | One Lead, with the email filled in; two `Lead_Capture__c` linked to it | ADR-016 | Ready |
 
 ## 10. CA-40 · Export captures to CSV
 
@@ -255,13 +264,13 @@ Test conditions: format and encoding, escaping, formula injection, empty values,
 | TC-40-05 | Double quote in a value | EP | CT | Auto | Notes `Said "call me"` | Field quoted, inner quotes doubled; read back unchanged | EG | Ready |
 | TC-40-06 | Line breaks | EP | CT | Auto | Notes with LF, then with CRLF | Field quoted; the parser still sees one record per capture | Scenario (line breaks) | Ready |
 | TC-40-07 | Accents and other scripts | EP | CT | Auto | `Kouassi Aké`, `Łukasz`, `北京`, `مرحبا`, emoji | Bytes preserved in UTF-8; read back unchanged | Scenario (UTF-8) | Ready |
-| TC-40-08 | Byte order mark | EP | CT | Auto | Any export | — (with or without BOM: Excel needs it to read UTF-8 accents) | EG | OQ-11 |
+| TC-40-08 | Byte order mark | EP | CT | Auto | Any export | File starts with the UTF-8 byte order mark; accents are correct in Excel | EG | Ready |
 | TC-40-09 | Formula injection | EP | CT | Auto | Values starting with `=`, `+`, `-`, `@`, tab, carriage return (for example `=HYPERLINK(...)`) | Each value is neutralised so a spreadsheet shows it as text | Technical notes (known gap) | Ready |
-| TC-40-10 | Phone number starting with `+` | EG | CT | Auto | Phone `+1 202 555 0143` | — (the formula rule would alter real phone numbers) | EG | OQ-12 |
+| TC-40-10 | Phone number starting with `+` | EG | CT | Auto | Phone `+1 202 555 0143` | Unchanged in the phone column if it is a real number; any other value starting with `+` is neutralised | EG | Ready |
 | TC-40-11 | Empty and missing values | EP | CT | Auto | No phone, no notes | Empty cells; every row has the same number of columns | EG | Ready |
 | TC-40-12 | `clientCaptureId` column | CL | CT | Auto | Any export | Column present, one value per row | ADR-004 | Ready |
 | TC-40-13 | Event isolation | EP | CIT | Auto | Events E1 (org A) and E2 (org B) | Export of E1 holds only E1 captures; org A cannot export E2 | ADR-009 | Ready |
-| TC-40-14 | Check-in captures | EP | CIT | Auto | Event with LEAD and CHECK_IN captures | — (included with a type column, or excluded) | ADR-009 | OQ-13 |
+| TC-40-14 | Check-in captures | EP | CIT | Auto | Event with LEAD and CHECK_IN captures | Included, with a `type` column (`LEAD`, `CHECK_IN`) | ADR-009 | Ready |
 | TC-40-15 | Round trip | EP | CIT | Auto | 50 generated captures mixing every case above | Parsing the file gives back exactly the source values (except neutralised formulas) | Scenario | Ready |
 | TC-40-16 | HTTP response | CL | CIT | Auto | Export endpoint | `Content-Type: text/csv; charset=utf-8`; attachment file name without personal data | EG | Ready |
 
@@ -290,9 +299,9 @@ Test conditions: session guard, offline start, navigation bar, lazy loading, unk
 | TC-72-07 | Bottom navigation | CL | CIT | Auto | Valid session | Home, Leads, Scan (central), Sync, Settings each open their route; the active item is marked | Scope (navigation bar) | Ready |
 | TC-72-08 | Lazy loading | CL | CT | Auto | `ng build scan` output | Each feature route is its own lazy chunk | Scope (lazy routes) | Ready |
 | TC-72-09 | Offline navigation on a real phone | DT R2 | AT | Manual | Installed app, airplane mode | Every MVP screen opens without a network error | Scenario 2 | Ready |
-| TC-72-10 | `/join` with a valid session | EG | CIT | Auto | Valid session; open `/join` | — (stay, or go to home) | EG | OQ-14 |
-| TC-72-11 | Access by role | DT | CIT | Auto | Gherkin Scenario Outline | — | Scenario Outline | OQ-15 |
-| TC-72-12 | V2 route `/stand` | EP | CIT | Auto | MVP build | `/stand` is not registered → 404 | CA-100 scope (V2 excluded) | OQ-15 |
+| TC-72-10 | `/join` with a valid session | EG | CIT | Auto | Valid session; open `/join` | Same event: home. Another event: the app offers to leave the first one | EG | Ready |
+| TC-72-11 | Access by role | DT | CIT | Auto | One role, `scanner` | A scanner reaches every MVP route, including `/check-in` | Scenario Outline | Ready |
+| TC-72-12 | V2 route `/stand` | EP | CIT | Auto | MVP build | `/stand` is not registered → 404 | CA-100 scope (V2 excluded) | Ready |
 
 ## 12. CA-84 · Front-end unit tests and coverage threshold in CI
 
@@ -310,27 +319,27 @@ Proposed threshold: 80% (story). Values are given with the two decimals the cove
 | TC-84-06 | Headless run of the three projects | CL | ST | Auto | CI | `ng test shared`, `scan` and `console` run without watch and without a visible browser | Scope | Ready |
 | TC-84-07 | Coverage report published | CL | ST | Manual | CI run | The coverage report is available as a job artifact | Scope | Ready |
 
-## 13. Open questions (expected results to decide)
+## 13. Answered questions
 
-A case marked *OQ-nn* is designed but cannot pass or fail until the question is answered. Business questions go to Esther; technical questions are decided by Olawalé (an ADR if the decision is structural).
+All questions were answered by Olawalé on 25/12/2026. He also validated the business answers and their 14 test cases that day; Esther is informed.
 
-| OQ | Question | Owner | Cases |
+| OQ | Answer | Validated by | Source |
 |---|---|---|---|
-| OQ-01 | A capture in ERROR is resent unchanged: answer ERROR again without calling the CRM? | Olawalé | TC-31-08 |
-| OQ-02 | The same `clientCaptureId` twice in one batch with different content: last one wins, or the batch refuses it? | Olawalé | TC-31-10 |
-| OQ-03 | Are UUIDs normalised to lower case in the hub, and is `Client_Capture_Id__c` case-insensitive? | Olawalé | TC-31-14, TC-36-05 |
-| OQ-04 | Hub batch limits: what answer for an empty batch, and for more than 200 captures? | Olawalé (contract CA-16) | TC-31-15, TC-31-16 |
-| OQ-05 | A missing Salesforce permission: capture in ERROR (to fix) or kept pending (temporary)? | Olawalé | TC-35-11 |
-| OQ-06 | Outbox retry policy in the hub (delays, maximum attempts). ADR-005 covers the phone only | Olawalé | TC-37-12 |
-| OQ-07 | Several Contacts or several Leads with the same email: which one is linked? | Esther | TC-38-08, TC-38-09 |
-| OQ-08 | A capture without email: create a Lead anyway, match on another field, or leave it unlinked? | Esther | TC-38-10 |
-| OQ-09 | Does the hub trim and lower-case emails before sending? | Olawalé | TC-38-07 |
-| OQ-10 | A new Lead without company (required in Salesforce): which value goes in Company? | Esther | TC-38-11 |
-| OQ-11 | CSV with or without a UTF-8 byte order mark? | Esther | TC-40-08 |
-| OQ-12 | Formula injection rule versus phone numbers starting with `+`: exception for the phone column, or neutralise everything? | Olawalé, Esther | TC-40-10 |
-| OQ-13 | Are check-in captures part of the CSV export? | Esther | TC-40-14 |
-| OQ-14 | A scanner already signed in opens an invitation link (`/join`): what happens? | Esther | TC-72-10 |
-| OQ-15 | CA-72 roles: `stand-admin` and `/stand` are V2; `reception` is not in ADR-008 or ADR-009. Which roles and routes exist in the MVP, and who reaches `/check-in`? | Esther, Olawalé | TC-72-11, TC-72-12 |
+| OQ-01 | Answer ERROR without calling the CRM, except after `DELIVERY_EXPIRED` | Olawalé | ADR-015 |
+| OQ-02 | Refuse both lines, not the batch | Olawalé | CA-16 |
+| OQ-03 | Lower case in the hub; Salesforce field case-insensitive | Olawalé | CA-16, CA-36 |
+| OQ-04 | Empty: 400. More than 200: 413. The phone splits its queue into batches of 200 | Olawalé | CA-16 |
+| OQ-05 | Keep pending and alert at once | Olawalé | ADR-015 |
+| OQ-06 | 1 min, 5 min, then hourly; alert after 5 failures; refused after 24 h | Olawalé | ADR-015 |
+| OQ-07 | A Contact before a Lead, then the most recently modified | Olawalé | ADR-016 |
+| OQ-08 | Create a Lead without email; one Lead per person and event | Olawalé | ADR-016 |
+| OQ-09 | Yes, trim and lower case | Olawalé | ADR-016 |
+| OQ-10 | `[Not provided]` in Salesforce, empty elsewhere | Olawalé | ADR-016 |
+| OQ-11 | With a byte order mark | Olawalé | CA-40 |
+| OQ-12 | Neutralise everything except a real number in the phone column | Olawalé | CA-40 |
+| OQ-13 | Yes, with a `type` column | Olawalé | CA-40 |
+| OQ-14 | Same event: home. Another event: offer to leave the first one | Olawalé | CA-72 |
+| OQ-15 | One role, `scanner`, with access to check-in; `/stand` in V2 | Olawalé | CA-72 |
 
 ## 14. Traceability matrix
 
@@ -353,7 +362,7 @@ Every Gherkin scenario of every Sprint 1 story is traced to at least one test ca
 | CA-40 | Exporting an event | TC-40-01, TC-40-04, TC-40-06, TC-40-07, TC-40-15 |
 | CA-72 | First launch without a session | TC-72-01, TC-72-02 |
 | CA-72 | Valid session offline | TC-72-03, TC-72-09 |
-| CA-72 | Access by role (Scenario Outline) | TC-72-11, TC-72-12 (blocked by OQ-15) |
+| CA-72 | Access by role (Scenario Outline) | TC-72-11, TC-72-12  |
 | CA-84 | Insufficient coverage | TC-84-01 |
 
 **Cases beyond the Gherkin** (from technical notes, ADRs or error guessing) are traced in the *Trace* column of each table. The ones that reveal a missing acceptance criterion should become Gherkin scenarios in Jira:
@@ -370,12 +379,12 @@ Every Gherkin scenario of every Sprint 1 story is traced to at least one test ca
 | CA-12 | 16 | 0 | 16 | 0 |
 | CA-14 | 10 | 10 | 0 | 0 |
 | CA-15 | 9 | 3 | 6 | 0 |
-| CA-31 | 18 | 18 | 0 | 5 |
-| CA-35 | 13 | 10 | 3 | 1 |
-| CA-36 | 11 | 4 | 7 | 1 |
-| CA-37 | 15 | 14 | 1 | 1 |
-| CA-38 | 17 | 15 | 2 | 5 |
-| CA-40 | 16 | 16 | 0 | 3 |
-| CA-72 | 12 | 11 | 1 | 3 |
+| CA-31 | 18 | 18 | 0 | 0 |
+| CA-35 | 13 | 10 | 3 | 0 |
+| CA-36 | 11 | 4 | 7 | 0 |
+| CA-37 | 18 | 17 | 1 | 0 |
+| CA-38 | 21 | 19 | 2 | 0 |
+| CA-40 | 16 | 16 | 0 | 0 |
+| CA-72 | 12 | 11 | 1 | 0 |
 | CA-84 | 7 | 1 | 6 | 0 |
-| **Total** | **144** | **102** | **42** | **19** |
+| **Total** | **151** | **109** | **42** | **0** |

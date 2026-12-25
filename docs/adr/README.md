@@ -31,5 +31,10 @@ ADRs are written **when the decision is taken, before the code that depends on i
 | ADR-012 | Read business cards on the phone, offline, with Tesseract.js | Accepted | CA-99 |
 | ADR-013 | Host the Capture Hub on a Render free web service instead of Cloud Run | Accepted | CA-101 |
 | ADR-014 | Deliver captures through one `CrmPort`, one adapter per CRM and a registry | Accepted | CA-102 |
+| ADR-015 | Deliver from the hub at once, retry in the hub, and wake it up with GitHub Actions | Accepted | CA-103 |
+| ADR-016 | The hub writes `Lead_Capture__c`; Salesforce automation does the rest | Accepted | CA-103 |
+| ADR-017 | Keep contact details on the phone for 24 hours after delivery | Accepted | CA-103 |
+| ADR-018 | Translate the front ends with Transloco | Accepted | CA-103 |
+| ADR-019 | Send magic-link emails through the Brevo API | Accepted | CA-103 |
 
 Update this index in the same pull request as the ADR it lists.

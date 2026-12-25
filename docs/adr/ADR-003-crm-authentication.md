@@ -1,6 +1,6 @@
 # ADR-003: Connect the hub to each CRM with server-side credentials; no CRM credentials on devices
 
-- **Status:** Accepted
+- **Status:** Accepted; rights of the Salesforce integration user refined by [ADR-016](ADR-016-salesforce-writes-and-matching.md)
 - **Date:** 2026-12-08
 - **Deciders:** Olawalé Saliman (Lead Developer, approver)
 - **Informed:** Esther Muthiora (Business Analyst & PM)
