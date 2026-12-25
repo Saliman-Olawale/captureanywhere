@@ -47,7 +47,7 @@ The hub is a **relay**, not the system of record: the organisation's CRM is. Kee
 | Magic-link tokens | Spring Security `JdbcOneTimeTokenService` table | Single use, expiry, cleanup job |
 
 - **Hashes:** SHA-256 is enough for the random secrets above (API keys, invitation secret, refresh tokens), which have at least 128 bits of entropy. No password is stored anywhere.
-- **Encryption key:** in the host's secret store (Cloud Run secret), never in Git or in the database.
+- **Encryption key:** in the host's secret store (Cloud Run secret; Render environment variables since [ADR-013](ADR-013-render-hub-hosting.md)), never in Git or in the database.
 - **Retention:**
   - Contact details of a capture are deleted **30 days after successful delivery to the CRM**; the row keeps its ids, status and dates.
   - **CSV organisations:** the hub is their only copy until they download the file, so their captures are kept until **30 days after the event ends**, then deleted.

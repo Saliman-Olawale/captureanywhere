@@ -1,6 +1,6 @@
 # ADR-007: Host the PWA, hub and database on free tiers
 
-- **Status:** Accepted
+- **Status:** Accepted; partially superseded by [ADR-013](ADR-013-render-hub-hosting.md) for the hub host (Render instead of Cloud Run)
 - **Date:** 2026-11-29
 - **Deciders:** Olawalé Saliman (Lead Developer, approver)
 - **Informed:** Esther Muthiora (Business Analyst & PM)
