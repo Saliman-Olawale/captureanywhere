@@ -35,7 +35,7 @@ Test specification for the Sprint 1 stories. It is the test design part of the S
 
 **Mode:** Auto (runs in CI) or Manual.
 
-**Status:** *Ready* (expected result known), *To confirm (Esther)* (expected result chosen, business confirmation pending), or *OQ-nn* (blocked by an open question, see section 13).
+**Status:** *Ready* (expected result known), or *OQ-nn* (blocked by an open question, see section 13).
 
 **Test data rules:** fictitious people only, emails on `@example.com`, phone numbers in the fictitious range `+1 202 555 01xx`. Never real attendee data, never secrets in test code (CLAUDE.md).
 
@@ -236,20 +236,20 @@ Test conditions: Contact found, Lead found, nobody found, priority, several matc
 | TC-38-05 | Unknown person | DT R3 | CIT | Auto | No record with `new@example.com` | A Lead is created with LeadSource "CaptureAnywhere" and the event name; the capture is linked to it | Scenario 3 | Ready |
 | TC-38-06 | Email case | EP | CIT | Auto | Contact `jane@example.com`, capture `JANE@EXAMPLE.COM` | Linked to the Contact | EG | Ready |
 | TC-38-07 | Spaces around the email | EP | CT (hub) | Auto | Capture `" jane@example.com "` | Email trimmed and in lower case before sending; linked to the Contact | EG | Ready |
-| TC-38-08 | Several Contacts with the email | DT R4 | CIT | Auto | 2 Contacts `dup@example.com` | Linked to the most recently modified Contact; no Lead created | EG | To confirm (Esther) |
-| TC-38-09 | Several Leads with the email | DT R5 | CIT | Auto | 2 Leads `dup@example.com` | Linked to the most recently modified Lead | EG | To confirm (Esther) |
-| TC-38-10 | Capture without email | DT R6 | CIT | Auto | Name and phone only | Lead created with an empty email and linked to the capture | Known Gherkin gap | To confirm (Esther) |
-| TC-38-11 | New Lead without company | EP | CIT | Auto | Unknown email, no company | Lead created with Company `[Not provided]` | EG | To confirm (Esther) |
+| TC-38-08 | Several Contacts with the email | DT R4 | CIT | Auto | 2 Contacts `dup@example.com` | Linked to the most recently modified Contact; no Lead created | EG | Ready |
+| TC-38-09 | Several Leads with the email | DT R5 | CIT | Auto | 2 Leads `dup@example.com` | Linked to the most recently modified Lead | EG | Ready |
+| TC-38-10 | Capture without email | DT R6 | CIT | Auto | Name and phone only | Lead created with an empty email and linked to the capture | Known Gherkin gap | Ready |
+| TC-38-11 | New Lead without company | EP | CIT | Auto | Unknown email, no company | Lead created with Company `[Not provided]` | EG | Ready |
 | TC-38-12 | Same unknown person twice in one batch | EG | CIT | Auto (Apex) | 2 captures `twice@example.com` inserted in the same transaction | One Lead created; both captures linked to it | ADR-004 consequences | Ready |
 | TC-38-13 | Bulk of 200 | BVA | CIT | Auto (Apex) | 200 captures in one upsert, mix of R1, R2, R3 | All linked correctly; no governor limit error | CA-37 batch size | Ready |
 | TC-38-14 | Edited capture | STT | CIT | Auto | Capture already linked, then updated by upsert | No second Lead; link unchanged | ADR-004 | Ready |
 | TC-38-15 | LeadSource value | CL | CIT | Manual | Lead Source picklist | Value "CaptureAnywhere" exists, so Lead creation cannot fail on it | Scenario 3 | Ready |
 | TC-38-16 | Standard Duplicate Rules active | EG | CIT | Manual | Standard Lead and Contact duplicate rules on | Matching and creation run without a duplicate-rule error | Technical notes | Ready |
 | TC-38-17 | Apex coverage | CL | CIT | Auto | `RunLocalTests` in the `salesforce` CI job | Org coverage ≥ 75%; all tests pass | CLAUDE.md | Ready |
-| TC-38-18 | Same person, same event, no email | DT R6 | CIT | Auto (Apex) | 2 captures without email, same first and last name, same event; phone given only once | One Lead; two `Lead_Capture__c` linked to it | ADR-016 | To confirm (Esther) |
-| TC-38-19 | Same person, two events, no email | DT R6 | CIT | Auto (Apex) | Same name without email, events E1 and E2 | Two Leads | ADR-016 | To confirm (Esther) |
-| TC-38-20 | Same name, different companies | DT R6 | CIT | Auto | 2 captures without email, same event, companies `Acme` and `Globex` | Two Leads | ADR-016 | To confirm (Esther) |
-| TC-38-21 | Email given at the second scan only | DT R6 | CIT | Auto | Same name, same event; first without email, then with one | One Lead, with the email filled in; two `Lead_Capture__c` linked to it | ADR-016 | To confirm (Esther) |
+| TC-38-18 | Same person, same event, no email | DT R6 | CIT | Auto (Apex) | 2 captures without email, same first and last name, same event; phone given only once | One Lead; two `Lead_Capture__c` linked to it | ADR-016 | Ready |
+| TC-38-19 | Same person, two events, no email | DT R6 | CIT | Auto (Apex) | Same first and last name, no email, events E1 and E2 | Two Leads | ADR-016 | Ready |
+| TC-38-20 | Same first and last name, different companies | DT R6 | CIT | Auto | 2 captures without email, same event, companies `Acme` and `Globex` | Two Leads | ADR-016 | Ready |
+| TC-38-21 | Email given at the second scan only | DT R6 | CIT | Auto | Same first and last name, same event; first without email, then with one | One Lead, with the email filled in; two `Lead_Capture__c` linked to it | ADR-016 | Ready |
 
 ## 10. CA-40 · Export captures to CSV
 
@@ -264,13 +264,13 @@ Test conditions: format and encoding, escaping, formula injection, empty values,
 | TC-40-05 | Double quote in a value | EP | CT | Auto | Notes `Said "call me"` | Field quoted, inner quotes doubled; read back unchanged | EG | Ready |
 | TC-40-06 | Line breaks | EP | CT | Auto | Notes with LF, then with CRLF | Field quoted; the parser still sees one record per capture | Scenario (line breaks) | Ready |
 | TC-40-07 | Accents and other scripts | EP | CT | Auto | `Kouassi Aké`, `Łukasz`, `北京`, `مرحبا`, emoji | Bytes preserved in UTF-8; read back unchanged | Scenario (UTF-8) | Ready |
-| TC-40-08 | Byte order mark | EP | CT | Auto | Any export | File starts with the UTF-8 byte order mark; accents are correct in Excel | EG | To confirm (Esther) |
+| TC-40-08 | Byte order mark | EP | CT | Auto | Any export | File starts with the UTF-8 byte order mark; accents are correct in Excel | EG | Ready |
 | TC-40-09 | Formula injection | EP | CT | Auto | Values starting with `=`, `+`, `-`, `@`, tab, carriage return (for example `=HYPERLINK(...)`) | Each value is neutralised so a spreadsheet shows it as text | Technical notes (known gap) | Ready |
-| TC-40-10 | Phone number starting with `+` | EG | CT | Auto | Phone `+1 202 555 0143` | Unchanged in the phone column if it is a real number; any other value starting with `+` is neutralised | EG | To confirm (Esther) |
+| TC-40-10 | Phone number starting with `+` | EG | CT | Auto | Phone `+1 202 555 0143` | Unchanged in the phone column if it is a real number; any other value starting with `+` is neutralised | EG | Ready |
 | TC-40-11 | Empty and missing values | EP | CT | Auto | No phone, no notes | Empty cells; every row has the same number of columns | EG | Ready |
 | TC-40-12 | `clientCaptureId` column | CL | CT | Auto | Any export | Column present, one value per row | ADR-004 | Ready |
 | TC-40-13 | Event isolation | EP | CIT | Auto | Events E1 (org A) and E2 (org B) | Export of E1 holds only E1 captures; org A cannot export E2 | ADR-009 | Ready |
-| TC-40-14 | Check-in captures | EP | CIT | Auto | Event with LEAD and CHECK_IN captures | Included, with a `type` column (`LEAD`, `CHECK_IN`) | ADR-009 | To confirm (Esther) |
+| TC-40-14 | Check-in captures | EP | CIT | Auto | Event with LEAD and CHECK_IN captures | Included, with a `type` column (`LEAD`, `CHECK_IN`) | ADR-009 | Ready |
 | TC-40-15 | Round trip | EP | CIT | Auto | 50 generated captures mixing every case above | Parsing the file gives back exactly the source values (except neutralised formulas) | Scenario | Ready |
 | TC-40-16 | HTTP response | CL | CIT | Auto | Export endpoint | `Content-Type: text/csv; charset=utf-8`; attachment file name without personal data | EG | Ready |
 
@@ -299,9 +299,9 @@ Test conditions: session guard, offline start, navigation bar, lazy loading, unk
 | TC-72-07 | Bottom navigation | CL | CIT | Auto | Valid session | Home, Leads, Scan (central), Sync, Settings each open their route; the active item is marked | Scope (navigation bar) | Ready |
 | TC-72-08 | Lazy loading | CL | CT | Auto | `ng build scan` output | Each feature route is its own lazy chunk | Scope (lazy routes) | Ready |
 | TC-72-09 | Offline navigation on a real phone | DT R2 | AT | Manual | Installed app, airplane mode | Every MVP screen opens without a network error | Scenario 2 | Ready |
-| TC-72-10 | `/join` with a valid session | EG | CIT | Auto | Valid session; open `/join` | Same event: home. Another event: the app offers to leave the first one | EG | To confirm (Esther) |
-| TC-72-11 | Access by role | DT | CIT | Auto | One role, `scanner` | A scanner reaches every MVP route, including `/check-in` | Scenario Outline | To confirm (Esther) |
-| TC-72-12 | V2 route `/stand` | EP | CIT | Auto | MVP build | `/stand` is not registered → 404 | CA-100 scope (V2 excluded) | To confirm (Esther) |
+| TC-72-10 | `/join` with a valid session | EG | CIT | Auto | Valid session; open `/join` | Same event: home. Another event: the app offers to leave the first one | EG | Ready |
+| TC-72-11 | Access by role | DT | CIT | Auto | One role, `scanner` | A scanner reaches every MVP route, including `/check-in` | Scenario Outline | Ready |
+| TC-72-12 | V2 route `/stand` | EP | CIT | Auto | MVP build | `/stand` is not registered → 404 | CA-100 scope (V2 excluded) | Ready |
 
 ## 12. CA-84 · Front-end unit tests and coverage threshold in CI
 
@@ -321,25 +321,25 @@ Proposed threshold: 80% (story). Values are given with the two decimals the cove
 
 ## 13. Answered questions
 
-All questions were answered by Olawalé on 25/12/2026. Business answers still need Esther's confirmation.
+All questions were answered by Olawalé on 25/12/2026. He also validated the business answers and their 14 test cases that day; Esther is informed.
 
-| OQ | Answer | Confirmation | Source |
+| OQ | Answer | Validated by | Source |
 |---|---|---|---|
-| OQ-01 | Answer ERROR without calling the CRM, except after `DELIVERY_EXPIRED` | – | ADR-015 |
-| OQ-02 | Refuse both lines, not the batch | – | CA-16 |
-| OQ-03 | Lower case in the hub; Salesforce field case-insensitive | – | CA-16, CA-36 |
-| OQ-04 | Empty: 400. More than 200: 413. The phone splits its queue into batches of 200 | – | CA-16 |
-| OQ-05 | Keep pending and alert at once | – | ADR-015 |
-| OQ-06 | 1 min, 5 min, then hourly; alert after 5 failures; refused after 24 h | – | ADR-015 |
-| OQ-07 | A Contact before a Lead, then the most recently modified | Esther | ADR-016 |
-| OQ-08 | Create a Lead without email; one Lead per person and event | Esther | ADR-016 |
-| OQ-09 | Yes, trim and lower case | – | ADR-016 |
-| OQ-10 | `[Not provided]` in Salesforce, empty elsewhere | Esther | ADR-016 |
-| OQ-11 | With a byte order mark | Esther | CA-40 |
-| OQ-12 | Neutralise everything except a real number in the phone column | Esther | CA-40 |
-| OQ-13 | Yes, with a `type` column | Esther | CA-40 |
-| OQ-14 | Same event: home. Another event: offer to leave the first one | Esther | CA-72 |
-| OQ-15 | One role, `scanner`, with access to check-in; `/stand` in V2 | Esther | CA-72 |
+| OQ-01 | Answer ERROR without calling the CRM, except after `DELIVERY_EXPIRED` | Olawalé | ADR-015 |
+| OQ-02 | Refuse both lines, not the batch | Olawalé | CA-16 |
+| OQ-03 | Lower case in the hub; Salesforce field case-insensitive | Olawalé | CA-16, CA-36 |
+| OQ-04 | Empty: 400. More than 200: 413. The phone splits its queue into batches of 200 | Olawalé | CA-16 |
+| OQ-05 | Keep pending and alert at once | Olawalé | ADR-015 |
+| OQ-06 | 1 min, 5 min, then hourly; alert after 5 failures; refused after 24 h | Olawalé | ADR-015 |
+| OQ-07 | A Contact before a Lead, then the most recently modified | Olawalé | ADR-016 |
+| OQ-08 | Create a Lead without email; one Lead per person and event | Olawalé | ADR-016 |
+| OQ-09 | Yes, trim and lower case | Olawalé | ADR-016 |
+| OQ-10 | `[Not provided]` in Salesforce, empty elsewhere | Olawalé | ADR-016 |
+| OQ-11 | With a byte order mark | Olawalé | CA-40 |
+| OQ-12 | Neutralise everything except a real number in the phone column | Olawalé | CA-40 |
+| OQ-13 | Yes, with a `type` column | Olawalé | CA-40 |
+| OQ-14 | Same event: home. Another event: offer to leave the first one | Olawalé | CA-72 |
+| OQ-15 | One role, `scanner`, with access to check-in; `/stand` in V2 | Olawalé | CA-72 |
 
 ## 14. Traceability matrix
 
@@ -374,7 +374,7 @@ Every Gherkin scenario of every Sprint 1 story is traced to at least one test ca
 
 ## 15. Summary
 
-| Story | Cases | Auto | Manual | To confirm |
+| Story | Cases | Auto | Manual | Blocked (OQ) |
 |---|---|---|---|---|
 | CA-12 | 16 | 0 | 16 | 0 |
 | CA-14 | 10 | 10 | 0 | 0 |
@@ -383,8 +383,8 @@ Every Gherkin scenario of every Sprint 1 story is traced to at least one test ca
 | CA-35 | 13 | 10 | 3 | 0 |
 | CA-36 | 11 | 4 | 7 | 0 |
 | CA-37 | 18 | 17 | 1 | 0 |
-| CA-38 | 21 | 19 | 2 | 8 |
-| CA-40 | 16 | 16 | 0 | 3 |
-| CA-72 | 12 | 11 | 1 | 3 |
+| CA-38 | 21 | 19 | 2 | 0 |
+| CA-40 | 16 | 16 | 0 | 0 |
+| CA-72 | 12 | 11 | 1 | 0 |
 | CA-84 | 7 | 1 | 6 | 0 |
-| **Total** | **151** | **109** | **42** | **14** |
+| **Total** | **151** | **109** | **42** | **0** |
