@@ -109,12 +109,12 @@ Every adapter implements the same `CrmAdapter` port and passes the same contract
 | Duplicate key | `Client_Capture_Id__c` External ID, upsert | Unique property (to confirm in CA-41) | Column |
 | Batches | sObject Collections, up to 200 records per call | HubSpot batch endpoints | File |
 
-## 6. Deployment (ADR-007)
+## 6. Deployment (ADR-007, ADR-013)
 
 | Component | Hosting |
 |---|---|
 | Scan app and console (`web/`, ADR-010) | Cloudflare Pages, one site each |
-| Capture Hub | Google Cloud Run (fallback: Render) |
+| Capture Hub | Render free web service, Docker (ADR-013) |
 | PostgreSQL | Neon (fallback: Supabase) |
 
 ## 7. MVP and V2
