@@ -1,6 +1,6 @@
 # ADR-005: Store captures offline in an encrypted IndexedDB queue and sync on app events
 
-- **Status:** Accepted
+- **Status:** Accepted; minimisation rule superseded by [ADR-017](ADR-017-phone-retention.md)
 - **Date:** 2026-12-08
 - **Deciders:** Olawalé Saliman (Lead Developer, approver)
 - **Informed:** Esther Muthiora (Business Analyst & PM)

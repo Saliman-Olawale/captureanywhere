@@ -40,6 +40,9 @@ Full overview with diagrams: [`docs/architecture.md`](docs/architecture.md).
 - **No CRM credentials on devices.** Only the hub talks to Salesforce, through an External Client App using the OAuth Client Credentials flow and an integration user.
 - **Zero duplicates.** Each capture carries a client UUID (`clientCaptureId`) used as a Salesforce External ID; sync is an idempotent upsert via sObject Collections, up to 200 records per call, `allOrNone=false`.
 - **Ports and adapters.** The domain never depends on a CRM. MVP port in the hub: `CrmPort`, with one adapter per CRM (Salesforce, HubSpot, CSV) chosen by a registry from the organisation's `CrmType` (ADR-014). V2 port: `AttendeeDirectory`. A new CRM is a new adapter; use cases never name a CRM.
+- **Delivery (ADR-015).** The hub sends at once, then retries; an hourly GitHub Actions workflow wakes it up while it is on Render free. After 24 hours a capture joins the refused contacts.
+- **Salesforce writes (ADR-016).** The hub writes `Lead_Capture__c` only; a Flow and Apex handle Lead, Contact and Campaign. Never invent an email.
+- **Translation (ADR-018).** Transloco, FR/EN files in `web/projects/shared/`.
 - **Simple domain model (ADR-009).** `Organisation` → `Event` → `Scanner` → `Capture`. A capture always goes to the CRM of the organisation that owns the event.
 - **Identity (ADR-008).** Administrators sign in to the console with a magic link; scanners join with the event invitation link, then device-bound tokens. No passwords.
 - **Capture sources.** MVP: vCard QR parsed on the device, manual entry, business card OCR **in the browser** (Tesseract.js, offline, behind an `OcrService` interface in the app; the photo is never kept). V2: EventSpark badge token.
