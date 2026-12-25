@@ -22,15 +22,15 @@ We choose **option 3, Brevo**, behind the `EmailSender` port (ADR-014).
 
 | Stage | Sender |
 |---|---|
-| Development | Local email catcher; no real email |
-| Hackathon and demo | A Gmail address verified in Brevo |
+| Development, hackathon and demo | A Gmail address verified in Brevo |
+| Automated tests (CI) | None: a fake `EmailSender` keeps the message in memory |
 | Live use | An address on our own domain, authenticated in Brevo |
 
-The API key stays in Render's environment variables.
+The API key stays in environment variables, on Render and on the developer's computer, never in Git. Development and demo share the same daily limit of 300 emails.
 
 ## Consequences
 
-- **Positive:** no cost; the provider can be changed without touching the use cases.
+- **Positive:** no cost; development uses the same path as the demo, so problems show early; the provider can be changed without touching the use cases.
 - **Known limit of the demo, to tell the jury:** the recipient sees a replacement address and the email can land in spam. A domain name removes this limit before live use; no code changes.
 - **Before the demo:** send a link to the mailbox used on stage, check where it arrives, and keep a session already open as a backup.
 - **Follow-up:** CA-83 (sign-in), CA-59 (demo script), domain name before the pilots.

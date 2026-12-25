@@ -67,7 +67,7 @@ For scanners, only one option fits the constraints: an **event invitation link**
 ## Consequences
 
 - **Positive:** no password anywhere; one identity model for every CRM; little security code to write and test.
-- **Negative:** the console depends on email delivery. A delivery provider must be chosen before CA-83 is built; development uses a local SMTP catcher (for example Mailpit). Secrets stay outside Git.
+- **Negative:** the console depends on email delivery. The provider is Brevo, in development too ([ADR-019](ADR-019-email-delivery.md)). Secrets stay outside Git.
 - **Negative:** revoking a phone takes effect when its access token expires (15 minutes at most), and its unsynced leads can no longer be sent.
 - **Follow-up:** CA-83 (console sign-in), CA-79 (invitation link), CA-19 (scanner session), CA-80 (revocation), CA-93 (organisation set-up), CA-95 (public API key). Tests: single-use and expired links, unknown address, replaced invitation link, revoked device, missing or revoked API key.
 
