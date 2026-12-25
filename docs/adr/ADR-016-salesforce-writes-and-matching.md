@@ -20,11 +20,16 @@ One capture leads to several records in Salesforce: a Lead or an existing Contac
 
 ## Decision
 
-We choose **option 2**, for Salesforce only. The rules below are shared; each CRM applies them its own way:
+We choose **option 2**, for Salesforce only.
+
+The hub talks to every CRM through the same port, `CrmPort` (ADR-014). Behind it, each adapter calls the API of its own CRM: Salesforce and HubSpot have different APIs, and neither can be used for the other. The rules below are shared; only the way to apply them changes:
 
 | Rule | Salesforce | HubSpot | CSV |
 |---|---|---|---|
-| Who writes | Hub: `Lead_Capture__c`. Automation: the rest | The adapter, through the API | Columns of the file |
+| Entry point in the hub | `CrmPort` | `CrmPort` | `CrmPort` |
+| What the adapter calls | Salesforce REST API | HubSpot CRM API | No API: marks the capture as ready to export |
+| What the adapter writes | `Lead_Capture__c` | The contact and its scan details | Nothing: `ExportCaptures` writes the file |
+| Who finds or creates the person | Flow and Apex in the org | The adapter | Nobody: one row per scan |
 | No company | `[Not provided]` (Company is required on a Lead) | Property left empty | Empty cell |
 | No email | Lead with an empty email | Contact with an empty email | Empty cell |
 
