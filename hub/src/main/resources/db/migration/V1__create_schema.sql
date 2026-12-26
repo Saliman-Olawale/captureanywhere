@@ -4,7 +4,7 @@
 CREATE TABLE organisation (
     id       uuid PRIMARY KEY,
     name     varchar(255) NOT NULL,
-    crm_type varchar(20)  NOT NULL CHECK (crm_type IN ('SALESFORCE', 'HUBSPOT', 'ZOHO', 'CSV'))
+    crm_type varchar(20)  NOT NULL CHECK (crm_type IN ('SALESFORCE', 'HUBSPOT', 'CSV'))
 );
 
 CREATE TABLE admin_user (
