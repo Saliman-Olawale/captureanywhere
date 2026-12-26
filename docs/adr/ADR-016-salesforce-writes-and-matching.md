@@ -1,7 +1,7 @@
 # ADR-016: The hub writes `Lead_Capture__c`; Salesforce automation does the rest
 
 - **Status:** Accepted
-- **Date:** 2026-12-25 (amended on 2026-12-26: the email is required and is the only way to recognise a person, CA-16)
+- **Date:** 2026-12-25 (amended on 2026-12-26: the email is required, and a person is recognised by email and name, CA-16)
 - **Deciders:** Olawalé Saliman (Lead Developer, approver)
 - **Informed:** Esther Muthiora (Business Analyst & PM)
 - **Jira:** CA-103
@@ -44,8 +44,8 @@ The hub talks to every CRM through the same port, `CrmPort` (ADR-014). Behind it
 
 The hub trims emails and puts them in lower case for every CRM.
 
-1. **A Contact with this email**, before a Lead. Several: the most recently modified.
-2. **Otherwise an unconverted Lead with this email.** Several: the most recently modified.
+1. **A Contact with this email and this name**, before a Lead. Several: the most recently modified.
+2. **Otherwise an unconverted Lead with this email and this name.** Several: the most recently modified.
 3. **Otherwise a new Lead**, linked to the capture.
 
 In every case, the capture is saved in `Lead_Capture__c` and linked to the person.
@@ -56,13 +56,20 @@ In every case, the capture is saved in `Lead_Capture__c` and linked to the perso
 - We never write a made-up address: everyone without an email would share it and be matched to the same person.
 - The phone number is optional.
 
-### Same person: the email only
+### Same person: same email and same name
 
-The rule is the same for every CRM, within one event and across events:
+The email finds the person, then the name confirms it, within one event and across events:
 
-- **Same email:** same person, one Lead or Contact, whatever name was typed.
-- **Different emails:** two people, even with the same first and last name. We cannot tell one person with two addresses from two people who share a name. Two Leads can be merged later in the CRM; two people merged by mistake cannot easily be separated.
-- **Names and phone numbers are never compared.**
+| Email | First and last name | Result in Salesforce |
+|---|---|---|
+| Same | Same | Same person: linked to the existing Contact or Lead |
+| Same | Different | Two people who share an address (for example `info@`): new Lead |
+| Different | Same or different | Two people: new Lead |
+
+- **Names are compared** without letter case, accents and extra spaces. If the record in the CRM has no first name, the last name is enough.
+- **Phone numbers are never compared.**
+- When in doubt we create a second Lead: two Leads can be merged later, two people merged by mistake cannot easily be separated.
+- **HubSpot:** the email is the unique identifier of a contact, so two contacts cannot share one. What to do there when the names differ is decided in CA-41.
 
 ### Campaign member status
 
@@ -71,7 +78,7 @@ The status only goes up: `Scanned`, then `Attended`. A scan after check-in does 
 ## Consequences
 
 - **Positive:** a leaked integration secret cannot change Leads or Contacts; one call per batch; no lost scan and no invented data.
-- **Negative:** Salesforce holds logic that needs its own tests; an attendee who gives no email cannot be captured; a person who gives two emails has two Leads until someone merges them; people who share one address are linked to the same Lead. Every scan is kept with its own name and details.
+- **Negative:** Salesforce holds logic that needs its own tests; an attendee who gives no email cannot be captured; a person who gives two emails, or whose name is misspelt or shortened on one scan, has two Leads until someone merges them. Every scan is kept with its own name and details.
 - **To verify in CA-12:** that automation started by the integration user can create a Campaign without the Marketing User option.
 - **Business rules** (matching order, missing data, same person, status) validated by Olawalé on 25 and 26/12/2026; Esther is informed.
 - **Follow-up:** CA-12, CA-36 (`Capture_Type__c`), CA-38, CA-39, CA-26 (opt-out), CA-41.

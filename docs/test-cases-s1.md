@@ -218,7 +218,9 @@ Test conditions: Contact found, Lead found, nobody found, priority, several matc
 
 **Decision table:**
 
-| Rule | Email on the capture | Contacts with this email | Unconverted Leads with this email | Expected |
+"Same person" means the same email **and** the same first and last name (case, accents and extra spaces ignored). Unless a case says otherwise, the names are the same.
+
+| Rule | Email on the capture | Contacts that are the same person | Unconverted Leads that are the same person | Expected |
 |---|---|---|---|---|
 | R1 | yes | 1 | any | Link to the Contact; no Lead created |
 | R2 | yes | 0 | 1 | Link to the Lead |
@@ -250,6 +252,9 @@ Test conditions: Contact found, Lead found, nobody found, priority, several matc
 | TC-38-19 | Same person, two events | DT R2 | CIT | Auto (Apex) | Same email and name, events E1 then E2 | One Lead; two `Lead_Capture__c` linked to it | ADR-016 | Ready |
 | TC-38-20 | Same first and last name, different emails | DT R3 | CIT | Auto | 2 captures, same event, `jane.a@example.com` and `jane.b@example.com` | Two Leads | ADR-016 | Ready |
 | TC-38-21 | Capture without phone | DT R3 | CIT | Auto | First name, last name and unknown email, no phone | Lead created with an empty phone and linked to the capture | ADR-016 | Ready |
+| TC-38-22 | Shared address, different names | DT R3 | CIT | Auto (Apex) | Lead Jane Doe `info@example.com`, then a capture of Kofi Mensah with the same email. Same check with a Contact Jane Doe | A new Lead Kofi Mensah, linked to the capture; Jane Doe is unchanged | ADR-016 | Ready |
+| TC-38-23 | Name written differently | EP | CIT | Auto (Apex) | Lead `José Doe`; captures `jose DOE` and ` José  Doe ` with the same email | Both linked to the existing Lead | ADR-016 | Ready |
+| TC-38-24 | No first name in the CRM | EP | CIT | Auto (Apex) | Contact with the last name `Doe` only; capture Jane Doe with the same email | Linked to the Contact | ADR-016 | Ready |
 
 ## 10. CA-40 · Export captures to CSV
 
@@ -331,7 +336,7 @@ All questions were answered by Olawalé on 25/12/2026. He also validated the bus
 | OQ-04 | Empty: 400. More than 200: 413. The phone splits its queue into batches of 200 | Olawalé | CA-16 |
 | OQ-05 | Keep pending and alert at once | Olawalé | ADR-015 |
 | OQ-06 | 1 min, 5 min, then hourly; alert after 5 failures; refused after 24 h | Olawalé | ADR-015 |
-| OQ-07 | A Contact before a Lead, then the most recently modified | Olawalé | ADR-016 |
+| OQ-07 | Same email and same name: a Contact before a Lead, then the most recently modified | Olawalé | ADR-016 |
 | OQ-08 | The email is required: a capture without email is refused. The phone is optional | Olawalé | ADR-016 |
 | OQ-09 | Yes, trim and lower case | Olawalé | ADR-016 |
 | OQ-10 | `[Not provided]` in Salesforce, empty elsewhere | Olawalé | ADR-016 |
@@ -383,8 +388,8 @@ Every Gherkin scenario of every Sprint 1 story is traced to at least one test ca
 | CA-35 | 13 | 10 | 3 | 0 |
 | CA-36 | 11 | 4 | 7 | 0 |
 | CA-37 | 18 | 17 | 1 | 0 |
-| CA-38 | 21 | 19 | 2 | 0 |
+| CA-38 | 24 | 22 | 2 | 0 |
 | CA-40 | 16 | 16 | 0 | 0 |
 | CA-72 | 12 | 11 | 1 | 0 |
 | CA-84 | 7 | 1 | 6 | 0 |
-| **Total** | **151** | **109** | **42** | **0** |
+| **Total** | **154** | **112** | **42** | **0** |

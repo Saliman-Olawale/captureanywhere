@@ -102,7 +102,7 @@ Every adapter implements the same `CrmPort`; a registry picks the one of the org
 | Concern | Salesforce | HubSpot | CSV |
 |---|---|---|---|
 | Authentication | External Client App, Client Credentials, integration user | App token (MVP: one account); OAuth for several accounts (V2) | None |
-| Person record | Lead, or existing Contact/Lead matched by email | Contact | One row |
+| Person record | Lead, or existing Contact/Lead matched by email and name | Contact | One row |
 | Scan details | `Lead_Capture__c` (one record per scan) | Contact properties and a note | Columns |
 | Event | Campaign (reused from the button, or created with the first lead) and Campaign member | Object or property (to confirm in CA-41) | Column |
 | Check-in | Campaign member status "Attended" | Property (to confirm in CA-41) | Column |
