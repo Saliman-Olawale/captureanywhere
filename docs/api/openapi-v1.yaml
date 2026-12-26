@@ -140,12 +140,11 @@ paths:
         phone number in the `phone` column (CA-40).
 
         Columns, in this order:
-        `clientCaptureId`, `type`, `status`, `capturedAt`, `eventName`, `scannerName`, `source`, `personKey`,
+        `clientCaptureId`, `type`, `status`, `capturedAt`, `eventName`, `scannerName`, `source`,
         `firstName`, `lastName`, `company`, `jobTitle`, `email`, `phone`, `rating`, `interests`, `answers`,
         `notes`, `consentGiven`, `consentTextVersion`, `consentRecordedAt`.
 
-        `personKey` is the same for the scans of one person in the event (ADR-016). `interests` are separated by `; `,
-        and `answers` are written `question=answer`, separated by `; `. A missing value is an empty cell.
+        `interests` are separated by `; `, and `answers` are written `question=answer`, separated by `; `. A missing value is an empty cell.
       security:
         - consoleSession: []
       parameters:

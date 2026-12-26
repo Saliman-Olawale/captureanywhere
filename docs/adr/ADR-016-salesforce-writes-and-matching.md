@@ -1,7 +1,7 @@
 # ADR-016: The hub writes `Lead_Capture__c`; Salesforce automation does the rest
 
 - **Status:** Accepted
-- **Date:** 2026-12-25 (amended the same day: the email is required, CA-16)
+- **Date:** 2026-12-25 (amended on 2026-12-26: the email is required and is the only way to recognise a person, CA-16)
 - **Deciders:** Olawalé Saliman (Lead Developer, approver)
 - **Informed:** Esther Muthiora (Business Analyst & PM)
 - **Jira:** CA-103
@@ -56,15 +56,13 @@ In every case, the capture is saved in `Lead_Capture__c` and linked to the perso
 - We never write a made-up address: everyone without an email would share it and be matched to the same person.
 - The phone number is optional.
 
-### Same person, same event
+### Same person: the email only
 
-The hub also recognises a person by first and last name. It does this once, for every CRM. Now that every capture has an email, this gives the same result as the email match; the rule is kept as it was validated:
+The rule is the same for every CRM, within one event and across events:
 
-- **Same person:** same first name and last name (case, accents and spaces ignored) in the same event, and nothing contradicts it. Two different emails, or two different companies, mean two people. A missing value contradicts nothing.
-- **The phone number is not used**, because people do not always give it.
-- The hub gives these captures the same `personKey`. Each adapter sends it, so the new scan joins the Lead or Contact that the first one created.
-- An email match (above) always comes first.
-- **Another event:** no comparison by first and last name, only by email.
+- **Same email:** same person, one Lead or Contact, whatever name was typed.
+- **Different emails:** two people, even with the same first and last name. We cannot tell one person with two addresses from two people who share a name. Two Leads can be merged later in the CRM; two people merged by mistake cannot easily be separated.
+- **Names and phone numbers are never compared.**
 
 ### Campaign member status
 
@@ -73,10 +71,10 @@ The status only goes up: `Scanned`, then `Attended`. A scan after check-in does 
 ## Consequences
 
 - **Positive:** a leaked integration secret cannot change Leads or Contacts; one call per batch; no lost scan and no invented data.
-- **Negative:** Salesforce holds logic that needs its own tests; an attendee who gives no email cannot be captured.
+- **Negative:** Salesforce holds logic that needs its own tests; an attendee who gives no email cannot be captured; a person who gives two emails has two Leads until someone merges them; people who share one address are linked to the same Lead. Every scan is kept with its own name and details.
 - **To verify in CA-12:** that automation started by the integration user can create a Campaign without the Marketing User option.
-- **Business rules** (matching order, missing data, same person, status) validated by Olawalé on 25/12/2026; Esther is informed.
-- **Follow-up:** CA-12, CA-36 (`Person_Key__c`, `Capture_Type__c`), CA-38, CA-39, CA-26 (opt-out), CA-41 (HubSpot: `personKey` as a unique property, to confirm).
+- **Business rules** (matching order, missing data, same person, status) validated by Olawalé on 25 and 26/12/2026; Esther is informed.
+- **Follow-up:** CA-12, CA-36 (`Capture_Type__c`), CA-38, CA-39, CA-26 (opt-out), CA-41.
 
 ## References
 
