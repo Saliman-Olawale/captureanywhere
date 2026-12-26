@@ -1,11 +1,11 @@
 # Sprint 1 test cases
 
-Test specification for the Sprint 1 stories. It is the test design part of the Sprint 1 test plan (CA-100): the plan, `docs/test-plan-s1.md` (to be added), holds the approach and the entry and exit criteria, and links here for the cases.
+Test specification for the Sprint 1 stories. It is the test design part of the [Sprint 1 test plan](test-plan-s1.md) (CA-100): the plan holds the approach and the entry and exit criteria, and links here for the cases.
 
-- **Sprint:** S1 · Send a capture to the CRM and app foundations (19/12/2026 → 01/01/2027)
+- **Sprint:** S1 · Send a capture to the CRM and app foundations (25/12/2026 → 01/01/2027)
 - **Stories:** CA-12, CA-14, CA-15, CA-31, CA-35, CA-36, CA-37, CA-38, CA-40, CA-72, CA-84
-- **Test basis:** the Gherkin acceptance criteria and technical notes of each story in Jira, ADR-002 to ADR-005, ADR-008, ADR-009, ADR-011, [`data-model.md`](data-model.md)
-- **Author:** Olawalé Saliman · **Review:** 18/12/2026, with Esther Muthiora for the business expected results
+- **Test basis:** the Gherkin acceptance criteria and technical notes of each story in Jira, ADR-002 to ADR-005, ADR-008, ADR-009, ADR-011, ADR-013 to ADR-016, the [API contract](api/openapi-v1.yaml), [`data-model.md`](data-model.md)
+- **Author:** Olawalé Saliman · **Review:** 25/12/2026 and 26/12/2026, by Olawalé Saliman; Esther Muthiora is informed (section 13)
 
 ## 1. Conventions
 
@@ -99,9 +99,9 @@ Test conditions: manifest, service worker, offline start, installation on Androi
 
 ## 5. CA-31 · Make the synchronisation API idempotent
 
-Test conditions: first reception, identical resend, edited resend, resend after delivery or error, mixed batch, concurrency, ownership, input validation, transaction, logs.
+Test conditions: first reception, identical resend, edited resend, resend after delivery or error, mixed batch, concurrency, ownership, input validation, transaction, logs, reading of the statuses.
 
-**Capture states in the hub** (state names to be fixed by the data contract, CA-16):
+**Capture states in the hub** (names from the [API contract](api/openapi-v1.yaml)):
 
 | Current state | Event | Next state | Side effect |
 |---|---|---|---|
@@ -136,6 +136,18 @@ Test conditions: first reception, identical resend, edited resend, resend after 
 | TC-31-16 | Batch size limit | BVA | CIT | Auto | 200 and 201 captures | 200 accepted; 201: 413, nothing saved | ADR-005 (batches ≤ 200) | Ready |
 | TC-31-17 | Atomic save | EG | CIT | Auto | Outbox insert forced to fail | The capture is not saved either (rollback); a resend then succeeds | ADR-004 outbox | Ready |
 | TC-31-18 | No personal data in logs | EG | CIT | Auto | X with name, email, phone | Logs contain `clientCaptureId`; never the name, email or phone | CLAUDE.md, ADR-011 | Ready |
+| TC-31-19 | Field length limits | BVA | CT | Auto | First name 40 and 41 characters, last name 80 and 81, email 80 and 81, company 255 and 256, job title 128 and 129, phone 40 and 41, notes 5000 and 5001 | At the limit: accepted. One more: ERROR, `INVALID_DATA`, the field and the code `TOO_LONG` | API contract | Ready |
+| TC-31-20 | Length counted after trimming | BVA | CT | Auto | First name of 40 characters with a space before and after | Accepted; saved without the spaces | API contract | Ready |
+| TC-31-21 | Required contact fields | EP | CT | Auto | First name, last name, then email: missing, empty, only spaces | ERROR, `INVALID_DATA`, the field and the code `REQUIRED` | API contract | Ready |
+| TC-31-22 | Malformed email | EP | CT | Auto | `jane`, `jane@`, `jane@example`, `jane doe@example.com` | ERROR, `INVALID_DATA`, `contact.email`, code `INVALID_FORMAT` | API contract | Ready |
+| TC-31-23 | Unknown type or source, invalid date | EP | CT | Auto | `type` `VISIT`; `source` `FAX`; `capturedAt` without a time zone | ERROR for that capture only, with the field; the other captures of the batch are processed | API contract | Ready |
+| TC-31-24 | Consent by type of capture | DT | CT | Auto | LEAD with consent true, LEAD with consent false, LEAD without consent, CHECK_IN without consent | Accepted, accepted, ERROR with `consent` and `REQUIRED`, accepted | API contract | Ready |
+| TC-31-25 | Read the statuses | EP | CIT | Auto | One capture in each status, `POST /captures/statuses` with the 4 ids | 200; RECEIVED; IN_CRM and READY_TO_EXPORT with `deliveredAt`; ERROR with its reason | Scenario 2 | Ready |
+| TC-31-26 | Status of an unknown id | EP | CIT | Auto | One known id and one unknown id | 200; only the known capture is in the answer | Scenario 3 | Ready |
+| TC-31-27 | Status of a capture of another event | EG | CIT | Auto | X belongs to event E1; request made for event E2 | X is not in the answer, as if it were unknown | ADR-009 | Ready |
+| TC-31-28 | Size of the status request | BVA | CIT | Auto | 0, 1, 200 and 201 ids | 0: 400; 1 and 200: 200; 201: 413 | API contract | Ready |
+| TC-31-29 | Malformed id in the status request | EP | CT | Auto | `abc` as an id | 400, code `INVALID_REQUEST` | API contract | Ready |
+| TC-31-30 | Reading changes nothing | EG | CIT | Auto | X RECEIVED, statuses read twice | Same answer; no row changed, no new outbox row, no CRM call | API contract | Ready |
 
 ## 6. CA-35 · Connect the hub to Salesforce with OAuth
 
@@ -358,6 +370,9 @@ Every Gherkin scenario of every Sprint 1 story is traced to at least one test ca
 | CA-14 | The hub starts and exposes its contract | TC-14-01, TC-14-02, TC-14-04, TC-14-05 |
 | CA-15 | The application is installable and works offline | TC-15-03, TC-15-04, TC-15-05, TC-15-08 |
 | CA-31 | Same capture sent twice | TC-31-02, TC-31-03, TC-31-09, TC-31-11 |
+| CA-31 | Final status read by the phone | TC-31-25 |
+| CA-31 | Status of an unknown capture | TC-31-26, TC-31-27 |
+| CA-31 | Invalid capture refused alone | TC-31-13, TC-31-19, TC-31-21 to TC-31-24 |
 | CA-35 | Token obtained and renewed | TC-35-01 to TC-35-04 |
 | CA-35 | Missing or invalid secret | TC-35-06, TC-35-07, TC-35-08 |
 | CA-36 | Capture object deployed | TC-36-01 to TC-36-04, TC-36-06, TC-36-08 to TC-36-10 |
@@ -389,7 +404,7 @@ Every Gherkin scenario of every Sprint 1 story is traced to at least one test ca
 | CA-12 | 16 | 0 | 16 | 0 |
 | CA-14 | 10 | 10 | 0 | 0 |
 | CA-15 | 9 | 3 | 6 | 0 |
-| CA-31 | 18 | 18 | 0 | 0 |
+| CA-31 | 30 | 30 | 0 | 0 |
 | CA-35 | 13 | 10 | 3 | 0 |
 | CA-36 | 11 | 4 | 7 | 0 |
 | CA-37 | 18 | 17 | 1 | 0 |
@@ -397,4 +412,4 @@ Every Gherkin scenario of every Sprint 1 story is traced to at least one test ca
 | CA-40 | 16 | 16 | 0 | 0 |
 | CA-72 | 12 | 11 | 1 | 0 |
 | CA-84 | 7 | 1 | 6 | 0 |
-| **Total** | **155** | **113** | **42** | **0** |
+| **Total** | **167** | **125** | **42** | **0** |
