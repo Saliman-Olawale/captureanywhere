@@ -68,6 +68,7 @@ The email finds the record. The name only chooses between several records with t
 | Unknown | Any | New record |
 
 - **The scan keeps its own name** on `Lead_Capture__c` (Salesforce), in the note (HubSpot) or on its row (CSV).
+- **In Salesforce, a different name is flagged:** when the capture is linked, Apex ticks `Name_Differs__c` on `Lead_Capture__c`. The list view "Names to check" shows these captures, so that nobody is forgotten. The sales rep creates a Lead for a new person, or clears the box for a typing mistake. HubSpot and CSV need no flag: the name is in the note or on the row.
 - **Why not a second record:** in HubSpot, the email is the unique identifier of a contact. The same rule everywhere avoids one logic per CRM.
 - **Names are compared** without letter case, accents and extra spaces. If the record in the CRM has no first name, the last name is enough.
 - **Phone numbers are never compared.**
@@ -79,10 +80,10 @@ The status only goes up: `Scanned`, then `Attended`. A scan after check-in does 
 ## Consequences
 
 - **Positive:** a leaked integration secret cannot change Leads or Contacts; one call per batch; no lost scan and no invented data.
-- **Negative:** Salesforce holds logic that needs its own tests; an attendee who gives no email cannot be captured; a person who gives two emails has two Leads until someone merges them; a second person who shares an address has no Lead of their own, only a scan with their name.
+- **Negative:** Salesforce holds logic that needs its own tests; an attendee who gives no email cannot be captured; a person who gives two emails has two Leads until someone merges them; a second person who shares an address has no Lead of their own until a sales rep handles the flagged scan.
 - **To verify in CA-12:** that automation started by the integration user can create a Campaign without the Marketing User option.
 - **Business rules** (matching order, missing data, same person, status) validated by Olawalé on 25 and 26/12/2026; Esther is informed.
-- **Follow-up:** CA-12, CA-36 (`Capture_Type__c`), CA-38, CA-39, CA-26 (opt-out), CA-41.
+- **Follow-up:** CA-12, CA-36 (`Capture_Type__c`, `Name_Differs__c`), CA-38, CA-39, CA-26 (opt-out), CA-41.
 
 ## References
 

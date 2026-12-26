@@ -253,8 +253,8 @@ Names are compared without letter case, accents and extra spaces. Unless a case 
 | TC-38-19 | Same person, two events | DT R2 | CIT | Auto (Apex) | Same email and name, events E1 then E2 | One Lead; two `Lead_Capture__c` linked to it | ADR-016 | Ready |
 | TC-38-20 | Same first and last name, different emails | DT R3 | CIT | Auto | 2 captures, same event, `jane.a@example.com` and `jane.b@example.com` | Two Leads | ADR-016 | Ready |
 | TC-38-21 | Capture without phone | DT R3 | CIT | Auto | First name, last name and unknown email, no phone | Lead created with an empty phone and linked to the capture | ADR-016 | Ready |
-| TC-38-22 | Shared address, another name | DT R7 | CIT | Auto (Apex) | Lead Jane Doe `info@example.com`, then a capture of Kofi Mensah with the same email. Same check with a Contact Jane Doe | Linked to Jane Doe, whose record is unchanged; no Lead created; the capture keeps the name Kofi Mensah | ADR-016 | Ready |
-| TC-38-23 | Name written differently | EP | CIT | Auto (Apex) | Lead `José Doe`; captures `jose DOE` and ` José  Doe ` with the same email | Both linked to the existing Lead | ADR-016 | Ready |
+| TC-38-22 | Shared address, another name | DT R7 | CIT | Auto (Apex) | Lead Jane Doe `info@example.com`, then a capture of Kofi Mensah with the same email. Same check with a Contact Jane Doe | Linked to Jane Doe, whose record is unchanged; no Lead created; the capture keeps the name Kofi Mensah; `Name_Differs__c` is ticked | ADR-016 | Ready |
+| TC-38-23 | Name written differently | EP | CIT | Auto (Apex) | Lead `José Doe`; captures `jose DOE` and ` José  Doe ` with the same email | Both linked to the existing Lead; `Name_Differs__c` is not ticked | ADR-016 | Ready |
 | TC-38-24 | No first name in the CRM | EP | CIT | Auto (Apex) | Contact with the last name `Doe` only; capture Jane Doe with the same email | Linked to the Contact | ADR-016 | Ready |
 | TC-38-25 | Several records share an address | DT R2 | CIT | Auto (Apex) | Contact Jane Doe and Lead Kofi Mensah, both `info@example.com`; capture of Kofi Mensah with the same email | Linked to the Lead Kofi Mensah, not to the Contact | ADR-016 | Ready |
 
