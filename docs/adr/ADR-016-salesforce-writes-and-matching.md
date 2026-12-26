@@ -1,7 +1,7 @@
 # ADR-016: The hub writes `Lead_Capture__c`; Salesforce automation does the rest
 
 - **Status:** Accepted
-- **Date:** 2026-12-25 (amended on 2026-12-26: the email is required, and a person is recognised by email and name, CA-16)
+- **Date:** 2026-12-25 (amended on 2026-12-26: the email is required, and one matching rule for every CRM, CA-16)
 - **Deciders:** Olawalé Saliman (Lead Developer, approver)
 - **Informed:** Esther Muthiora (Business Analyst & PM)
 - **Jira:** CA-103
@@ -46,7 +46,8 @@ The hub trims emails and puts them in lower case for every CRM.
 
 1. **A Contact with this email and this name**, before a Lead. Several: the most recently modified.
 2. **Otherwise an unconverted Lead with this email and this name.** Several: the most recently modified.
-3. **Otherwise a new Lead**, linked to the capture.
+3. **Otherwise a Contact, then an unconverted Lead, with this email and another name.** Several: the most recently modified. The record is not changed.
+4. **Otherwise a new Lead**, linked to the capture.
 
 In every case, the capture is saved in `Lead_Capture__c` and linked to the person.
 
@@ -56,20 +57,20 @@ In every case, the capture is saved in `Lead_Capture__c` and linked to the perso
 - We never write a made-up address: everyone without an email would share it and be matched to the same person.
 - The phone number is optional.
 
-### Same person: same email and same name
+### One rule for every CRM
 
-The email finds the person, then the name confirms it, within one event and across events:
+The email finds the record. The name only chooses between several records with the same email.
 
-| Email | First and last name | Result in Salesforce |
+| Email | First and last name | Result |
 |---|---|---|
-| Same | Same | Same person: linked to the existing Contact or Lead |
-| Same | Different | Two people who share an address (for example `info@`): new Lead |
-| Different | Same or different | Two people: new Lead |
+| Known | Same | Linked to the existing record |
+| Known | Different, for example a shared address `info@` | Linked to the existing record, which stays unchanged; the scan keeps its own name |
+| Unknown | Any | New record |
 
+- **The scan keeps its own name** on `Lead_Capture__c` (Salesforce), in the note (HubSpot) or on its row (CSV).
+- **Why not a second record:** in HubSpot, the email is the unique identifier of a contact. The same rule everywhere avoids one logic per CRM.
 - **Names are compared** without letter case, accents and extra spaces. If the record in the CRM has no first name, the last name is enough.
 - **Phone numbers are never compared.**
-- When in doubt we create a second Lead: two Leads can be merged later, two people merged by mistake cannot easily be separated.
-- **HubSpot:** the email is the unique identifier of a contact, so two contacts cannot share one. What to do there when the names differ is decided in CA-41.
 
 ### Campaign member status
 
@@ -78,7 +79,7 @@ The status only goes up: `Scanned`, then `Attended`. A scan after check-in does 
 ## Consequences
 
 - **Positive:** a leaked integration secret cannot change Leads or Contacts; one call per batch; no lost scan and no invented data.
-- **Negative:** Salesforce holds logic that needs its own tests; an attendee who gives no email cannot be captured; a person who gives two emails, or whose name is misspelt or shortened on one scan, has two Leads until someone merges them. Every scan is kept with its own name and details.
+- **Negative:** Salesforce holds logic that needs its own tests; an attendee who gives no email cannot be captured; a person who gives two emails has two Leads until someone merges them; a second person who shares an address has no Lead of their own, only a scan with their name.
 - **To verify in CA-12:** that automation started by the integration user can create a Campaign without the Marketing User option.
 - **Business rules** (matching order, missing data, same person, status) validated by Olawalé on 25 and 26/12/2026; Esther is informed.
 - **Follow-up:** CA-12, CA-36 (`Capture_Type__c`), CA-38, CA-39, CA-26 (opt-out), CA-41.
