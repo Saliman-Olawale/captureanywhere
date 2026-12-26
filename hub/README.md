@@ -2,7 +2,20 @@
 
 Spring Boot service that receives captures from the scan app, stores them and delivers them to each organisation's CRM.
 
-**Status:** the package folders exist, each with a `package-info.java` that says what goes in it. The Spring Boot application (`pom.xml`, `Dockerfile`, first migration) comes with CA-14 in Sprint 1.
+**Status:** the hub starts, creates its schema and answers on `/actuator/health`. The `Dockerfile` and Render come with the second part of CA-14.
+
+## Run it locally
+
+You need Java 25 and Docker. From this folder:
+
+```
+docker compose up -d --wait
+./mvnw spring-boot:run
+```
+
+- Health: http://localhost:8080/actuator/health
+- API documentation: http://localhost:8080/swagger-ui.html
+- Tests: `./mvnw verify` (on Windows, use `.\mvnw.cmd`)
 
 ## Stack
 

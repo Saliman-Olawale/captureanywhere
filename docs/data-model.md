@@ -15,7 +15,7 @@ Where CaptureAnywhere keeps data, and the tables of the Capture Hub. Decisions: 
 ```mermaid
 erDiagram
   ORGANISATION ||--o{ ADMIN_USER : has
-  ORGANISATION ||--|| CRM_CONNECTION : "sends leads through"
+  ORGANISATION ||--o| CRM_CONNECTION : "sends leads through"
   ORGANISATION ||--o{ API_KEY : owns
   ORGANISATION ||--o{ EVENT : runs
   EVENT ||--o{ SCANNER_DEVICE : "joined by"
@@ -46,6 +46,7 @@ erDiagram
     uuid organisation_id FK
     string prefix
     string key_hash UK
+    timestamp created_at
     timestamp revoked_at
   }
   EVENT {
@@ -77,12 +78,17 @@ erDiagram
     string source "QR_VCARD, OCR, MANUAL"
     json contact "deleted after retention"
     json qualification
-    boolean consent
+    boolean consent_given
+    string consent_text_version
+    timestamp consent_recorded_at
     timestamp captured_at
+    timestamp received_at "start of the 24-hour delivery period (ADR-015)"
+    timestamp delivered_at
     string sync_status "RECEIVED, IN_CRM, READY_TO_EXPORT, ERROR"
     string crm_record_id
     string error_reason "INVALID_DATA, DELIVERY_EXPIRED"
-    string error
+    string error 
+    json error_details "refused fields and their codes"
   }
   OUTBOX {
     uuid id PK

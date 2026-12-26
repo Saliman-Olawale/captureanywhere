@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: hub
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5433/captureanywhere}
+    username: ${DATABASE_USERNAME:hub}
+    password: ${DATABASE_PASSWORD:hub}
+    hikari:
+      maximum-pool-size: 5
+      connection-timeout: 10000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

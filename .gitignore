@@ -26,3 +26,7 @@ salesforce/.localdevserver/
 *.iml
 .DS_Store
 Thumbs.db
+
+# Java crash reports
+hs_err_pid*.log
+replay_pid*.log
