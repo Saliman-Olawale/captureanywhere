@@ -180,7 +180,7 @@ Test conditions: deployment, fields, External ID uniqueness, lookups, upsert, le
 | TC-36-05 | Same id, different case | EP | CIT | Auto (Apex) | Same UUID in lower and upper case | Treated as a duplicate (field set to case-insensitive) | ADR-004 | Ready |
 | TC-36-06 | Lookups available | CL | CIT | Manual | Lead, Contact, Campaign | `Lead__c`, `Contact__c`, `Campaign__c` exist and accept a record id | And relationships | Ready |
 | TC-36-07 | Upsert creates then updates | STT | SIT | Auto | REST upsert twice on the same id, as the integration user | First answer `created: true`, second `created: false`, same Salesforce Id | ADR-004 | Ready |
-| TC-36-08 | Least-privilege permission set | CL | CIT | Manual | Integration permission set | Exactly: `Lead_Capture__c` Read, Create, Edit (no Delete, no View All, no Modify All); Read on Lead, Contact, Campaign; Create on CampaignMember | And permission set, ADR-003 | Ready |
+| TC-36-08 | Least-privilege permission set | CL | CIT | Manual | Integration permission set | Exactly: `Lead_Capture__c` Read, Create, Edit (no Delete, no View All, no Modify All); Read on Lead, Contact, Campaign; no right on CampaignMember | And permission set, ADR-016 | Ready |
 | TC-36-09 | Rights outside the set refused | EP | SIT | Manual | As the integration user | Deleting a `Lead_Capture__c` or reading an Opportunity is refused | And permission set | Ready |
 | TC-36-10 | Field-level security | CL | CIT | Manual | Integration permission set | Edit access on every field the hub writes, consent fields included | And permission set | Ready |
 | TC-36-11 | No V2 metadata | CL | CIT | Manual | `salesforce/` metadata | No Delegate lookup and no stand field in the MVP metadata | V2 note | Ready |
@@ -218,16 +218,17 @@ Test conditions: Contact found, Lead found, nobody found, priority, several matc
 
 **Decision table:**
 
-"Same person" means the same email **and** the same first and last name (case, accents and extra spaces ignored). Unless a case says otherwise, the names are the same.
+Names are compared without letter case, accents and extra spaces. Unless a case says otherwise, the names are the same.
 
-| Rule | Email on the capture | Contacts that are the same person | Unconverted Leads that are the same person | Expected |
-|---|---|---|---|---|
-| R1 | yes | 1 | any | Link to the Contact; no Lead created |
-| R2 | yes | 0 | 1 | Link to the Lead |
-| R3 | yes | 0 | 0 | Create a Lead (LeadSource "CaptureAnywhere", event name) and link it |
-| R4 | yes | more than 1 | any | Link to the most recently modified Contact |
-| R5 | yes | 0 | more than 1 | Link to the most recently modified Lead |
-| R6 | no | – | – | Refused by the hub: nothing reaches the CRM |
+| Rule | Email on the capture | Contacts, same email and name | Unconverted Leads, same email and name | Records, same email and another name | Expected |
+|---|---|---|---|---|---|
+| R1 | yes | 1 | any | any | Link to the Contact; no Lead created |
+| R2 | yes | 0 | 1 | any | Link to the Lead |
+| R3 | yes | 0 | 0 | 0 | Create a Lead (LeadSource "CaptureAnywhere", event name) and link it |
+| R4 | yes | more than 1 | any | any | Link to the most recently modified Contact |
+| R5 | yes | 0 | more than 1 | any | Link to the most recently modified Lead |
+| R6 | no | – | – | – | Refused by the hub: nothing reaches the CRM |
+| R7 | yes | 0 | 0 | 1 or more | Link to the Contact, otherwise to the Lead (most recently modified); the record is unchanged and no Lead is created |
 
 | ID | Test case | Technique | Level | Mode | Preconditions / data | Expected result | Trace | Status |
 |---|---|---|---|---|---|---|---|---|
@@ -252,9 +253,10 @@ Test conditions: Contact found, Lead found, nobody found, priority, several matc
 | TC-38-19 | Same person, two events | DT R2 | CIT | Auto (Apex) | Same email and name, events E1 then E2 | One Lead; two `Lead_Capture__c` linked to it | ADR-016 | Ready |
 | TC-38-20 | Same first and last name, different emails | DT R3 | CIT | Auto | 2 captures, same event, `jane.a@example.com` and `jane.b@example.com` | Two Leads | ADR-016 | Ready |
 | TC-38-21 | Capture without phone | DT R3 | CIT | Auto | First name, last name and unknown email, no phone | Lead created with an empty phone and linked to the capture | ADR-016 | Ready |
-| TC-38-22 | Shared address, different names | DT R3 | CIT | Auto (Apex) | Lead Jane Doe `info@example.com`, then a capture of Kofi Mensah with the same email. Same check with a Contact Jane Doe | A new Lead Kofi Mensah, linked to the capture; Jane Doe is unchanged | ADR-016 | Ready |
+| TC-38-22 | Shared address, another name | DT R7 | CIT | Auto (Apex) | Lead Jane Doe `info@example.com`, then a capture of Kofi Mensah with the same email. Same check with a Contact Jane Doe | Linked to Jane Doe, whose record is unchanged; no Lead created; the capture keeps the name Kofi Mensah | ADR-016 | Ready |
 | TC-38-23 | Name written differently | EP | CIT | Auto (Apex) | Lead `José Doe`; captures `jose DOE` and ` José  Doe ` with the same email | Both linked to the existing Lead | ADR-016 | Ready |
 | TC-38-24 | No first name in the CRM | EP | CIT | Auto (Apex) | Contact with the last name `Doe` only; capture Jane Doe with the same email | Linked to the Contact | ADR-016 | Ready |
+| TC-38-25 | Several records share an address | DT R2 | CIT | Auto (Apex) | Contact Jane Doe and Lead Kofi Mensah, both `info@example.com`; capture of Kofi Mensah with the same email | Linked to the Lead Kofi Mensah, not to the Contact | ADR-016 | Ready |
 
 ## 10. CA-40 · Export captures to CSV
 
@@ -336,7 +338,7 @@ All questions were answered by Olawalé on 25/12/2026. He also validated the bus
 | OQ-04 | Empty: 400. More than 200: 413. The phone splits its queue into batches of 200 | Olawalé | CA-16 |
 | OQ-05 | Keep pending and alert at once | Olawalé | ADR-015 |
 | OQ-06 | 1 min, 5 min, then hourly; alert after 5 failures; refused after 24 h | Olawalé | ADR-015 |
-| OQ-07 | Same email and same name: a Contact before a Lead, then the most recently modified | Olawalé | ADR-016 |
+| OQ-07 | Same name first, then a Contact before a Lead, then the most recently modified | Olawalé | ADR-016 |
 | OQ-08 | The email is required: a capture without email is refused. The phone is optional | Olawalé | ADR-016 |
 | OQ-09 | Yes, trim and lower case | Olawalé | ADR-016 |
 | OQ-10 | `[Not provided]` in Salesforce, empty elsewhere | Olawalé | ADR-016 |
@@ -366,7 +368,7 @@ Every Gherkin scenario of every Sprint 1 story is traced to at least one test ca
 | CA-38 | Unknown person | TC-38-05, TC-38-15 |
 | CA-38 | Same person scanned twice | TC-38-12, TC-38-18, TC-38-19 |
 | CA-38 | Same person with two emails | TC-38-20 |
-| CA-38 | Two people share an address | TC-38-22 |
+| CA-38 | Two people share an address | TC-38-22, TC-38-25 |
 | CA-40 | Exporting an event | TC-40-01, TC-40-04, TC-40-06, TC-40-07, TC-40-15 |
 | CA-72 | First launch without a session | TC-72-01, TC-72-02 |
 | CA-72 | Valid session offline | TC-72-03, TC-72-09 |
@@ -391,8 +393,8 @@ Every Gherkin scenario of every Sprint 1 story is traced to at least one test ca
 | CA-35 | 13 | 10 | 3 | 0 |
 | CA-36 | 11 | 4 | 7 | 0 |
 | CA-37 | 18 | 17 | 1 | 0 |
-| CA-38 | 24 | 22 | 2 | 0 |
+| CA-38 | 25 | 23 | 2 | 0 |
 | CA-40 | 16 | 16 | 0 | 0 |
 | CA-72 | 12 | 11 | 1 | 0 |
 | CA-84 | 7 | 1 | 6 | 0 |
-| **Total** | **154** | **112** | **42** | **0** |
+| **Total** | **155** | **113** | **42** | **0** |
