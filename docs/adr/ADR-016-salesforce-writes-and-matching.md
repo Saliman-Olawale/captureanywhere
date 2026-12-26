@@ -1,7 +1,7 @@
 # ADR-016: The hub writes `Lead_Capture__c`; Salesforce automation does the rest
 
 - **Status:** Accepted
-- **Date:** 2026-12-25
+- **Date:** 2026-12-25 (amended on 2026-12-26: the email is required, and one matching rule for every CRM, CA-16)
 - **Deciders:** Olawalé Saliman (Lead Developer, approver)
 - **Informed:** Esther Muthiora (Business Analyst & PM)
 - **Jira:** CA-103
@@ -31,7 +31,7 @@ The hub talks to every CRM through the same port, `CrmPort` (ADR-014). Behind it
 | What the adapter writes | `Lead_Capture__c` | The contact and its scan details | Nothing: `ExportCaptures` writes the file |
 | Who finds or creates the person | Flow and Apex in the org | The adapter | Nobody: one row per scan |
 | No company | `[Not provided]` (Company is required on a Lead) | Property left empty | Empty cell |
-| No email | Lead with an empty email | Contact with an empty email | Empty cell |
+| No email | Refused by the hub | Refused by the hub | Refused by the hub |
 
 ### In Salesforce
 
@@ -44,25 +44,33 @@ The hub talks to every CRM through the same port, `CrmPort` (ADR-014). Behind it
 
 The hub trims emails and puts them in lower case for every CRM.
 
-1. **A Contact with this email**, before a Lead. Several: the most recently modified.
-2. **Otherwise an unconverted Lead with this email.** Several: the most recently modified.
-3. **Otherwise a new Lead**, linked to the capture.
+1. **A Contact with this email and this name**, before a Lead. Several: the most recently modified.
+2. **Otherwise an unconverted Lead with this email and this name.** Several: the most recently modified.
+3. **Otherwise a Contact, then an unconverted Lead, with this email and another name.** Several: the most recently modified. The record is not changed.
+4. **Otherwise a new Lead**, linked to the capture.
 
 In every case, the capture is saved in `Lead_Capture__c` and linked to the person.
 
-### Without an email
+### Email required, phone optional
 
-- A Lead is created with an empty email, listed under "Email to complete".
+- The app does not save a contact without an email, and the hub refuses it (`INVALID_DATA`, field `contact.email`). This is our rule: Salesforce itself requires a last name and a company on a Lead, not an email.
 - We never write a made-up address: everyone without an email would share it and be matched to the same person.
-### Same person, same event
+- The phone number is optional.
 
-Emails are not always given, so the hub also recognises a person by first and last name. It does this once, for every CRM:
+### One rule for every CRM
 
-- **Same person:** same first name and last name (case, accents and spaces ignored) in the same event, and nothing contradicts it. Two different emails, or two different companies, mean two people. A missing value contradicts nothing.
-- **The phone number is not used**, because people do not always give it.
-- The hub gives these captures the same `personKey`. Each adapter sends it, so the new scan joins the Lead or Contact that the first one created. If that Lead had no email and the new scan has one, the email is filled in.
-- An email match (above) always comes first.
-- **Another event:** no comparison by first and last name, so a person without an email gets a new Lead.
+The email finds the record. The name only chooses between several records with the same email.
+
+| Email | First and last name | Result |
+|---|---|---|
+| Known | Same | Linked to the existing record |
+| Known | Different, for example a shared address `info@` | Linked to the existing record, which stays unchanged; the scan keeps its own name |
+| Unknown | Any | New record |
+
+- **The scan keeps its own name** on `Lead_Capture__c` (Salesforce), in the note (HubSpot) or on its row (CSV).
+- **Why not a second record:** in HubSpot, the email is the unique identifier of a contact. The same rule everywhere avoids one logic per CRM.
+- **Names are compared** without letter case, accents and extra spaces. If the record in the CRM has no first name, the last name is enough.
+- **Phone numbers are never compared.**
 
 ### Campaign member status
 
@@ -71,10 +79,10 @@ The status only goes up: `Scanned`, then `Attended`. A scan after check-in does 
 ## Consequences
 
 - **Positive:** a leaked integration secret cannot change Leads or Contacts; one call per batch; no lost scan and no invented data.
-- **Negative:** Salesforce holds logic that needs its own tests; two people with the same first and last name count as one within an event when no email or company tells them apart. Every scan is still kept, so the mistake can be corrected.
+- **Negative:** Salesforce holds logic that needs its own tests; an attendee who gives no email cannot be captured; a person who gives two emails has two Leads until someone merges them; a second person who shares an address has no Lead of their own, only a scan with their name.
 - **To verify in CA-12:** that automation started by the integration user can create a Campaign without the Marketing User option.
-- **Business rules** (matching order, missing data, same person, status) validated by Olawalé on 25/12/2026; Esther is informed.
-- **Follow-up:** CA-12, CA-36 (`Person_Key__c`, `Capture_Type__c`), CA-38, CA-39, CA-26 (opt-out), CA-41 (HubSpot: `personKey` as a unique property, to confirm).
+- **Business rules** (matching order, missing data, same person, status) validated by Olawalé on 25 and 26/12/2026; Esther is informed.
+- **Follow-up:** CA-12, CA-36 (`Capture_Type__c`), CA-38, CA-39, CA-26 (opt-out), CA-41.
 
 ## References
 

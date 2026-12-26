@@ -34,7 +34,7 @@ Full overview with diagrams: [`docs/architecture.md`](docs/architecture.md).
 | `hub/` | Capture Hub, hexagonal architecture | Java 25, Spring Boot 4, Maven, PostgreSQL |
 | `web/` | One Angular workspace (ADR-010): `projects/scan` (scan app, PWA), `projects/console` (web console), `projects/shared` (design system, API client, FR/EN) | Angular, IndexedDB, Web Crypto (AES-GCM), ZXing, Tesseract.js |
 | `salesforce/` | Salesforce DX project | `Lead_Capture__c`, record-triggered Flows, Apex, reports, Agentforce / Prompt Builder |
-| `docs/` | Architecture, ADRs (`docs/adr/`), data contract | Markdown |
+| `docs/` | Architecture, ADRs (`docs/adr/`), API contract (`docs/api/openapi-v1.yaml`) | Markdown, OpenAPI |
 
 ### Key decisions (see ADRs in `docs/adr/`)
 - **No CRM credentials on devices.** Only the hub talks to Salesforce, through an External Client App using the OAuth Client Credentials flow and an integration user.
