@@ -1,7 +1,23 @@
 # Salesforce DX project
 
 Salesforce side of CaptureAnywhere: custom objects (`Lead_Capture__c`), Flows, Apex, reports and Agentforce assets.
-Metadata lives in `force-app/main/default/` and is validated by CI on every pull request.
+Metadata lives in `force-app/main/default/` and is validated by CI on every pull request that changes this folder.
+
+**Status:** the project is configured, without metadata yet. The first metadata comes with CA-36 in Sprint 1.
+
+## What goes here
+
+The hub writes `Lead_Capture__c` only. The Flow and Apex of this project do the rest: Lead, Contact and Campaign ([ADR-016](../docs/adr/ADR-016-salesforce-writes-and-matching.md)).
+
+| Folder in `force-app/main/default/` | Content | Story |
+|---|---|---|
+| `objects/` | `Lead_Capture__c`, its fields and list views | CA-36 |
+| `permissionsets/` | Rights of the integration user | CA-36 |
+| `flows/` | Record-triggered Flow on `Lead_Capture__c` | CA-38 |
+| `classes/` | Apex matching and its tests | CA-38 |
+| `reports/`, `dashboards/` | Leads per event | CA-48 |
+
+The Salesforce CLI creates these folders with the first metadata.
 
 ## One org for the hackathon
 

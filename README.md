@@ -9,6 +9,8 @@ Team: Esther Muthiora (Business Analyst & PM), Olawalé Saliman (Lead Developer)
 - [Architecture overview](docs/architecture.md): components, life of a lead, domain model, identity, CRM adapters, hosting.
 - [Use cases](docs/use-cases.md): who does what, MVP and V2.
 - [Data model](docs/data-model.md): where data lives and the hub tables.
+- [API contract](docs/api/openapi-v1.yaml): what the apps, the CRMs and the hub exchange (OpenAPI).
+- [Sprint 1 test cases](docs/test-cases-s1.md).
 - [Clickable mockup](docs/mockup/README.md): screens of the scan app and the web console.
 - [Architecture Decision Records](docs/adr/README.md).
 
@@ -16,13 +18,13 @@ Team: Esther Muthiora (Business Analyst & PM), Olawalé Saliman (Lead Developer)
 
 | Folder | Content | Story |
 |---|---|---|
-| `hub/` | Capture Hub: Java 25, Spring Boot 4, Maven, hexagonal architecture, PostgreSQL | CA-14 |
-| `web/` | One Angular workspace ([ADR-010](docs/adr/ADR-010-front-end-workspace.md)) | CA-15 |
+| [`hub/`](hub/README.md) | Capture Hub: Java 25, Spring Boot 4, Maven, PostgreSQL, hexagonal architecture ([ADR-014](docs/adr/ADR-014-crm-port-and-registry.md)) | CA-14 |
+| [`web/`](web/README.md) | One Angular workspace ([ADR-010](docs/adr/ADR-010-front-end-workspace.md)) | CA-15 |
 | `web/projects/scan/` | Scan app (PWA): capture, encrypted offline queue, OCR, check-in | CA-15, CA-72 |
 | `web/projects/console/` | Web console: magic-link sign-in, events, leads, phones | CA-83 |
 | `web/projects/shared/` | Shared library: design system, generated API client, FR/EN | CA-73, CA-74, CA-76 |
-| `salesforce/` | Salesforce DX project: objects, Flows, Apex, reports | CA-12 |
-| `docs/` | Architecture, use cases, ADRs (`docs/adr/`), data contract | CA-16, CA-58, CA-61 |
+| [`salesforce/`](salesforce/README.md) | Salesforce DX project: objects, Flows, Apex, reports | CA-12 |
+| `docs/` | Architecture, use cases, ADRs (`docs/adr/`), API contract (`docs/api/`), test cases | CA-16, CA-58, CA-61 |
 
 ## Conventions
 
