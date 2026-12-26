@@ -364,6 +364,9 @@ Every Gherkin scenario of every Sprint 1 story is traced to at least one test ca
 | CA-38 | Existing Contact | TC-38-01, TC-38-02 |
 | CA-38 | Existing Lead | TC-38-03, TC-38-04 |
 | CA-38 | Unknown person | TC-38-05, TC-38-15 |
+| CA-38 | Same person scanned twice | TC-38-12, TC-38-18, TC-38-19 |
+| CA-38 | Same person with two emails | TC-38-20 |
+| CA-38 | Two people share an address | TC-38-22 |
 | CA-40 | Exporting an event | TC-40-01, TC-40-04, TC-40-06, TC-40-07, TC-40-15 |
 | CA-72 | First launch without a session | TC-72-01, TC-72-02 |
 | CA-72 | Valid session offline | TC-72-03, TC-72-09 |
