@@ -56,15 +56,15 @@ sequenceDiagram
   participant C as Organisation's CRM
   participant A as Console / Salesforce reports
   S->>S: Scan vCard, photo of a card (OCR) or type contact, then qualify and record consent
-  S->>S: Store encrypted in IndexedDB (status Waiting)
+  S->>S: Store encrypted in IndexedDB (status PENDING)
   Note over S: Offline: leads stay on the phone
   S->>H: Network back: send batch (clientCaptureId per lead)
   H->>D: Save captures + outbox (idempotent on clientCaptureId)
-  H-->>S: Accepted (status Sent)
+  H-->>S: Accepted (status RECEIVED)
   H->>C: Adapter upserts leads (no duplicates)
   C-->>H: Result per lead
-  H->>D: Status Synced or Error
-  A->>H: Console reads synced leads
+  H->>D: Status IN_CRM or ERROR (CSV: READY_TO_EXPORT)
+  A->>H: Console reads delivered leads
   A->>C: Salesforce customers also use Salesforce dashboards
 ```
 
@@ -78,7 +78,7 @@ classDiagram
   Event "1" --> "*" Scanner
   Scanner "1" --> "*" Capture
   class Organisation { name; crmType (SALESFORCE | HUBSPOT | CSV) }
-  class Event { name; startsAt; endsAt; timeZone; invitationLink (hash + encrypted copy); crmEventRef }
+  class Event { name; startsOn; endsOn; timeZone; invitationLink (hash + encrypted copy); crmEventRef }
   class Scanner { displayName; deviceId; revoked }
   class Capture { clientCaptureId; type (LEAD | CHECK_IN); capturedAt; source (QR_VCARD | OCR | MANUAL); contact; rating; answers; notes; consent; syncStatus }
 ```
