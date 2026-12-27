@@ -57,7 +57,7 @@ CA-13, CA-16, CA-91 and CA-100 deliver documents, not software: they are reviewe
 
 ## 4. Assumptions and constraints
 
-- **Constraint:** the EventSpark trial ends on 18/01/2027, before the final. An extension is requested. The MVP does not depend on the package.
+- **Constraint:** the EventSpark trial of `capture-anywhere` expired on 20/12/2026; an extension is requested. A second org, used only to study the EventSpark data model (CA-13), has a trial until 18/01/2027. The MVP does not depend on the package.
 - **Assumption:** an Android phone and an iPhone are available for the manual tests of CA-15 and CA-72.
 - **Constraint:** 8 calendar days, and one developer who also tests.
 - **Constraint:** no budget. The hub runs on Render free: 512 MB of memory, sleep after 15 minutes without traffic (ADR-013).
@@ -93,7 +93,7 @@ Risk level = likelihood × impact. The higher the level, the earlier and the mor
 | R7 | Product | The installed app does not open offline | Medium | Medium | Medium | TC-15-04 and TC-15-05 on real phones |
 | R8 | Project | The hub does not fit in 512 MB on Render | Medium | High | High | Measure memory and start time in CA-14, before building on it |
 | R9 | Project | Too much work at the end of the sprint: four stories are due on 31/12 and 01/01 | High | Medium | High | Test each story in its own PR; review progress on 29/12; move a story to Sprint 2 rather than skip its tests |
-| R10 | Project | The EventSpark trial ends on 18/01/2027, or the Salesforce org is unavailable | High | Medium | High | Extension requested from SparkSmiths; CA-13 finished before that date; the MVP uses standard objects only; WireMock replaces Salesforce for the automated hub tests |
+| R10 | Project | The EventSpark trial has expired in `capture-anywhere` (20/12/2026) and ends on 18/01/2027 in the study org, or the Salesforce org is unavailable | High | Medium | High | Extension requested from SparkSmiths; CA-13 finished before 18/01/2027; the MVP uses standard objects only; WireMock replaces Salesforce for the automated hub tests |
 | R11 | Product | Before CA-19, the online hub accepts captures from anyone: `main` is deployed automatically and there is no sign-in yet | High | High | High | The test scanner exists only in development and tests; online, the API answers 401. TC-31-31, run before CA-31 is merged |
 
 ## 8. Test approach

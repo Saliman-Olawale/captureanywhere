@@ -47,7 +47,7 @@ Run the commands from the `salesforce/` folder.
 
 CI validates against the same org through the GitHub Actions secret `SF_CI_AUTH_URL`:
 
-1. Run `sf org display --target-org capture-anywhere --verbose` and copy the `Sfdx Auth Url` value (it starts with `force://`).
+1. Run `sf org auth show-sfdx-auth-url --target-org capture-anywhere`, confirm, and copy the value (it starts with `force://`). Recent CLI versions hide it in `sf org display --verbose`.
 2. In GitHub: Settings → Secrets and variables → Actions → New repository secret → name `SF_CI_AUTH_URL`.
 
 Treat this value as a password: never commit it, never paste it in an issue or chat.
