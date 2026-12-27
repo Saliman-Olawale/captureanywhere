@@ -94,6 +94,7 @@ Risk level = likelihood × impact. The higher the level, the earlier and the mor
 | R8 | Project | The hub does not fit in 512 MB on Render | Medium | High | High | Measure memory and start time in CA-14, before building on it |
 | R9 | Project | Too much work at the end of the sprint: four stories are due on 31/12 and 01/01 | High | Medium | High | Test each story in its own PR; review progress on 29/12; move a story to Sprint 2 rather than skip its tests |
 | R10 | Project | The Salesforce org is unavailable, or the EventSpark trial ends | Low | High | Medium | WireMock replaces Salesforce for the automated hub tests; confirm the end date |
+| R11 | Product | Before CA-19, the online hub accepts captures from anyone: `main` is deployed automatically and there is no sign-in yet | High | High | High | The test scanner exists only in development and tests; online, the API answers 401. TC-31-31, run before CA-31 is merged |
 
 ## 8. Test approach
 
@@ -137,7 +138,7 @@ The developer tests his own code, so independence is low. To compensate, the exp
 
 ### 8.5 Automation and regression
 
-- **Automated:** 125 of the 167 cases. Hub: JUnit 6, Spring Boot tests, Testcontainers PostgreSQL and WireMock. Salesforce: Apex tests. Web: `ng test`.
+- **Automated:** 126 of the 168 cases. Hub: JUnit 6, Spring Boot tests, Testcontainers PostgreSQL and WireMock. Salesforce: Apex tests. Web: `ng test`.
 - **Manual:** 42 cases, mainly the org set-up, the real org and the real phones.
 - **Regression:** on each PR, CI runs the whole suite of every folder that changed (`hub`, `web`, `salesforce`). A change of the API contract runs both the hub and the web suites. A failing test blocks the merge (`ci-status`).
 - **Traceability:** the test case ID is in the name of the automated test.

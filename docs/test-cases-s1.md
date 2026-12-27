@@ -148,6 +148,7 @@ Test conditions: first reception, identical resend, edited resend, resend after 
 | TC-31-28 | Size of the status request | BVA | CIT | Auto | 0, 1, 200 and 201 ids | 0: 400; 1 and 200: 200; 201: 413 | API contract | Ready |
 | TC-31-29 | Malformed id in the status request | EP | CT | Auto | `abc` as an id | 400, code `INVALID_REQUEST` | API contract | Ready |
 | TC-31-30 | Reading changes nothing | EG | CIT | Auto | X RECEIVED, statuses read twice | Same answer; no row changed, no new outbox row, no CRM call | API contract | Ready |
+| TC-31-31 | No open API online | EP | CIT | Auto | Hub started without the development profile, then with it; `POST /captures` and `POST /captures/statuses` without a token | Without the profile: 401, code `UNAUTHORIZED`, nothing saved. With it: accepted as the test scanner | Scenario 5 | Ready |
 
 ## 6. CA-35 · Connect the hub to Salesforce with OAuth
 
@@ -373,6 +374,7 @@ Every Gherkin scenario of every Sprint 1 story is traced to at least one test ca
 | CA-31 | Final status read by the phone | TC-31-25 |
 | CA-31 | Status of an unknown capture | TC-31-26, TC-31-27 |
 | CA-31 | Invalid capture refused alone | TC-31-13, TC-31-19, TC-31-21 to TC-31-24 |
+| CA-31 | No open API online | TC-31-31 |
 | CA-35 | Token obtained and renewed | TC-35-01 to TC-35-04 |
 | CA-35 | Missing or invalid secret | TC-35-06, TC-35-07, TC-35-08 |
 | CA-36 | Capture object deployed | TC-36-01 to TC-36-04, TC-36-06, TC-36-08 to TC-36-10 |
@@ -404,7 +406,7 @@ Every Gherkin scenario of every Sprint 1 story is traced to at least one test ca
 | CA-12 | 16 | 0 | 16 | 0 |
 | CA-14 | 10 | 10 | 0 | 0 |
 | CA-15 | 9 | 3 | 6 | 0 |
-| CA-31 | 30 | 30 | 0 | 0 |
+| CA-31 | 31 | 31 | 0 | 0 |
 | CA-35 | 13 | 10 | 3 | 0 |
 | CA-36 | 11 | 4 | 7 | 0 |
 | CA-37 | 18 | 17 | 1 | 0 |
@@ -412,4 +414,4 @@ Every Gherkin scenario of every Sprint 1 story is traced to at least one test ca
 | CA-40 | 16 | 16 | 0 | 0 |
 | CA-72 | 12 | 11 | 1 | 0 |
 | CA-84 | 7 | 1 | 6 | 0 |
-| **Total** | **167** | **125** | **42** | **0** |
+| **Total** | **168** | **126** | **42** | **0** |
