@@ -97,7 +97,51 @@ Stop it with `Ctrl+C`.
 
 Shows the processor and memory used by the container. Without `--no-stream`, the display is refreshed until `Ctrl+C`.
 
-## 4. Other commands
+## 4. Write a Dockerfile
+
+A Dockerfile is a recipe: Docker runs it from top to bottom and gets an image. Ours is [`hub/Dockerfile`](../hub/Dockerfile).
+
+### The instructions we use
+
+| Instruction | Meaning | In our file |
+|---|---|---|
+| `FROM image` | The image we start from. Always the first instruction | `eclipse-temurin:25-jdk` |
+| `FROM image AS name` | The same, and gives a name to this stage | `AS build` |
+| `WORKDIR /folder` | The folder of the next instructions; created if missing | `/build`, `/application` |
+| `COPY source target` | Copies files from the computer into the image | `COPY src src` |
+| `COPY --from=name source target` | Copies files from another stage | `--from=build` |
+| `RUN command` | Runs a command **while the image is built** | `./mvnw package` |
+| `USER name` | The user for the next instructions and for the application. Without it: administrator (`root`) | `hub` |
+| `ENTRYPOINT ["program", "option"]` | The program to run **when the container starts** | `java ... -jar application.jar` |
+
+`.dockerignore` lists the files that are not sent to Docker, for example `target`.
+
+### Good habits
+
+1. **Choose a version** (`25-jre`), never `latest`: the same recipe must give the same image next month.
+2. **Copy what changes rarely first.** Docker reuses each result until the first line that changed. We copy `pom.xml`, download the libraries, and only then copy `src`.
+3. **No secret in a Dockerfile.** Anyone who has the image can read it. Secrets come from environment variables when the container starts.
+4. **Do not run as administrator:** `USER hub`.
+5. **Keep the final image small:** only what is needed to run.
+
+### One or several `FROM`?
+
+Each `FROM` starts a new stage from zero. **Only the last stage becomes the image**; the others are thrown away, except the files copied with `COPY --from`.
+
+**One `FROM` is enough** when there is nothing to build: a ready-made application, a script, or static files.
+
+**Several `FROM` are useful in these cases:**
+
+| Case | Example | Used here |
+|---|---|---|
+| Building needs more tools than running | JDK and Maven to build, JRE to run | Yes |
+| Two parts are built with different tools | Node.js builds a web site, Maven builds an API, the last stage takes both results | No: the web apps go to Cloudflare Pages |
+| Two images share the same start | `FROM base AS dev` and `FROM base AS production` | No |
+| We need one file from an existing image | `COPY --from=<image> <file> <target>`, without a stage of our own | No |
+
+With several stages, `docker build --target build .` stops at the stage named `build`. Useful to look for a problem.
+
+## 5. Other commands
 
 | Command | Use |
 |---|---|
@@ -106,7 +150,7 @@ Shows the processor and memory used by the container. Without `--no-stream`, the
 
 The tests need no command: Testcontainers starts and removes its own PostgreSQL containers. Ryuk is the container that cleans up after them.
 
-## 5. Good to know
+## 6. Good to know
 
 - **`localhost` in a container is the container itself.** From the computer, the database is `localhost:5433`. From another container of the same network, it is `postgres:5432`.
 - **Port 5433 already in use:** another project is using it. Stop its container first.
