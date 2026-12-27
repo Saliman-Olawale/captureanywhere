@@ -3,7 +3,7 @@
 Salesforce side of CaptureAnywhere: custom objects (`Lead_Capture__c`), Flows, Apex, reports and Agentforce assets.
 Metadata lives in `force-app/main/default/` and is validated by CI on every pull request that changes this folder.
 
-**Status:** the project is configured, without metadata yet. The first metadata comes with CA-36 in Sprint 1.
+**Status:** the `Lead_Capture__c` object, its page, its permission sets and its key tests (CA-36).
 
 ## What goes here
 
@@ -12,7 +12,7 @@ The hub writes `Lead_Capture__c` only. The Flow and Apex of this project do the 
 | Folder in `force-app/main/default/` | Content | Story |
 |---|---|---|
 | `objects/` | `Lead_Capture__c`, its fields and list views | CA-36 |
-| `permissionsets/` | Rights of the integration user | CA-36 |
+| `permissionsets/` | `Hub_Integration` for the integration user, `Lead_Capture_User` for sales reps | CA-36 |
 | `flows/` | Record-triggered Flow on `Lead_Capture__c` | CA-38 |
 | `classes/` | Apex matching and its tests | CA-38 |
 | `reports/`, `dashboards/` | Leads per event | CA-48 |
