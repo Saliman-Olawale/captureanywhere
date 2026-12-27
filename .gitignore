@@ -17,8 +17,8 @@ web/.angular/
 npm-debug.log*
 
 # Salesforce CLI
-salesforce/.sf/
-salesforce/.sfdx/
+.sf/
+.sfdx/
 salesforce/.localdevserver/
 
 # IDE and OS

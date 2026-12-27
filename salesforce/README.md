@@ -28,7 +28,7 @@ It serves development, CI validation and the demo.
 
 ```bash
 npm install --global @salesforce/cli      # once
-sf org login web --alias ca-dev --set-default
+sf org login web --alias capture-anywhere --set-default
 sf org display                             # check the org and its API version
 ```
 
@@ -47,7 +47,7 @@ Run the commands from the `salesforce/` folder.
 
 CI validates against the same org through the GitHub Actions secret `SF_CI_AUTH_URL`:
 
-1. Run `sf org display --target-org ca-dev --verbose` and copy the `Sfdx Auth Url` value (it starts with `force://`).
+1. Run `sf org auth show-sfdx-auth-url --target-org capture-anywhere`, confirm, and copy the value (it starts with `force://`). Recent CLI versions hide it in `sf org display --verbose`.
 2. In GitHub: Settings → Secrets and variables → Actions → New repository secret → name `SF_CI_AUTH_URL`.
 
 Treat this value as a password: never commit it, never paste it in an issue or chat.
@@ -60,4 +60,4 @@ Import it with the Data Import Wizard (Delegate/Guests tab → Import) after rep
 
 ## API version
 
-`sourceApiVersion` is set to `66.0`. If `sf org display` shows a higher API version, you can raise it; never set it above the org's version.
+`sourceApiVersion` is set to `68.0`, the version of the org on 27/12/2026. If `sf org display` shows a higher API version, you can raise it; never set it above the org's version.

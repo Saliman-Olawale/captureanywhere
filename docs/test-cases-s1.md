@@ -47,7 +47,7 @@ All cases: technique **CL**, level **AT**, mode **Manual**, result recorded in `
 
 | ID | Test case | Preconditions / data | Expected result | Trace | Status |
 |---|---|---|---|---|---|
-| TC-12-01 | Org edition | Org `ca-dev` | Setup › Company Information shows Developer Edition; Agentforce and Data 360 are available | Given | Ready |
+| TC-12-01 | Org edition | Org `capture-anywhere` | Setup › Company Information shows Developer Edition; Agentforce and Data 360 are available | Given | Ready |
 | TC-12-02 | EventSpark installed | — | Setup › Installed Packages lists EventSpark with namespace `evsprk`; the version is recorded in the report | When | Ready |
 | TC-12-03 | My Domain | — | My Domain is deployed | Prerequisites | Ready |
 | TC-12-04 | Enhanced Email and Email Tracking | — | Enhanced Email on; "Enable Email Tracking" ticked | Prerequisites | Ready |
@@ -59,7 +59,7 @@ All cases: technique **CL**, level **AT**, mode **Manual**, result recorded in `
 | TC-12-10 | Test event with 20 Delegates | One test Event/Function | Exactly 20 Delegates linked to the test event (report or SOQL count) | And (20 Delegates) | Ready |
 | TC-12-11 | Test data hygiene | All records created by the team | Every Delegate, Contact and Lead email created by the team ends with `@example.com` (SOQL check) | CLAUDE.md data rule | Ready |
 | TC-12-12 | Registration credits | Before importing | The import status of the 20 Delegates is chosen knowingly: each Delegate at *Completed*, *Attended* or *Walk-In* uses 1 EventSpark registration credit. The number of credits used is recorded | Risk | Ready |
-| TC-12-13 | SFDX project connected | `salesforce/` project, alias `ca-dev` | `sf org display --target-org ca-dev` shows a connected org; a `sf project deploy validate` of the project succeeds | And (SFDX) | Ready |
+| TC-12-13 | SFDX project connected | `salesforce/` project, alias `capture-anywhere` | `sf org display --target-org capture-anywhere` shows a connected org; a `sf project deploy validate` of the project succeeds | And (SFDX) | Ready |
 | TC-12-14 | CI secret | GitHub secret `SF_CI_AUTH_URL` | The `salesforce` CI job logs in to the org; the secret value never appears in the job log | Decision 30/11 | Ready |
 | TC-12-15 | Integration user | ADR-003 | A dedicated integration user exists, has only the integration permission set (CA-36), and is the Run As user of the External Client App | ADR-003, CA-100 scope | Ready |
 | TC-12-16 | No secret in Git | Repository | `git ls-files` shows no auth URL, `.env` or `.sfdx`/`.sf` folder; `.gitignore` covers them | CLAUDE.md | Ready |
