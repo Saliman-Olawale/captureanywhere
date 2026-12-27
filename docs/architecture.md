@@ -85,7 +85,7 @@ classDiagram
 
 `crmEventRef` links the event to its record in the CRM (Salesforce Campaign). It is set by the "Send to scanner" button, or by the adapter when it creates the Campaign with the first lead.
 
-V2 extensions do not break this model: an optional stand on scanners and captures, and the EventSpark badge token as a new capture source.
+V2 extensions do not break this model: an optional stand on scanners and captures, and the EventSpark badge token as a new capture source. Checked on 27/12/2026 (CA-13): the badge token can be read through the Salesforce API.
 
 ## 4. Identity (ADR-008)
 
