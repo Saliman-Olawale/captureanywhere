@@ -38,10 +38,12 @@ Run the commands from the `salesforce/` folder.
 
 | Need | Command |
 |---|---|
-| Pull changes made in the org | `sf project retrieve start` |
-| Deploy to the org | `sf project deploy start` |
+| Pull a change made in the org | `sf project retrieve start --metadata "CustomObject:Lead_Capture__c"` |
+| Deploy to the org | `sf project deploy start --source-dir force-app` |
 | Validate without deploying (what CI does) | `sf project deploy validate --source-dir force-app` |
 | Run Apex tests | `sf apex run test --wait 10` |
+
+A Developer Edition org has no source tracking: always name what to move. All commands and the dev, UAT, production path: [docs/salesforce.md](../docs/salesforce.md).
 
 ## CI secret
 
