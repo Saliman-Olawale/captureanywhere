@@ -16,6 +16,7 @@ docker compose up -d --wait
 - Health: http://localhost:8080/actuator/health
 - API documentation: http://localhost:8080/swagger-ui.html
 - Tests: `./mvnw verify` (on Windows, use `.\mvnw.cmd`)
+- Docker commands and their options: [docs/docker.md](../docs/docker.md)
 
 ## Stack
 
