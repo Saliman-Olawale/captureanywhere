@@ -1,7 +1,7 @@
 # ADR-016: The hub writes `Lead_Capture__c`; Salesforce automation does the rest
 
 - **Status:** Accepted
-- **Date:** 2026-12-25 (amended on 2026-12-26: the email is required, and one matching rule for every CRM, CA-16)
+- **Date:** 2026-12-25 (amended on 2026-12-26: the email is required, and one matching rule for every CRM, CA-16; amended on 2026-12-28: check-in and refused consent)
 - **Deciders:** Olawalé Saliman (Lead Developer, approver)
 - **Informed:** Esther Muthiora (Business Analyst & PM)
 - **Jira:** CA-103
@@ -51,6 +51,8 @@ The hub trims emails and puts them in lower case for every CRM.
 
 In every case, the capture is saved in `Lead_Capture__c` and linked to the person.
 
+The same rule applies to a **check-in**: an unknown person becomes a Lead, because a Campaign member must be a Lead or a Contact. Nobody asks for consent at the entrance, so `Consent__c` stays unticked and `Consent_At__c` stays empty, which means "not asked".
+
 ### Email required, phone optional
 
 - The app does not save a contact without an email, and the hub refuses it (`INVALID_DATA`, field `contact.email`). This is our rule: Salesforce itself requires a last name and a company on a Lead, not an email.
@@ -73,13 +75,26 @@ The email finds the record. The name only chooses between several records with t
 - **Names are compared** without letter case, accents and extra spaces. If the record in the CRM has no first name, the last name is enough.
 - **Phone numbers are never compared.**
 
+### Refused consent
+
+This is the **only change** the automation makes to an existing record.
+
+| Person | Email opt-out |
+|---|---|
+| New Lead | Ticked |
+| Existing record, same email and same name | Ticked |
+| Existing record, same email and another name | Unchanged: the refusal stays on the capture. On a shared address, one person must not opt another one out |
+| Consent given later | Never unticked: only the person, or the organisation, removes an opt-out |
+
+HubSpot follows the same rule through its communication preferences API (CA-41).
+
 ### Campaign member status
 
 The status only goes up: `Scanned`, then `Attended`. A scan after check-in does not remove the attendance. Both scans stay in `Lead_Capture__c`.
 
 ## Consequences
 
-- **Positive:** a leaked integration secret cannot change Leads or Contacts; one call per batch; no lost scan and no invented data.
+- **Positive:** a leaked integration secret gives no direct right on Leads or Contacts (at worst, false captures add Leads or tick an opt-out); one call per batch; no lost scan and no invented data.
 - **Negative:** Salesforce holds logic that needs its own tests; an attendee who gives no email cannot be captured; a person who gives two emails has two Leads until someone merges them; a second person who shares an address has no Lead of their own until a sales rep handles the flagged scan.
 - **To verify in CA-12:** that automation started by the integration user can create a Campaign without the Marketing User option.
 - **Business rules** (matching order, missing data, same person, status) validated by Olawalé on 25 and 26/12/2026; Esther is informed.

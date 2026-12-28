@@ -138,7 +138,7 @@ The developer tests his own code, so independence is low. To compensate, the exp
 
 ### 8.5 Automation and regression
 
-- **Automated:** 126 of the 168 cases. Hub: JUnit 6, Spring Boot tests, Testcontainers PostgreSQL and WireMock. Salesforce: Apex tests. Web: `ng test`.
+- **Automated:** 131 of the 173 cases. Hub: JUnit 6, Spring Boot tests, Testcontainers PostgreSQL and WireMock. Salesforce: Apex tests. Web: `ng test`.
 - **Manual:** 42 cases, mainly the org set-up, the real org and the real phones.
 - **Regression:** on each PR, CI runs the whole suite of every folder that changed (`hub`, `web`, `salesforce`). A change of the API contract runs both the hub and the web suites. A failing test blocks the merge (`ci-status`).
 - **Traceability:** the test case ID is in the name of the automated test.

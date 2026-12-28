@@ -49,7 +49,8 @@ For scanners, only one option fits the constraints: an **event invitation link**
 - The first administrator of each pilot organisation is created by the CaptureAnywhere team (CA-93). There is no public sign-up in the MVP.
 - A link is single-use, valid for 15 minutes, and sent only to a registered address. The page always answers "if this address is registered, a link has been sent", so it never reveals which addresses exist.
 - Administrators can invite other administrators by email.
-- Console session: HTTP-only, secure cookie, 8 hours maximum.
+- At most one link per minute and per address. The page shows the same message, so the limit reveals nothing (added on 2026-12-28).
+- Console session: HTTP-only, secure cookie, 8 hours maximum. The console calls the hub through its own address, because Safari blocks third-party cookies (added on 2026-12-28). CA-83 checks that this relay accepts the start time of the hub.
 - Salesforce customers also follow their leads with Salesforce reports and dashboards (CA-48), using their usual Salesforce login. This is reporting, not a second admin entry point.
 
 **Scanners (scan app): event invitation link + device-bound tokens.**

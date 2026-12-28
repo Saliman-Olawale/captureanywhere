@@ -1,7 +1,7 @@
 # ADR-014: Deliver captures through one `CrmPort`, one adapter per CRM and a registry
 
 - **Status:** Accepted
-- **Date:** 2026-12-25
+- **Date:** 2026-12-25 (amended on 2026-12-28: a CRM type without an adapter no longer stops the hub)
 - **Deciders:** Olawalé Saliman (Lead Developer, approver)
 - **Informed:** Esther Muthiora (Business Analyst & PM)
 - **Jira:** CA-102
@@ -44,7 +44,7 @@ public interface CrmPort {
 ```
 
 - `CrmPort` replaces the name `CrmAdapter`. Implementations are `SalesforceCrmAdapter`, `HubSpotCrmAdapter` and `CsvCrmAdapter`.
-- `CrmAdapterRegistry` receives every `CrmPort` and returns the one that matches the organisation's `CrmType`. The hub refuses to start if a type has no adapter, or two.
+- `CrmAdapterRegistry` receives every `CrmPort` and returns the one that matches the organisation's `CrmType`. The hub refuses to start if a type has two adapters. A type without an adapter is allowed: the hub starts, and an organisation cannot be created for this CRM (CA-93). This lets the Salesforce and CSV adapters go live before HubSpot (CA-41).
 - The connection of the organisation is a parameter: one adapter instance serves every organisation that uses that CRM.
 - Each adapter splits the list to fit its own CRM limits (200 records per call for Salesforce, ADR-004). The core does not know these limits.
 - CRM identifiers (`crmEventRef`, `crm_record_id`) are opaque strings for the core.
