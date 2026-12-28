@@ -141,10 +141,10 @@ paths:
 
         Columns, in this order:
         `clientCaptureId`, `type`, `status`, `capturedAt`, `eventName`, `scannerName`, `source`,
-        `firstName`, `lastName`, `company`, `jobTitle`, `email`, `phone`, `rating`, `interests`, `answers`,
+        `firstName`, `lastName`, `company`, `jobTitle`, `email`, `phone`, `rating`, `answers`,
         `notes`, `consentGiven`, `consentTextVersion`, `consentRecordedAt`.
 
-        `interests` are separated by `; `, and `answers` are written `question=answer`, separated by `; `. A missing value is an empty cell.
+        `answers` are written `question=answer`, separated by `; `. A missing value is an empty cell.
       security:
         - consoleSession: []
       parameters:
@@ -369,14 +369,6 @@ components:
       properties:
         rating:
           $ref: '#/components/schemas/Rating'
-        interests:
-          type: array
-          maxItems: 20
-          items:
-            type: string
-            minLength: 1
-            maxLength: 80
-          example: [Robotic arms, Pricing]
         answers:
           type: array
           maxItems: 20
@@ -794,7 +786,6 @@ components:
               phone: '+1 202 555 0143'
             qualification:
               rating: HOT
-              interests: [Robotic arms]
               answers:
                 - question: BUYING_TIMELINE
                   answer: THIS_QUARTER

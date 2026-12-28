@@ -19,7 +19,7 @@ The example organisation is Acme Robotics; its leads go to HubSpot. Names, email
 | 3 | [Home](screens/03-home.png) | Offline banner, counters, scan, type a contact, check-in | CA-32, CA-47 |
 | 4 | [Scan](screens/04-scan.png) | Three tabs: vCard QR, business card (OCR, offline), manual entry | CA-22, CA-52, CA-24 |
 | 5 | [Contact](screens/05-contact.png) | Fields read from the QR code or the card, checked before saving | CA-22, CA-24, CA-52 |
-| 6 | [Qualify and consent](screens/06-qualify-consent.png) | Hot / warm / cold, interests, questions, notes, consent | CA-25, CA-26 |
+| 6 | [Qualify and consent](screens/06-qualify-consent.png) | Hot / warm / cold, questions, notes, consent (the "Interested in" list of the picture is not in the MVP) | CA-25, CA-26 |
 | 7 | [Saved](screens/07-saved.png) | Lead stored encrypted on the phone, waiting for the network | CA-29 |
 | 8 | [My leads](screens/08-my-leads.png) | List with sync status and filters | CA-27 |
 | 9 | [Lead detail](screens/09-lead-detail.png) | Details and the lead's journey to the CRM | CA-27, CA-32 |

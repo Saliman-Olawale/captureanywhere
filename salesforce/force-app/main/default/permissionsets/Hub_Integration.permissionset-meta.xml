@@ -63,11 +63,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Lead_Capture__c.Interests__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Lead_Capture__c.Job_Title__c</field>
         <readable>true</readable>
     </fieldPermissions>
