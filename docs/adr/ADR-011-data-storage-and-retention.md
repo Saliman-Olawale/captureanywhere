@@ -62,7 +62,7 @@ The hub is a **relay**, not the system of record: the organisation's CRM is. Kee
 - **Negative:**
   - Losing the encryption key makes CRM connections unreadable; they must be re-entered. The key needs a backup procedure.
   - After 30 days, the console shows delivered leads without their details; the CRM has them.
-- **Follow-up:** CA-14 (Flyway in the hub skeleton), CA-93 (encrypted CRM connection), a scheduled purge job and its tests (boundary values: day 29, 30, 31). V2 links: right to erasure (CA-55), audit log (CA-54).
+- **Follow-up:** CA-14 (Flyway in the hub skeleton), CA-35 (encrypted CRM connection, reused by CA-93), CA-259 (scheduled purge job and its tests, boundary values: day 29, 30, 31). V2 links: right to erasure (CA-55), audit log (CA-54).
 
 ## References
 

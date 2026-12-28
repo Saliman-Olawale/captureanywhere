@@ -1,7 +1,7 @@
 # ADR-015: Deliver from the hub at once, retry in the hub, and wake it up with GitHub Actions
 
 - **Status:** Accepted
-- **Date:** 2026-12-25
+- **Date:** 2026-12-25 (amended on 2026-12-28: form of the alert)
 - **Deciders:** Olawalé Saliman (Lead Developer, approver)
 - **Informed:** Esther Muthiora (Business Analyst & PM)
 - **Jira:** CA-103
@@ -45,6 +45,10 @@ We choose **option 2** while the hub is on the free plan.
 | CRM access refused (401, 403, missing permission) | Same retries, but the alert is immediate: the data is good, the connection is not |
 | 24 hours after reception | Status `ERROR`, reason `DELIVERY_EXPIRED`; the capture joins the refused contacts |
 
+**The alert**
+
+The hub works it out from the outbox: 5 failed attempts, or access to the CRM refused. It writes a warning in its log, without personal data, and the console shows it with the refused contacts (CA-47). No email is sent.
+
 **After 24 hours**
 
 - The refused contact can be corrected or resent, from the phone or the console. A resend starts a new 24-hour period.
@@ -73,7 +77,7 @@ The delivery and retry rules above do not change.
   - A retry can be late, because scheduled workflows can be delayed or dropped.
   - GitHub disables scheduled workflows of a public repository after 60 days without activity.
   - Waking the hub every hour uses free hours on Render and Neon: measure it during Sprint 1, and widen the interval if needed.
-- **Follow-up:** CA-31 (resend rules), CA-37 (outbox and retries), CA-14 (deployed hub), CA-47 (alert and refused contacts in the console), CA-34 (refused contacts on the phone).
+- **Follow-up:** CA-31 (resend rules), CA-37 (outbox and retries), CA-14 (deployed hub), CA-47 (alert and refused contacts in the console), CA-259 (30-day purge), CA-34 (refused contacts on the phone).
 
 ## References
 

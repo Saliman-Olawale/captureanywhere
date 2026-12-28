@@ -222,6 +222,10 @@ Test conditions: batch size boundaries, request shape, one status per capture, p
 | TC-37-16 | Delivery period ends | BVA | CIT | Auto | CRM down; 23 h 59 min, then 24 h after reception | 23 h 59 min: pending; 24 h: ERROR with `DELIVERY_EXPIRED`, listed in refused contacts | ADR-015 | Ready |
 | TC-37-17 | Resend after expiry | STT | CIT | Auto | Capture in `DELIVERY_EXPIRED`, resent unchanged, CRM back | Sent to the CRM, then IN_CRM; no duplicate | ADR-015 | Ready |
 | TC-37-18 | Alert to the administrator | BVA | CIT | Auto | 4, then 5 failed attempts | 4: no alert; 5: alert raised; retries go on | ADR-015 | Ready |
+| TC-37-19 | CRM type without an adapter | EP | CIT | Auto | No HubSpot adapter; then two adapters for the same type | One missing: the hub starts and delivers to the other CRMs. Two for one type: the hub refuses to start | ADR-014 | Ready |
+| TC-37-20 | Wake-up with the right token | EP | CIT | Auto | One retry due and one not due; `POST /internal/jobs/run` with the token | The due retry is sent; the other one waits | ADR-015 | Ready |
+| TC-37-21 | Wake-up without a valid token | EP | CIT | Auto | No token, then a wrong token | 401; nothing is sent; the token is not in the logs | ADR-015 | Ready |
+| TC-37-22 | Job started twice | EG | CIT | Auto | Two calls at the same time with one retry due | The capture is sent once; both calls succeed | ADR-015 | Ready |
 
 Token renewal during a batch is covered by TC-35-04.
 
@@ -270,6 +274,7 @@ Names are compared without letter case, accents and extra spaces. Unless a case 
 | TC-38-23 | Name written differently | EP | CIT | Auto (Apex) | Lead `José Doe`; captures `jose DOE` and ` José  Doe ` with the same email | Both linked to the existing Lead; `Name_Differs__c` is not ticked | ADR-016 | Ready |
 | TC-38-24 | No first name in the CRM | EP | CIT | Auto (Apex) | Contact with the last name `Doe` only; capture Jane Doe with the same email | Linked to the Contact | ADR-016 | Ready |
 | TC-38-25 | Several records share an address | DT R2 | CIT | Auto (Apex) | Contact Jane Doe and Lead Kofi Mensah, both `info@example.com`; capture of Kofi Mensah with the same email | Linked to the Lead Kofi Mensah, not to the Contact | ADR-016 | Ready |
+| TC-38-26 | Check-in of an unknown person | DT R3 | CIT | Auto (Apex) | `CHECK_IN` capture with an unknown email, no consent | One Lead created and linked; `Consent__c` unticked and `Consent_At__c` empty | ADR-016 | Ready |
 
 ## 10. CA-40 · Export captures to CSV
 
@@ -409,9 +414,9 @@ Every Gherkin scenario of every Sprint 1 story is traced to at least one test ca
 | CA-31 | 31 | 31 | 0 | 0 |
 | CA-35 | 13 | 10 | 3 | 0 |
 | CA-36 | 11 | 4 | 7 | 0 |
-| CA-37 | 18 | 17 | 1 | 0 |
-| CA-38 | 25 | 23 | 2 | 0 |
+| CA-37 | 22 | 21 | 1 | 0 |
+| CA-38 | 26 | 24 | 2 | 0 |
 | CA-40 | 16 | 16 | 0 | 0 |
 | CA-72 | 12 | 11 | 1 | 0 |
 | CA-84 | 7 | 1 | 6 | 0 |
-| **Total** | **168** | **126** | **42** | **0** |
+| **Total** | **173** | **131** | **42** | **0** |
