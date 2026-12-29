@@ -32,6 +32,18 @@ public class TestData {
         return id;
     }
 
+    /** Returns the key as the organisation received it. PostgreSQL computes the hash, not the code under test. */
+    public String apiKey(UUID organisationId) {
+        String key = "test-" + UUID.randomUUID();
+        jdbc.sql("""
+                        INSERT INTO api_key (id, organisation_id, prefix, key_hash, created_at)
+                        VALUES (?, ?, 'test-', encode(sha256(convert_to(?, 'UTF8')), 'hex'), now())
+                        """)
+                .params(UUID.randomUUID(), organisationId, key)
+                .update();
+        return key;
+    }
+
     public Event event(UUID organisationId, String name) {
         UUID id = UUID.randomUUID();
         jdbc.sql("""

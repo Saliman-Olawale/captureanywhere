@@ -81,6 +81,18 @@ class HubStartupTests {
                 .doesNotContain(PASSWORD);
     }
 
+    // MockMvc cannot check this: it does not run the second pass that Tomcat makes for an error.
+    @Test
+    @DisplayName("TC-40-17 with a valid key, an error keeps its own status instead of a 401")
+    void keepsTheRealStatusOfAnError() throws Exception {
+        try (ConfigurableApplicationContext hub = startHub()) {
+            TestData data = new TestData(hub.getBean(JdbcClient.class));
+            String key = data.apiKey(data.organisation());
+
+            assertThat(send(request(hub, "/any-address").header("X-API-Key", key)).statusCode()).isEqualTo(404);
+        }
+    }
+
     private ConfigurableApplicationContext startHub() {
         return new SpringApplicationBuilder(HubApplication.class).run(
                 "--server.port=0",
@@ -95,11 +107,17 @@ class HubStartupTests {
     }
 
     private static HttpResponse<String> health(ConfigurableApplicationContext hub) throws Exception {
+        return send(request(hub, "/actuator/health"));
+    }
+
+    private static HttpRequest.Builder request(ConfigurableApplicationContext hub, String path) {
         String port = hub.getEnvironment().getProperty("local.server.port");
-        HttpRequest request = HttpRequest.newBuilder(
-                URI.create("http://localhost:" + port + "/actuator/health")).build();
+        return HttpRequest.newBuilder(URI.create("http://localhost:" + port + path));
+    }
+
+    private static HttpResponse<String> send(HttpRequest.Builder request) throws Exception {
         try (HttpClient client = HttpClient.newHttpClient()) {
-            return client.send(request, HttpResponse.BodyHandlers.ofString());
+            return client.send(request.build(), HttpResponse.BodyHandlers.ofString());
         }
     }
 }
