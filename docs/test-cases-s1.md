@@ -253,7 +253,7 @@ Names are compared without letter case, accents and extra spaces. Unless a case 
 | TC-38-02 | Contact and Lead with the same email | DT R1 | CIT | Auto | Contact and unconverted Lead, both `jane@example.com` | Linked to the Contact (search order: Contact first) | Technical notes | Ready |
 | TC-38-03 | Existing Lead | DT R2 | CIT | Auto | Unconverted Lead `kofi@example.com` | Capture linked to this Lead | Scenario 2 | Ready |
 | TC-38-04 | Converted Lead | EP | CIT | Auto | Lead `ama@example.com` converted to a Contact | Linked to the Contact, not to the converted Lead | Scenario 2 (unconverted) | Ready |
-| TC-38-05 | Unknown person | DT R3 | CIT | Auto | No record with `new@example.com` | A Lead is created with LeadSource "CaptureAnywhere" and the event name; the capture is linked to it | Scenario 3 | Ready |
+| TC-38-05 | Unknown person | DT R3 | CIT | Auto | No record with `new@example.com` | A Lead is created with LeadSource "CaptureAnywhere", the contact fields, the rating and the description "Captured at <event name>"; the capture is linked to it | Scenario 3 | Ready |
 | TC-38-06 | Email case | EP | CIT | Auto | Contact `jane@example.com`, capture `JANE@EXAMPLE.COM` | Linked to the Contact | EG | Ready |
 | TC-38-07 | Spaces around the email | EP | CT (hub) | Auto | Capture `" jane@example.com "` | Email trimmed and in lower case before sending; linked to the Contact | EG | Ready |
 | TC-38-08 | Several Contacts with the email | DT R4 | CIT | Auto | 2 Contacts `dup@example.com` | Linked to the most recently modified Contact; no Lead created | EG | Ready |
@@ -290,14 +290,16 @@ Test conditions: format and encoding, escaping, formula injection, empty values,
 | TC-40-06 | Line breaks | EP | CT | Auto | Notes with LF, then with CRLF | Field quoted; the parser still sees one record per capture | Scenario (line breaks) | Ready |
 | TC-40-07 | Accents and other scripts | EP | CT | Auto | `Kouassi Aké`, `Łukasz`, `北京`, `مرحبا`, emoji | Bytes preserved in UTF-8; read back unchanged | Scenario (UTF-8) | Ready |
 | TC-40-08 | Byte order mark | EP | CT | Auto | Any export | File starts with the UTF-8 byte order mark; accents are correct in Excel | EG | Ready |
-| TC-40-09 | Formula injection | EP | CT | Auto | Values starting with `=`, `+`, `-`, `@`, tab, carriage return (for example `=HYPERLINK(...)`) | Each value is neutralised so a spreadsheet shows it as text | Technical notes (known gap) | Ready |
+| TC-40-09 | Formula injection | EP | CT | Auto | Values starting with `=`, `+`, `-`, `@`, tab, carriage return, line feed (for example `=HYPERLINK(...)`) | Each value is neutralised so a spreadsheet shows it as text | Technical notes (known gap) | Ready |
 | TC-40-10 | Phone number starting with `+` | EG | CT | Auto | Phone `+1 202 555 0143` | Unchanged in the phone column if it is a real number; any other value starting with `+` is neutralised | EG | Ready |
 | TC-40-11 | Empty and missing values | EP | CT | Auto | No phone, no notes | Empty cells; every row has the same number of columns | EG | Ready |
 | TC-40-12 | `clientCaptureId` column | CL | CT | Auto | Any export | Column present, one value per row | ADR-004 | Ready |
-| TC-40-13 | Event isolation | EP | CIT | Auto | Events E1 (org A) and E2 (org B) | Export of E1 holds only E1 captures; org A cannot export E2 | ADR-009 | Ready |
+| TC-40-13 | Event isolation | EP | CIT | Auto | Events E1 (org A) and E2 (org B) | Export of E1 holds only E1 captures; with the key of org A, the export of E2 answers 404 | ADR-009 | Ready |
 | TC-40-14 | Check-in captures | EP | CIT | Auto | Event with LEAD and CHECK_IN captures | Included, with a `type` column (`LEAD`, `CHECK_IN`) | ADR-009 | Ready |
 | TC-40-15 | Round trip | EP | CIT | Auto | 50 generated captures mixing every case above | Parsing the file gives back exactly the source values (except neutralised formulas) | Scenario | Ready |
 | TC-40-16 | HTTP response | CL | CIT | Auto | Export endpoint | `Content-Type: text/csv; charset=utf-8`; attachment file name without personal data | EG | Ready |
+| TC-40-17 | Export without a valid API key | EP | CIT | Auto | No key, an unknown key, a revoked key | 401; no data; the key is not in the logs | ADR-008 | Ready |
+| TC-40-18 | Closed by default | EP | CIT | Auto | No key; health check, then an address that does not exist | Health check: 200 (Render uses it); any other address: 401 | ADR-008 | Ready |
 
 ## 11. CA-72 · Application shell, routing and navigation
 
@@ -416,7 +418,7 @@ Every Gherkin scenario of every Sprint 1 story is traced to at least one test ca
 | CA-36 | 11 | 4 | 7 | 0 |
 | CA-37 | 22 | 21 | 1 | 0 |
 | CA-38 | 26 | 24 | 2 | 0 |
-| CA-40 | 16 | 16 | 0 | 0 |
+| CA-40 | 18 | 18 | 0 | 0 |
 | CA-72 | 12 | 11 | 1 | 0 |
 | CA-84 | 7 | 1 | 6 | 0 |
-| **Total** | **173** | **131** | **42** | **0** |
+| **Total** | **175** | **133** | **42** | **0** |

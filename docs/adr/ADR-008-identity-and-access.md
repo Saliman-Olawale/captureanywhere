@@ -1,7 +1,7 @@
 # ADR-008: Sign in administrators with a magic link and scanners with an event invitation link
 
 - **Status:** Accepted
-- **Date:** 2026-12-06
+- **Date:** 2026-12-06 (amended on 2026-12-28 and 2026-12-29: duration of the phone session, export with the API key)
 - **Deciders:** Olawalé Saliman (Lead Developer, approver)
 - **Informed:** Esther Muthiora (Business Analyst & PM)
 - **Jira:** CA-82
@@ -57,11 +57,14 @@ For scanners, only one option fits the constraints: an **event invitation link**
 
 - Each event has one invitation link, created by the hub when the event is created (from the console or through the public API). It holds a random secret of at least 128 bits. The hub keeps a hash to verify it and an encrypted copy so that the console can show the link again at any time. It is valid until the event ends. The administrator can replace it; phones already registered stay active.
 - Opening the link registers the phone: 15-minute JWT access token + refresh token bound to the device, revocable from the console (CA-80). The session works offline.
+- Scanning stops **5 days** after the end of the event. The refresh token stays valid until **30 days** after the end, only to send the captures left on a phone that stayed offline (CA-17, CA-19).
 
 **Systems (public API): one API key per organisation.**
 
 - Used by the "Send to scanner" button on the Salesforce Campaign (CA-96) to create an event through `POST /api/v1/events` (CA-95).
 - Created by the CaptureAnywhere team in the MVP, shown once, stored hashed, revocable. In Salesforce it lives in an External Credential, never in code.
+- It also protects the CSV export (CA-40), so that the export is safe online before the console exists (CA-83). The key then opens contact details: each use has its own key, so that one can be revoked without stopping the others.
+- Every address of the hub is closed by default. Only the health check and, until the first real organisation, the API documentation are open.
 
 **Later (V2):** passkeys, "Sign in with Salesforce / Google", stand administrators, a Salesforce component on the EventSpark event record.
 
