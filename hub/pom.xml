@@ -30,6 +30,7 @@
 		<java.version>25</java.version>
 		<springdoc.version>3.1.1</springdoc.version>
 		<archunit.version>1.5.1</archunit.version>
+		<commons-csv.version>1.14.1</commons-csv.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -96,6 +97,12 @@
 			<groupId>com.tngtech.archunit</groupId>
 			<artifactId>archunit-junit6</artifactId>
 			<version>${archunit.version}</version>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.commons</groupId>
+			<artifactId>commons-csv</artifactId>
+			<version>${commons-csv.version}</version>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
