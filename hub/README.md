@@ -2,7 +2,7 @@
 
 Spring Boot service that receives captures from the scan app, stores them and delivers them to each organisation's CRM.
 
-**Status:** the hub starts, creates its schema and answers on `/actuator/health`. It is packaged with the `Dockerfile` for Render: 248 MB used out of 512 MB in a local test.
+**Status:** an organisation can download the captures of an event as CSV (CA-40). The hub does not receive captures yet (CA-31). It is packaged with the `Dockerfile` for Render: 248 MB used out of 512 MB in a local test.
 
 ## Run it locally
 
@@ -17,6 +17,20 @@ docker compose up -d --wait
 - API documentation: http://localhost:8080/swagger-ui.html
 - Tests: `./mvnw verify` (on Windows, use `.\mvnw.cmd`)
 - Docker commands and their options: [docs/docker.md](../docs/docker.md)
+
+## Call the API
+
+Every address is closed by default ([ADR-008](../docs/adr/ADR-008-identity-and-access.md)). Only the health check and the API documentation are open.
+
+| Address | Access |
+|---|---|
+| `GET /actuator/health` | Open: Render uses it |
+| `/swagger-ui.html`, `/v3/api-docs` | Open until the first real organisation |
+| `GET /api/v1/events/{eventId}/captures/export` | API key of the organisation, in the header `X-API-Key` |
+
+- **Export:** `status=ERROR` keeps only the refused captures; `separator=SEMICOLON` suits an Excel in French.
+- **Keys:** the database only stores the SHA-256 hash of a key. No screen or command creates a key yet; the tests do it in `TestData`.
+- **In Swagger:** use the **Authorize** button to give the key.
 
 ## Stack
 
@@ -55,7 +69,8 @@ com.captureanywhere.hub
 **To add a CRM:** add the value to `CrmType`, add the package `adapters/out/crm/<name>/`, make it pass `CrmPortContractTest`, add its connection settings.
 
 - Flyway scripts: `src/main/resources/db/migration/`.
-- Tests, in `src/test/java/`: `HexagonalArchitectureTest` (ArchUnit) and `CrmPortContractTest` (same tests for each CRM).
+- Tests, in `src/test/java/`: `HexagonalArchitectureTest` (ArchUnit) and, from CA-37, `CrmPortContractTest` (same tests for each CRM).
+- A test that needs the hub and PostgreSQL uses `@IntegrationTest`: all of them share one hub and one database. `TestData` writes the fictitious rows.
 
 OCR is not in the hub: business cards are read on the phone ([ADR-012](../docs/adr/ADR-012-on-device-ocr.md)).
 
