@@ -300,6 +300,9 @@ Test conditions: format and encoding, escaping, formula injection, empty values,
 | TC-40-16 | HTTP response | CL | CIT | Auto | Export endpoint | `Content-Type: text/csv; charset=utf-8`; attachment file name without personal data | EG | Ready |
 | TC-40-17 | Export without a valid API key | EP | CIT | Auto | No key, an unknown key, a revoked key | 401; no data; the key is not in the logs | ADR-008 | Ready |
 | TC-40-18 | Closed by default | EP | CIT | Auto | No key; health check, then an address that does not exist | Health check: 200 (Render uses it); any other address: 401 | ADR-008 | Ready |
+| TC-40-19 | Separator | EP | CIT | Auto | `separator` missing, `COMMA`, `SEMICOLON`; values with a comma and with a semicolon | Comma by default; the file is read back unchanged with both separators | API contract | Ready |
+| TC-40-20 | Unknown parameter value | EP | CIT | Auto | `status=DONE`, then `separator=TAB` | 400 with the code `INVALID_REQUEST` | API contract | Ready |
+| TC-40-21 | Database down | EG | CIT | Auto | The database stops, then a request arrives with a key | 503 with the code `HUB_UNAVAILABLE`, not 401 or 500 | API contract | Ready |
 
 ## 11. CA-72 · Application shell, routing and navigation
 
@@ -418,7 +421,7 @@ Every Gherkin scenario of every Sprint 1 story is traced to at least one test ca
 | CA-36 | 11 | 4 | 7 | 0 |
 | CA-37 | 22 | 21 | 1 | 0 |
 | CA-38 | 26 | 24 | 2 | 0 |
-| CA-40 | 18 | 18 | 0 | 0 |
+| CA-40 | 21 | 21 | 0 | 0 |
 | CA-72 | 12 | 11 | 1 | 0 |
 | CA-84 | 7 | 1 | 6 | 0 |
-| **Total** | **175** | **133** | **42** | **0** |
+| **Total** | **178** | **136** | **42** | **0** |
