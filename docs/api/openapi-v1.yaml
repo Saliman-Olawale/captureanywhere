@@ -147,6 +147,7 @@ paths:
         `answers` are written `question=answer`, separated by `; `. A missing value is an empty cell.
       security:
         - consoleSession: []
+        - apiKey: []
       parameters:
         - $ref: '#/components/parameters/EventId'
         - name: status
