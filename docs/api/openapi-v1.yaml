@@ -135,8 +135,8 @@ paths:
       operationId: exportCaptures
       summary: Download the captures of an event as CSV
       description: |
-        Available for every organisation, whatever its CRM. UTF-8 with a byte order mark, comma separated,
-        quoted as in RFC 4180. Values that a spreadsheet would run as a formula are neutralised, except a real
+        Available for every organisation, whatever its CRM. UTF-8 with a byte order mark, comma separated
+        unless `separator` says otherwise, quoted as in RFC 4180. Values that a spreadsheet would run as a formula are neutralised, except a real
         phone number in the `phone` column (CA-40).
 
         Columns, in this order:
@@ -156,6 +156,16 @@ paths:
           description: Keep only this status, for example `ERROR` to import the refused contacts by hand (ADR-015).
           schema:
             $ref: '#/components/schemas/CaptureStatus'
+        - name: separator
+          in: query
+          required: false
+          description: |
+            `COMMA` is the standard and suits the import into another tool. `SEMICOLON` opens in columns in an
+            Excel whose Windows region uses it as list separator, for example in French.
+          schema:
+            type: string
+            enum: [COMMA, SEMICOLON]
+            default: COMMA
       responses:
         '200':
           description: The CSV file. An event without captures gives the header row only.
@@ -169,6 +179,8 @@ paths:
             text/csv:
               schema:
                 type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':

@@ -15,6 +15,7 @@ Run them from the `hub/` folder, with Docker Desktop started. On Windows, use Po
 | Remove the container and keep the data | `docker compose down` |
 | Start again from an empty database | `docker compose down -v`, then `docker compose up -d --wait` |
 | List the tables | `docker compose exec postgres psql -U hub -d captureanywhere -c "\dt"` |
+| Run an SQL script | `$sql \| docker compose exec -T postgres psql -U hub -d captureanywhere` |
 | Build the image of the hub | `docker build -t captureanywhere-hub .` |
 | Run it with the limits of Render | see [section 3](#3-the-image-of-the-hub) |
 | See the memory it uses | `docker stats --no-stream hub` |
@@ -56,6 +57,18 @@ Runs a command inside a running container.
 | `-U hub` | User |
 | `-d captureanywhere` | Database |
 | `-c "\dt"` | Runs this command, then leaves. `\dt` lists the tables |
+
+### `$sql | docker compose exec -T postgres psql -U hub -d captureanywhere`
+
+Sends the SQL of the PowerShell variable `$sql` to the database, for example to create local test data.
+
+| Part | Meaning |
+|---|---|
+| `\|` | Sends the text on the left to the command on the right |
+| `-T` | No terminal: needed when the input comes from a pipe |
+| `-v key=value` | Optional, at the end: a variable, written `:'key'` in the SQL |
+
+Use fictitious data only (`@example.com`).
 
 ## 3. The image of the hub
 
