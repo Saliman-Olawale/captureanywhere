@@ -36,5 +36,6 @@ ADRs are written **when the decision is taken, before the code that depends on i
 | ADR-017 | Keep contact details on the phone for 24 hours after delivery | Accepted | CA-103 |
 | ADR-018 | Translate the front ends with Transloco | Accepted | CA-103 |
 | ADR-019 | Send magic-link emails through the Brevo API | Accepted | CA-103 |
+| ADR-020 | Access PostgreSQL with `JdbcClient`, without JPA | Accepted | CA-40 |
 
 Update this index in the same pull request as the ADR it lists.
