@@ -36,7 +36,7 @@ final class CsvCell {
     }
 
     private static String quote(String value) {
-        boolean needsQuotes = value.contains(",") || value.contains("\"")
+        boolean needsQuotes = value.contains(",") || value.contains(";") || value.contains("\"")
                 || value.contains("\n") || value.contains("\r");
         return needsQuotes ? "\"" + value.replace("\"", "\"\"") + "\"" : value;
     }

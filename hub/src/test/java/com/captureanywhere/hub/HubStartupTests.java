@@ -33,7 +33,7 @@ class HubStartupTests {
             .withPassword(PASSWORD);
 
     @Test
-    @DisplayName("TC-14-03 the health endpoint answers DOWN when the database stops")
+    @DisplayName("TC-14-03, TC-40-21 the health endpoint and the API answer 503 when the database stops")
     void healthIsDownWithoutDatabase() throws Exception {
         try (ConfigurableApplicationContext hub = startHub()) {
             assertThat(health(hub).statusCode()).isEqualTo(200);
@@ -43,6 +43,10 @@ class HubStartupTests {
             HttpResponse<String> response = health(hub);
             assertThat(response.statusCode()).isEqualTo(503);
             assertThat(response.body()).contains("\"status\":\"DOWN\"");
+
+            HttpResponse<String> export = send(request(hub, "/any-address").header("X-API-Key", "any-key"));
+            assertThat(export.statusCode()).isEqualTo(503);
+            assertThat(export.body()).contains("HUB_UNAVAILABLE");
         }
     }
 
@@ -83,13 +87,11 @@ class HubStartupTests {
 
     // MockMvc cannot check this: it does not run the second pass that Tomcat makes for an error.
     @Test
-    @DisplayName("TC-40-17 with a valid key, an error keeps its own status instead of a 401")
+    @DisplayName("TC-40-18 an error outside the controllers keeps its own status instead of a 401")
     void keepsTheRealStatusOfAnError() throws Exception {
         try (ConfigurableApplicationContext hub = startHub()) {
-            TestData data = new TestData(hub.getBean(JdbcClient.class));
-            String key = data.apiKey(data.organisation());
-
-            assertThat(send(request(hub, "/any-address").header("X-API-Key", key)).statusCode()).isEqualTo(404);
+            // Spring Security refuses an address with a semicolon before any controller.
+            assertThat(send(request(hub, "/any;address")).statusCode()).isEqualTo(400);
         }
     }
 

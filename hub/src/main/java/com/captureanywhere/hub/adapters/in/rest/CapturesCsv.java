@@ -16,9 +16,10 @@ final class CapturesCsv {
     /** Tells Excel that the file is in UTF-8. Without it, accents are wrong. */
     private static final String BYTE_ORDER_MARK = "\uFEFF";
 
-    private static final String HEADER = "clientCaptureId,type,status,capturedAt,eventName,scannerName,source,"
-            + "firstName,lastName,company,jobTitle,email,phone,rating,answers,notes,"
-            + "consentGiven,consentTextVersion,consentRecordedAt";
+    private static final List<String> HEADER = List.of(
+            "clientCaptureId", "type", "status", "capturedAt", "eventName", "scannerName", "source",
+            "firstName", "lastName", "company", "jobTitle", "email", "phone", "rating", "answers",
+            "notes", "consentGiven", "consentTextVersion", "consentRecordedAt");
 
     /** Line break of RFC 4180. */
     private static final String END_OF_ROW = "\r\n";
@@ -26,19 +27,21 @@ final class CapturesCsv {
     private CapturesCsv() {
     }
 
-    static byte[] of(List<Capture> captures) {
-        StringBuilder csv = new StringBuilder(BYTE_ORDER_MARK).append(HEADER).append(END_OF_ROW);
+    static byte[] of(List<Capture> captures, CsvSeparator separator) {
+        StringBuilder csv = new StringBuilder(BYTE_ORDER_MARK);
+        csv.append(String.join(separator.character, HEADER)).append(END_OF_ROW);
         for (Capture capture : captures) {
-            csv.append(row(capture)).append(END_OF_ROW);
+            csv.append(String.join(separator.character, cells(capture))).append(END_OF_ROW);
         }
         return csv.toString().getBytes(StandardCharsets.UTF_8);
     }
 
     /** Text typed by a person goes through CsvCell. Identifiers, dates and enum values are always safe. */
-    private static String row(Capture capture) {
+    private static List<String> cells(Capture capture) {
         Contact contact = capture.contact();
         Qualification qualification = capture.qualification();
-        return String.join(",",
+        Consent consent = capture.consent(); // null for a check-in
+        return List.of(
                 capture.clientCaptureId().toString(),
                 capture.type().name(),
                 capture.status().name(),
@@ -55,22 +58,14 @@ final class CapturesCsv {
                 Objects.toString(qualification.rating(), ""),
                 CsvCell.text(answers(qualification.answers())),
                 CsvCell.text(qualification.notes()),
-                consent(capture.consent()));
+                consent == null ? "" : String.valueOf(consent.given()),
+                consent == null ? "" : CsvCell.text(consent.textVersion()),
+                consent == null ? "" : consent.recordedAt().toString());
     }
 
     private static String answers(List<Answer> answers) {
         return answers.stream()
                 .map(answer -> answer.question() + "=" + answer.answer())
                 .collect(Collectors.joining("; "));
-    }
-
-    /** The last three cells. They are empty for a check-in, which has no consent choice. */
-    private static String consent(Consent consent) {
-        return consent == null
-                ? ",,"
-                : String.join(",",
-                        String.valueOf(consent.given()),
-                        CsvCell.text(consent.textVersion()),
-                        consent.recordedAt().toString());
     }
 }

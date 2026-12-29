@@ -4,6 +4,7 @@ import com.captureanywhere.hub.adapters.in.rest.ApiKeyFilter;
 import com.captureanywhere.hub.application.FindOrganisationByApiKey;
 import com.captureanywhere.hub.domain.port.ApiKeyRepository;
 import jakarta.servlet.DispatcherType;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.MediaType;
@@ -13,6 +14,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
+import org.springframework.web.servlet.HandlerExceptionResolver;
 
 /** Every address is closed, except the ones listed here (ADR-008). */
 @Configuration(proxyBeanMethods = false)
@@ -22,7 +24,10 @@ class SecurityConfiguration {
             {"title":"Authentication required","status":401,"code":"UNAUTHORIZED"}""";
 
     @Bean
-    SecurityFilterChain security(HttpSecurity http, ApiKeyRepository apiKeys) {
+    SecurityFilterChain security(
+            HttpSecurity http,
+            ApiKeyRepository apiKeys,
+            @Qualifier("handlerExceptionResolver") HandlerExceptionResolver errors) {
         return http
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers("/actuator/health/**").permitAll()
@@ -32,8 +37,9 @@ class SecurityConfiguration {
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(
-                        new ApiKeyFilter(new FindOrganisationByApiKey(apiKeys)), AnonymousAuthenticationFilter.class)
-                .exceptionHandling(errors -> errors.authenticationEntryPoint(unauthorized()))
+                        new ApiKeyFilter(new FindOrganisationByApiKey(apiKeys), errors),
+                        AnonymousAuthenticationFilter.class)
+                .exceptionHandling(exceptions -> exceptions.authenticationEntryPoint(unauthorized()))
                 // The key travels in a header, so there is no session and no cookie to protect against CSRF.
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .csrf(AbstractHttpConfigurer::disable)

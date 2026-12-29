@@ -8,10 +8,12 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.dao.DataAccessException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.servlet.HandlerExceptionResolver;
 
 /**
  * Signs in the organisation that owns the key of the X-API-Key header (ADR-008).
@@ -22,9 +24,11 @@ public class ApiKeyFilter extends OncePerRequestFilter {
     private static final String HEADER = "X-API-Key";
 
     private final FindOrganisationByApiKey organisations;
+    private final HandlerExceptionResolver errors;
 
-    public ApiKeyFilter(FindOrganisationByApiKey organisations) {
+    public ApiKeyFilter(FindOrganisationByApiKey organisations, HandlerExceptionResolver errors) {
         this.organisations = organisations;
+        this.errors = errors;
     }
 
     @Override
@@ -32,7 +36,13 @@ public class ApiKeyFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         String apiKey = request.getHeader(HEADER);
         if (apiKey != null) {
-            organisations.find(apiKey).ifPresent(ApiKeyFilter::signIn);
+            try {
+                organisations.find(apiKey).ifPresent(ApiKeyFilter::signIn);
+            } catch (DataAccessException e) {
+                // A filter runs before the controllers: without this line, ApiExceptionHandler never sees the error.
+                errors.resolveException(request, response, null, e);
+                return;
+            }
         }
         chain.doFilter(request, response);
     }

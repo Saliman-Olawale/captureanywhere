@@ -19,6 +19,11 @@ class CsvCellTest {
         assertThat(CsvCell.text("Acme, Inc.")).isEqualTo("\"Acme, Inc.\"");
     }
 
+    @Test // TC-40-19
+    void quotesACellThatContainsASemicolon() {
+        assertThat(CsvCell.text("Acme; Inc.")).isEqualTo("\"Acme; Inc.\"");
+    }
+
     @Test // TC-40-05
     void doublesTheQuotesInsideACell() {
         assertThat(CsvCell.text("Said \"call me\"")).isEqualTo("\"Said \"\"call me\"\"\"");
