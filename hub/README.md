@@ -2,7 +2,7 @@
 
 Spring Boot service that receives captures from the scan app, stores them and delivers them to each organisation's CRM.
 
-**Status:** an organisation can download the captures of an event as CSV (CA-40). The hub does not receive captures yet (CA-31). It is packaged with the `Dockerfile` for Render: 248 MB used out of 512 MB in a local test.
+**Status:** the hub receives the captures of a scanner (CA-31), and an organisation can download the captures of an event as CSV (CA-40). It does not send them to a CRM yet (CA-37). Scanners cannot sign in yet (CA-19), so online the captures stay closed. The hub is packaged with the `Dockerfile` for Render: 248 MB used out of 512 MB in a local test.
 
 ## Run it locally
 
@@ -18,6 +18,16 @@ docker compose up -d --wait
 - Tests: `./mvnw verify` (on Windows, use `.\mvnw.cmd`)
 - Docker commands and their options: [docs/docker.md](../docs/docker.md)
 
+### With the test scanner
+
+Scanners cannot sign in before CA-19. To send captures from your computer, start the hub with the profile `dev`:
+
+```
+./mvnw spring-boot:run "-Dspring-boot.run.profiles=dev"
+```
+
+Every phone is then the scanner "Test scanner" of the event "Test event" (`DevelopmentConfiguration`). **Never use this profile on a server:** anyone could send captures. Without it, `/api/v1/captures` answers 401.
+
 ## Call the API
 
 Every address is closed by default ([ADR-008](../docs/adr/ADR-008-identity-and-access.md)). Only the health check and the API documentation are open.
@@ -26,11 +36,14 @@ Every address is closed by default ([ADR-008](../docs/adr/ADR-008-identity-and-a
 |---|---|
 | `GET /actuator/health` | Open: Render uses it |
 | `/swagger-ui.html`, `/v3/api-docs` | Open until the first real organisation |
+| `POST /api/v1/captures`, `POST /api/v1/captures/statuses` | A scanner. An API key does not open them |
 | `GET /api/v1/events/{eventId}/captures/export` | API key of the organisation, in the header `X-API-Key` |
 
 - **Export:** `status=ERROR` keeps only the refused captures; `separator=SEMICOLON` suits an Excel in French.
 - **Keys:** the database only stores the SHA-256 hash of a key. No screen or command creates a key yet; the tests do it in `TestData`.
 - **In Swagger:** use the **Authorize** button to give the key.
+
+**Logs:** a refused capture is logged with its id and the names of the wrong fields, never with their values. `logServerErrorDetail: false` in `application.yaml` stops PostgreSQL from quoting a refused row in its errors.
 
 ## Stack
 

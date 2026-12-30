@@ -95,8 +95,24 @@ class HubStartupTests {
         }
     }
 
-    private ConfigurableApplicationContext startHub() {
-        return new SpringApplicationBuilder(HubApplication.class).run(
+    @Test
+    @DisplayName("TC-31-31 with the profile dev, a phone without a token is the test scanner")
+    void opensTheCapturesForDevelopment() throws Exception {
+        startHub("dev").close();
+        // Second start: the test scanner is already in the database.
+        try (ConfigurableApplicationContext hub = startHub("dev")) {
+            assertThat(sendCapture(hub).body()).contains("\"status\":\"RECEIVED\"");
+
+            postgres.stop();
+
+            HttpResponse<String> response = sendCapture(hub);
+            assertThat(response.statusCode()).isEqualTo(503);
+            assertThat(response.body()).contains("HUB_UNAVAILABLE");
+        }
+    }
+
+    private ConfigurableApplicationContext startHub(String... profiles) {
+        return new SpringApplicationBuilder(HubApplication.class).profiles(profiles).run(
                 "--server.port=0",
                 "--DATABASE_URL=" + postgres.getJdbcUrl(),
                 "--DATABASE_USERNAME=" + postgres.getUsername(),
@@ -110,6 +126,16 @@ class HubStartupTests {
 
     private static HttpResponse<String> health(ConfigurableApplicationContext hub) throws Exception {
         return send(request(hub, "/actuator/health"));
+    }
+
+    private static HttpResponse<String> sendCapture(ConfigurableApplicationContext hub) throws Exception {
+        return send(request(hub, "/api/v1/captures")
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString("""
+                        {"captures": [{"clientCaptureId": "3f0c1b8e-6a56-4a55-9a0e-0c3d5a1f7b21", "type": "CHECK_IN",
+                          "source": "MANUAL", "capturedAt": "2027-01-20T08:05:00Z",
+                          "contact": {"firstName": "Ama", "lastName": "Owusu", "email": "ama.owusu@example.com"}}]}
+                        """)));
     }
 
     private static HttpRequest.Builder request(ConfigurableApplicationContext hub, String path) {

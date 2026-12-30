@@ -135,7 +135,7 @@ Test conditions: first reception, identical resend, edited resend, resend after 
 | TC-31-15 | Empty batch | BVA | CT | Auto | `[]` | 400, nothing saved | Input validation | Ready |
 | TC-31-16 | Batch size limit | BVA | CIT | Auto | 200 and 201 captures | 200 accepted; 201: 413, nothing saved | ADR-005 (batches ≤ 200) | Ready |
 | TC-31-17 | Atomic save | EG | CIT | Auto | Outbox insert forced to fail | The capture is not saved either (rollback); a resend then succeeds | ADR-004 outbox | Ready |
-| TC-31-18 | No personal data in logs | EG | CIT | Auto | X with name, email, phone | Logs contain `clientCaptureId`; never the name, email or phone | CLAUDE.md, ADR-011 | Ready |
+| TC-31-18 | No personal data in logs | EG | CIT | Auto | An accepted capture, a refused one, an unreadable request and an error of PostgreSQL, with name, email, phone | Logs contain the `clientCaptureId` of the refused capture; never a name, email or phone | CLAUDE.md, ADR-011 | Ready |
 | TC-31-19 | Field length limits | BVA | CT | Auto | First name 40 and 41 characters, last name 80 and 81, email 80 and 81, company 255 and 256, job title 128 and 129, phone 40 and 41, notes 5000 and 5001 | At the limit: accepted. One more: ERROR, `INVALID_DATA`, the field and the code `TOO_LONG` | API contract | Ready |
 | TC-31-20 | Length counted after trimming | BVA | CT | Auto | First name of 40 characters with a space before and after | Accepted; saved without the spaces | API contract | Ready |
 | TC-31-21 | Required contact fields | EP | CT | Auto | First name, last name, then email: missing, empty, only spaces | ERROR, `INVALID_DATA`, the field and the code `REQUIRED` | API contract | Ready |
