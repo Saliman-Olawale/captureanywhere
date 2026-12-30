@@ -1,5 +1,6 @@
 package com.captureanywhere.hub.adapters.in.rest;
 
+import org.springframework.core.NestedExceptionUtils;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -30,7 +31,8 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         TransactionSystemException.class
     })
     ResponseEntity<Object> databaseIsDown(Exception exception) {
-        logger.error("The database does not answer", exception);
+        // One line per request, with the cause: the stack trace is always the same.
+        logger.error("The database does not answer: " + NestedExceptionUtils.getMostSpecificCause(exception));
         return problem(
                 HttpStatus.SERVICE_UNAVAILABLE, HttpHeaders.EMPTY, "The hub is not available", "HUB_UNAVAILABLE");
     }
