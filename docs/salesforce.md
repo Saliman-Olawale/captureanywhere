@@ -271,7 +271,7 @@ The integration user cannot open the interface, so its rights are checked throug
 }
 ```
 
-A new `captureId` gives a new record, even with the same contact: the id identifies a scan, not a person ([ADR-004](adr/ADR-004-idempotent-sync-and-outbox.md)).
+A new `captureId` gives a new record, even with the same contact: the id identifies a scan, not a person ([ADR-004](adr/ADR-004-idempotent-sync.md)).
 
 **Afterwards**, delete the test record as an administrator, with the name given by request 4:
 
