@@ -1,10 +1,16 @@
 package com.captureanywhere.hub.config;
 
+import com.captureanywhere.hub.application.CrmAdapterRegistry;
+import com.captureanywhere.hub.application.DeliverCaptures;
 import com.captureanywhere.hub.application.ExportCaptures;
 import com.captureanywhere.hub.application.ReadCaptureStatuses;
 import com.captureanywhere.hub.application.ReceiveCaptures;
 import com.captureanywhere.hub.domain.port.CaptureRepository;
+import com.captureanywhere.hub.domain.port.CrmConnectionRepository;
+import com.captureanywhere.hub.domain.port.CrmPort;
 import com.captureanywhere.hub.domain.port.EventRepository;
+import com.captureanywhere.hub.domain.port.OutboxRepository;
+import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -25,5 +31,11 @@ class UseCaseConfiguration {
     @Bean
     ReadCaptureStatuses readCaptureStatuses(CaptureRepository captures) {
         return new ReadCaptureStatuses(captures);
+    }
+
+    @Bean
+    DeliverCaptures deliverCaptures(
+            OutboxRepository outbox, CrmConnectionRepository connections, List<CrmPort> crmAdapters) {
+        return new DeliverCaptures(outbox, connections, new CrmAdapterRegistry(crmAdapters));
     }
 }
