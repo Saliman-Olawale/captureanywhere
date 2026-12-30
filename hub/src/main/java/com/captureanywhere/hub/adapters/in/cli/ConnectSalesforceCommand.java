@@ -45,6 +45,8 @@ class ConnectSalesforceCommand implements ApplicationRunner {
         String instanceUrl = instanceUrl(console.readLine("My Domain (https://....my.salesforce.com): "));
         String clientId = console.readLine("Consumer Key: ").strip();
         String secret = new String(console.readPassword("Consumer Secret (not displayed): ")).strip();
+        // Nothing is visible while typing: the length shows a paste that failed.
+        console.printf("%d characters received%n", secret.length());
 
         connections.save(organisationId, CrmType.SALESFORCE, new CrmConnection(instanceUrl, clientId, secret));
         console.printf("Saved, encrypted. Salesforce: %s%n", salesforce.health().getStatus());

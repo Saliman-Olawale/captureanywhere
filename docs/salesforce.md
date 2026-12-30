@@ -226,7 +226,8 @@ Run the command of [hub/README.md](../hub/README.md#connect-an-organisation-to-i
 
 | Message | Cause |
 |---|---|
-| `invalid_client_id`, `invalid_client` | Wrong Consumer Key or Secret, or an app of another org |
+| `invalid_client_id` | Wrong Consumer Key, or an app of another org |
+| `invalid_client` | The Consumer Key is known, the Consumer Secret is wrong. Compare the number of characters received with the length of the secret: a paste can fail without being seen |
 | `invalid_grant (no client credentials user enabled)` | The flow or the Run As user is missing in **Policies** |
 | `I/O error` | Wrong My Domain, or no network |
 
