@@ -11,10 +11,6 @@ spring:
         logServerErrorDetail: false
       maximum-pool-size: 5
       connection-timeout: 10000
-  jpa:
-    open-in-view: false
-    hibernate:
-      ddl-auto: validate
 
 management:
   endpoints:

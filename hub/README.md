@@ -92,6 +92,7 @@ OCR is not in the hub: business cards are read on the phone ([ADR-012](../docs/a
 - API contract: [docs/api/openapi-v1.yaml](../docs/api/openapi-v1.yaml)
 - CRM authentication: [ADR-003](../docs/adr/ADR-003-crm-authentication.md)
 - Adding a CRM: [ADR-014](../docs/adr/ADR-014-crm-port-and-registry.md)
+- SQL without JPA: [ADR-020](../docs/adr/ADR-020-jdbc-without-jpa.md)
 - Zero duplicates, outbox: [ADR-004](../docs/adr/ADR-004-idempotent-sync.md)
 - Delivery and retries: [ADR-015](../docs/adr/ADR-015-delivery-and-retries.md)
 - Salesforce writes and matching: [ADR-016](../docs/adr/ADR-016-salesforce-writes-and-matching.md)
