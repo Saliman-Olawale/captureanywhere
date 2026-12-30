@@ -28,6 +28,20 @@ Scanners cannot sign in before CA-19. To send captures from your computer, start
 
 Every phone is then the scanner "Test scanner" of the event "Test event" (`DevelopmentConfiguration`). **Never use this profile on a server:** anyone could send captures. Without it, `/api/v1/captures` answers 401.
 
+### Encryption key
+
+The secrets of the CRMs are encrypted in the database with AES-256-GCM ([ADR-011](../docs/adr/ADR-011-data-storage-and-retention.md)). The key is the environment variable `ENCRYPTION_KEY`: 32 random bytes in Base64. Create one in PowerShell:
+
+```
+$bytes = New-Object byte[] 32
+[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+[Convert]::ToBase64String($bytes)
+```
+
+- **It is a password:** keep a copy in a password manager, never in Git, a chat or a screenshot. If it is lost, every CRM must be connected again.
+- **One key per environment:** your computer and Render do not share the same key.
+- **Without a key** the hub starts and receives captures, but it cannot read or save the secret of a CRM.
+
 ## Call the API
 
 Every address is closed by default ([ADR-008](../docs/adr/ADR-008-identity-and-access.md)). Only the health check and the API documentation are open.

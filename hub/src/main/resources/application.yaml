@@ -18,5 +18,9 @@ management:
       exposure:
         include: health
 
+# Base64 of 32 random bytes. Never in Git: see hub/README.md.
+captureanywhere:
+  encryption-key: ${ENCRYPTION_KEY:}
+
 server:
   port: ${PORT:8080}

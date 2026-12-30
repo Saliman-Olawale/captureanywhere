@@ -179,6 +179,8 @@ Test conditions: token request, cache, renewal, wrong or missing secret, revoked
 | TC-35-11 | Integration user lacks a permission | EG | SIT | Manual | Permission on `Lead_Capture__c` removed | Captures stay pending; the administrator is alerted at once; the Salesforce message is stored | ADR-003 tests | Ready |
 | TC-35-12 | Token endpoint timeout or 5xx | EP | CIT | Auto | WireMock delay or 503 | Temporary error: captures stay pending and are retried later | EG | Ready |
 | TC-35-13 | Secrets never exposed | EG | CIT | Auto | DEBUG log level | Client secret and access token never appear in logs or in the health output | Technical notes | Ready |
+| TC-35-14 | Secret encrypted in the database | EP | CIT | Auto | Connection saved, then read; one encrypted byte changed | The hub reads the same connection; the row holds no readable secret, and two encryptions differ; a changed secret is refused | ADR-011 | Ready |
+| TC-35-15 | Encryption key missing or wrong | EP | CT | Auto | No key; a malformed key; the key of another environment | No key: the hub starts and only the secrets are unavailable. Malformed: clear message without the value. Another key: recognised by its `key_id` | ADR-011 | Ready |
 
 ## 7. CA-36 · Create the capture data model in Salesforce
 
@@ -386,7 +388,7 @@ Every Gherkin scenario of every Sprint 1 story is traced to at least one test ca
 | CA-31 | Invalid capture refused alone | TC-31-13, TC-31-19, TC-31-21 to TC-31-24 |
 | CA-31 | No open API online | TC-31-31 |
 | CA-35 | Token obtained and renewed | TC-35-01 to TC-35-04 |
-| CA-35 | Missing or invalid secret | TC-35-06, TC-35-07, TC-35-08 |
+| CA-35 | Missing or invalid secret | TC-35-06, TC-35-07, TC-35-08, TC-35-14, TC-35-15 |
 | CA-36 | Capture object deployed | TC-36-01 to TC-36-04, TC-36-06, TC-36-08 to TC-36-10 |
 | CA-37 | Batch of 250 captures | TC-37-06, TC-37-08, TC-37-09, TC-37-14 |
 | CA-37 | One record in error | TC-37-10 |
@@ -417,11 +419,11 @@ Every Gherkin scenario of every Sprint 1 story is traced to at least one test ca
 | CA-14 | 10 | 10 | 0 | 0 |
 | CA-15 | 9 | 3 | 6 | 0 |
 | CA-31 | 31 | 31 | 0 | 0 |
-| CA-35 | 13 | 10 | 3 | 0 |
+| CA-35 | 15 | 12 | 3 | 0 |
 | CA-36 | 11 | 4 | 7 | 0 |
 | CA-37 | 22 | 21 | 1 | 0 |
 | CA-38 | 26 | 24 | 2 | 0 |
 | CA-40 | 21 | 21 | 0 | 0 |
 | CA-72 | 12 | 11 | 1 | 0 |
 | CA-84 | 7 | 1 | 6 | 0 |
-| **Total** | **178** | **136** | **42** | **0** |
+| **Total** | **180** | **138** | **42** | **0** |
