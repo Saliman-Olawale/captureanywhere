@@ -181,6 +181,7 @@ Test conditions: token request, cache, renewal, wrong or missing secret, revoked
 | TC-35-13 | Secrets never exposed | EG | CIT | Auto | DEBUG log level | Client secret and access token never appear in logs or in the health output | Technical notes | Ready |
 | TC-35-14 | Secret encrypted in the database | EP | CIT | Auto | Connection saved, then read; one encrypted byte changed | The hub reads the same connection; the row holds no readable secret, and two encryptions differ; a changed secret is refused | ADR-011 | Ready |
 | TC-35-15 | Encryption key missing or wrong | EP | CT | Auto | No key; a malformed key; the key of another environment | No key: the hub starts and only the secrets are unavailable. Malformed: clear message without the value. Another key: recognised by its `key_id` | ADR-011 | Ready |
+| TC-35-16 | Organisation connected from the terminal | EP | CT | Auto | Address of My Domain, with a space or a final slash; `http`, `login.salesforce.com`, `lightning.force.com`, another site | My Domain is accepted and cleaned; any other address is refused before the secret is asked | ADR-003 | Ready |
 
 ## 7. CA-36 · Create the capture data model in Salesforce
 
@@ -419,11 +420,11 @@ Every Gherkin scenario of every Sprint 1 story is traced to at least one test ca
 | CA-14 | 10 | 10 | 0 | 0 |
 | CA-15 | 9 | 3 | 6 | 0 |
 | CA-31 | 31 | 31 | 0 | 0 |
-| CA-35 | 15 | 12 | 3 | 0 |
+| CA-35 | 16 | 13 | 3 | 0 |
 | CA-36 | 11 | 4 | 7 | 0 |
 | CA-37 | 22 | 21 | 1 | 0 |
 | CA-38 | 26 | 24 | 2 | 0 |
 | CA-40 | 21 | 21 | 0 | 0 |
 | CA-72 | 12 | 11 | 1 | 0 |
 | CA-84 | 7 | 1 | 6 | 0 |
-| **Total** | **180** | **138** | **42** | **0** |
+| **Total** | **181** | **139** | **42** | **0** |

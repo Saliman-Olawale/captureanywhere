@@ -198,10 +198,44 @@ One secret per org (`SF_UAT_AUTH_URL`, `SF_PROD_AUTH_URL`), kept in two GitHub *
 - **Run `sf` from `salesforce/`:** elsewhere it creates a `.sf` folder. Git ignores it.
 - **API version:** `sourceApiVersion` in `sfdx-project.json` must not be higher than the version of the org. Sandboxes and production can have different versions during a Salesforce release.
 
+## 8. Connect the hub
+
+The hub signs in as its own user, with the OAuth 2.0 client credentials flow ([ADR-003](adr/ADR-003-crm-authentication.md)). Do this once per org, in Setup.
+
+### The integration user
+
+1. **Company Information:** check that a user license **Salesforce Integration** is free. A Developer Edition has only one.
+2. **Users → New User:** license `Salesforce Integration`, profile `Minimum Access - API Only Integrations`. It never opens the interface, so it needs no password.
+3. On the user, **Permission Set License Assignments:** `Salesforce API Integration`.
+4. Then **Permission Set Assignments:** `Hub Integration`, and nothing else.
+
+Keep the order of steps 3 and 4: `Hub Integration` has no license of its own, so Salesforce asks for the license first.
+
+### The External Client App
+
+1. **External Client App Manager → New External Client App**, distribution state `Local`.
+2. **Enable OAuth**, with the scope `Manage user data via APIs (api)` only, and **Enable Client Credentials Flow**. The callback URL is required but not used: `https://login.salesforce.com/services/oauth2/success`.
+3. **Policies → Edit:** permitted users `Admin approved users are pre-authorized`, permission set `Hub Integration`, **Enable Client Credentials Flow** again, and **Run As** the integration user.
+4. **Settings → OAuth Settings → Consumer Key and Secret:** copy both into a password manager.
+
+**The Consumer Secret is a password:** never in Git, a chat, a screenshot or on a command line.
+
+### Give them to the hub
+
+Run the command of [hub/README.md](../hub/README.md#connect-an-organisation-to-its-salesforce). It encrypts the secret and tests the connection.
+
+| Message | Cause |
+|---|---|
+| `invalid_client_id`, `invalid_client` | Wrong Consumer Key or Secret, or an app of another org |
+| `invalid_grant (no client credentials user enabled)` | The flow or the Run As user is missing in **Policies** |
+| `I/O error` | Wrong My Domain, or no network |
+
 ## Sources
 
 - [Salesforce CLI Command Reference](https://developer.salesforce.com/docs/platform/salesforce-cli-reference/guide/cli_reference_project_deploy_validate.html)
 - [Which orgs have source tracking](https://developer.salesforce.com/docs/platform/sfdx-dev/guide/sfdx-dev-source-tracking-which-orgs.html)
 - [Sandbox types](https://www.salesforce.com/platform/sandboxes-environments/salesforce-sandbox-guide/)
 - [Flow settings of the Metadata API](https://developer.salesforce.com/docs/atlas.en-us.api_meta.meta/api_meta/meta_flowsettings.htm)
+- [Integration user and client credentials flow](https://developer.salesforce.com/blogs/2024/02/invoke-rest-apis-with-the-salesforce-integration-user-and-oauth-client-credentials)
+- [Integration user: licenses and permission sets](https://admin.salesforce.com/blog/2023/best-practices-for-configuring-your-integration-user)
 - [Test and deploy changes (Trailhead)](https://trailhead.salesforce.com/content/learn/modules/org-development-model/test-and-deploy-changes)

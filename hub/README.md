@@ -2,7 +2,7 @@
 
 Spring Boot service that receives captures from the scan app, stores them and delivers them to each organisation's CRM.
 
-**Status:** the hub receives the captures of a scanner (CA-31), and an organisation can download the captures of an event as CSV (CA-40). It does not send them to a CRM yet (CA-37). Scanners cannot sign in yet (CA-19), so online the captures stay closed. The hub is packaged with the `Dockerfile` for Render: 248 MB used out of 512 MB in a local test.
+**Status:** the hub receives the captures of a scanner (CA-31), and an organisation can download the captures of an event as CSV (CA-40). It signs in to Salesforce (CA-35), but does not send the captures yet (CA-37). Scanners cannot sign in yet (CA-19), so online the captures stay closed. The hub is packaged with the `Dockerfile` for Render: 248 MB used out of 512 MB in a local test.
 
 ## Run it locally
 
@@ -13,7 +13,7 @@ docker compose up -d --wait
 ./mvnw spring-boot:run
 ```
 
-- Health: http://localhost:8080/actuator/health
+- Health of each component: http://localhost:8080/actuator/health
 - API documentation: http://localhost:8080/swagger-ui.html
 - Tests: `./mvnw verify` (on Windows, use `.\mvnw.cmd`)
 - Docker commands and their options: [docs/docker.md](../docs/docker.md)
@@ -42,13 +42,27 @@ $bytes = New-Object byte[] 32
 - **One key per environment:** your computer and Render do not share the same key.
 - **Without a key** the hub starts and receives captures, but it cannot read or save the secret of a CRM.
 
+### Connect an organisation to its Salesforce
+
+First create the integration user and the External Client App in the org: [docs/salesforce.md](../docs/salesforce.md#8-connect-the-hub). Then, with the database started and `ENCRYPTION_KEY` set:
+
+```
+./mvnw spring-boot:run "-Dspring-boot.run.profiles=connect-salesforce"
+```
+
+- The command asks for the organisation id, My Domain, the Consumer Key and the Consumer Secret. The secret is not displayed, and it is encrypted before it is saved.
+- It ends with `Salesforce: UP`, or `DOWN` with the reason given by Salesforce. Run it again to correct a value.
+- The organisation of the profile `dev` has the id `00000000-0000-4000-8000-000000000001`.
+
+**When Salesforce refuses the hub**, `/actuator/health` answers 503 with the component `salesforce` DOWN, and captures are still received. The host must therefore watch `/actuator/health/liveness`, which ignores Salesforce and the database: watching `/actuator/health` would restart the hub for nothing.
+
 ## Call the API
 
 Every address is closed by default ([ADR-008](../docs/adr/ADR-008-identity-and-access.md)). Only the health check and the API documentation are open.
 
 | Address | Access |
 |---|---|
-| `GET /actuator/health` | Open: Render uses it |
+| `GET /actuator/health`, `GET /actuator/health/liveness` | Open: Render watches the second one |
 | `/swagger-ui.html`, `/v3/api-docs` | Open until the first real organisation |
 | `POST /api/v1/captures`, `POST /api/v1/captures/statuses` | A scanner. An API key does not open them |
 | `GET /api/v1/events/{eventId}/captures/export` | API key of the organisation, in the header `X-API-Key` |
@@ -75,6 +89,7 @@ com.captureanywhere.hub
 ├── application/        ReceiveCaptures, DeliverCaptures, ExportCaptures, CrmAdapterRegistry
 ├── adapters/
 │   ├── in/rest/        scan app, console and public API
+│   ├── in/cli/         commands for our team, run from a terminal
 │   └── out/
 │       ├── persistence/
 │       ├── email/
