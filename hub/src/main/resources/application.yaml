@@ -22,9 +22,10 @@ management:
       exposure:
         include: health
 
-# Base64 of 32 random bytes. Never in Git: see hub/README.md.
+# Two different values, each Base64 of 32 random bytes. Never in Git: see hub/README.md.
 captureanywhere:
   encryption-key: ${ENCRYPTION_KEY:}
+  jobs-token: ${JOBS_TOKEN:}
 
 server:
   port: ${PORT:8080}

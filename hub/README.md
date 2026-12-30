@@ -66,12 +66,29 @@ Every address is closed by default ([ADR-008](../docs/adr/ADR-008-identity-and-a
 | `/swagger-ui.html`, `/v3/api-docs` | Open until the first real organisation |
 | `POST /api/v1/captures`, `POST /api/v1/captures/statuses` | A scanner. An API key does not open them |
 | `GET /api/v1/events/{eventId}/captures/export` | API key of the organisation, in the header `X-API-Key` |
+| `POST /internal/jobs/run` | The token of the workflow `hub-jobs`: see [below](#wake-the-hub-up-every-hour) |
 
 - **Export:** `status=ERROR` keeps only the refused captures; `separator=SEMICOLON` suits an Excel in French.
 - **Keys:** the database only stores the SHA-256 hash of a key. No screen or command creates a key yet; the tests do it in `TestData`.
 - **In Swagger:** use the **Authorize** button to give the key.
 
 **Logs:** a refused capture is logged with its id and the names of the wrong fields, never with their values. `logServerErrorDetail: false` in `application.yaml` stops PostgreSQL from quoting a refused row in its errors.
+
+## Wake the hub up every hour
+
+The hub sends a capture as soon as it receives it, and retries alone while it is awake. On Render free it falls asleep after 15 minutes without traffic, so the workflow [`hub-jobs`](../.github/workflows/hub-jobs.yml) calls `POST /internal/jobs/run` every hour ([ADR-015](../docs/adr/ADR-015-delivery-and-retries.md)). Set it up once, **before** the workflow is on `main`:
+
+1. Create a token with the three PowerShell lines of [Encryption key](#encryption-key). Use a new value, never the encryption key itself.
+2. **Render**, service of the hub, **Environment:** add `JOBS_TOKEN`.
+3. **GitHub**, **Settings → Secrets and variables → Actions:** add the secret `JOBS_TOKEN` with the same value, and the variable `HUB_URL` with the address of the hub, without a slash at the end.
+
+To try it, open **Actions → hub-jobs → Run workflow**. The log must show `202`.
+
+| Status | Cause |
+|---|---|
+| `202` | The hub is awake and sends what is due |
+| `401` | The token is missing on Render, or the two values differ |
+| `000`, `502`, `503` | Wrong `HUB_URL`, or the hub did not start in time |
 
 ## Stack
 
