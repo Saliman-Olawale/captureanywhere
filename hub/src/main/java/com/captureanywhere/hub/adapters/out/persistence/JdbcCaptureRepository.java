@@ -69,6 +69,19 @@ class JdbcCaptureRepository implements CaptureRepository {
     }
 
     @Override
+    public List<SyncResult> findResults(Event event, Collection<UUID> clientCaptureIds) {
+        return jdbc.sql("""
+                        SELECT client_capture_id, sync_status, delivered_at, error_reason, error_details
+                        FROM capture
+                        WHERE event_id = :eventId AND client_capture_id IN (:ids)
+                        """)
+                .param("eventId", event.id())
+                .param("ids", clientCaptureIds)
+                .query((row, rowNumber) -> result(row))
+                .list();
+    }
+
+    @Override
     public Set<UUID> saveNew(Collection<Capture> captures) {
         // One count per capture: 1 when it was inserted, 0 when its id already existed.
         int[] inserted = batch.batchUpdate("""

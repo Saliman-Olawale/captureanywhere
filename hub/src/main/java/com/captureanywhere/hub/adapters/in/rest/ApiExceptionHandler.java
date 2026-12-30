@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
@@ -17,7 +18,13 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler
-    ResponseEntity<Object> databaseIsDown(DataAccessResourceFailureException exception) {
+    ResponseEntity<Object> refusedRequest(RefusedRequestException exception) {
+        return problem(exception.status(), HttpHeaders.EMPTY, exception.getMessage(), exception.code());
+    }
+
+    /** With @Transactional, the database is already missing when the transaction starts. */
+    @ExceptionHandler({DataAccessResourceFailureException.class, CannotCreateTransactionException.class})
+    ResponseEntity<Object> databaseIsDown(Exception exception) {
         logger.error("The database does not answer", exception);
         return problem(
                 HttpStatus.SERVICE_UNAVAILABLE, HttpHeaders.EMPTY, "The hub is not available", "HUB_UNAVAILABLE");

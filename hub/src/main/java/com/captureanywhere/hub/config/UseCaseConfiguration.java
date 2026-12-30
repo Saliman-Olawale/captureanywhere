@@ -1,6 +1,7 @@
 package com.captureanywhere.hub.config;
 
 import com.captureanywhere.hub.application.ExportCaptures;
+import com.captureanywhere.hub.application.ReadCaptureStatuses;
 import com.captureanywhere.hub.application.ReceiveCaptures;
 import com.captureanywhere.hub.domain.port.CaptureRepository;
 import com.captureanywhere.hub.domain.port.EventRepository;
@@ -19,5 +20,10 @@ class UseCaseConfiguration {
     @Bean
     ReceiveCaptures receiveCaptures(CaptureRepository captures) {
         return new ReceiveCaptures(captures);
+    }
+
+    @Bean
+    ReadCaptureStatuses readCaptureStatuses(CaptureRepository captures) {
+        return new ReadCaptureStatuses(captures);
     }
 }

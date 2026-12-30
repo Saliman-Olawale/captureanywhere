@@ -4,6 +4,7 @@ import com.captureanywhere.hub.domain.model.Capture;
 import com.captureanywhere.hub.domain.model.CaptureStatus;
 import com.captureanywhere.hub.domain.model.Event;
 import com.captureanywhere.hub.domain.model.StoredCapture;
+import com.captureanywhere.hub.domain.model.SyncResult;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
@@ -16,6 +17,9 @@ public interface CaptureRepository {
      * A capture whose contact details were deleted is left out (ADR-011).
      */
     List<Capture> findByEvent(Event event, CaptureStatus status);
+
+    /** Last answer of the captures of this event. An id of another event is left out, like an unknown one. */
+    List<SyncResult> findResults(Event event, Collection<UUID> clientCaptureIds);
 
     /**
      * Saves the captures whose id is new, each with its outbox row: the hub sends what is in the outbox (ADR-004).

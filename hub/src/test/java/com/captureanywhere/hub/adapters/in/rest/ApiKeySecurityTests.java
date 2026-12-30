@@ -2,6 +2,7 @@ package com.captureanywhere.hub.adapters.in.rest;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -13,6 +14,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
@@ -81,5 +84,16 @@ class ApiKeySecurityTests {
         jdbc.sql("UPDATE api_key SET revoked_at = now() WHERE organisation_id = ?").param(organisationId).update();
 
         mvc.perform(get(ANY_ADDRESS).header("X-API-Key", key)).andExpect(status().isUnauthorized());
+    }
+
+    @ParameterizedTest(name = "TC-31-31 {0} is closed without a scanner, even with a valid API key")
+    @ValueSource(strings = {"/api/v1/captures", "/api/v1/captures/statuses"})
+    void keepsTheCapturesForTheScanners(String address) throws Exception {
+        String key = data.apiKey(organisationId);
+
+        mvc.perform(post(address))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
+        mvc.perform(post(address).header("X-API-Key", key)).andExpect(status().isUnauthorized());
     }
 }
