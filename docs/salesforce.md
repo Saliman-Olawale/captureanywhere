@@ -231,6 +231,54 @@ Run the command of [hub/README.md](../hub/README.md#connect-an-organisation-to-i
 | `invalid_grant (no client credentials user enabled)` | The flow or the Run As user is missing in **Policies** |
 | `I/O error` | Wrong My Domain, or no network |
 
+### Check the rights with Postman
+
+The integration user cannot open the interface, so its rights are checked through the API: it writes a Lead Capture, and nothing else (TC-12-15, TC-36-07, TC-36-09).
+
+**Keep the secret in the Local Vault.** Create `consumer-key` and `consumer-secret` there. The Local Vault is encrypted and stays on your computer. An environment or collection variable can be synced to the Postman cloud.
+
+**Prepare a collection:**
+
+- Variables: `domain`, the address of My Domain, and `captureId`, any new UUID.
+- **Authorization** tab, type `OAuth 2.0`, grant type `Client Credentials`:
+
+| Field | Value |
+|---|---|
+| Access Token URL | `{{domain}}/services/oauth2/token` |
+| Client ID | `{{vault:consumer-key}}` |
+| Client Secret | `{{vault:consumer-secret}}` |
+| Client Authentication | `Send client credentials in body` |
+
+**Send the requests in this order.** Each address starts with `{{domain}}/services/data/v68.0`.
+
+| # | Request | Expected |
+|---|---|---|
+| 1 | **Get New Access Token**, in the Authorization tab | A token, then **Use Token** |
+| 2 | `PATCH /sobjects/Lead_Capture__c/Client_Capture_Id__c/{{captureId}}` with the body below | 201, `"created": true` |
+| 3 | The same request again | 200, `"created": false`, same `id` |
+| 4 | `GET /query?q=SELECT Name, CreatedBy.Name FROM Lead_Capture__c WHERE Client_Capture_Id__c = '{{captureId}}'` | One record, created by `CaptureAnywhere Hub` |
+| 5 | `DELETE /sobjects/Lead_Capture__c/<id of request 2>` | Refused: no right to delete |
+| 6 | `GET /query?q=SELECT Id FROM Opportunity LIMIT 1` | Refused: the user does not see this object |
+
+```json
+{
+  "Capture_Type__c": "LEAD",
+  "Source_Format__c": "MANUAL",
+  "First_Name__c": "Jane",
+  "Last_Name__c": "Doe",
+  "Email__c": "jane.doe@example.com",
+  "Event_Name__c": "Rights test"
+}
+```
+
+A new `captureId` gives a new record, even with the same contact: the id identifies a scan, not a person ([ADR-004](adr/ADR-004-idempotent-sync-and-outbox.md)).
+
+**Afterwards**, delete the test record as an administrator, with the name given by request 4:
+
+```
+sf data delete record --sobject Lead_Capture__c --where "Name='LC-000001'" --target-org capture-anywhere
+```
+
 ## Sources
 
 - [Salesforce CLI Command Reference](https://developer.salesforce.com/docs/platform/salesforce-cli-reference/guide/cli_reference_project_deploy_validate.html)
@@ -239,4 +287,5 @@ Run the command of [hub/README.md](../hub/README.md#connect-an-organisation-to-i
 - [Flow settings of the Metadata API](https://developer.salesforce.com/docs/atlas.en-us.api_meta.meta/api_meta/meta_flowsettings.htm)
 - [Integration user and client credentials flow](https://developer.salesforce.com/blogs/2024/02/invoke-rest-apis-with-the-salesforce-integration-user-and-oauth-client-credentials)
 - [Integration user: licenses and permission sets](https://admin.salesforce.com/blog/2023/best-practices-for-configuring-your-integration-user)
+- [Secrets in the Postman Local Vault](https://learning.postman.com/docs/use/postman-vault/manage-vault-secrets)
 - [Test and deploy changes (Trailhead)](https://trailhead.salesforce.com/content/learn/modules/org-development-model/test-and-deploy-changes)
