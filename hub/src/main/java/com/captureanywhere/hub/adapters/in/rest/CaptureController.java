@@ -1,5 +1,6 @@
 package com.captureanywhere.hub.adapters.in.rest;
 
+import com.captureanywhere.hub.adapters.in.schedule.DeliveryWorker;
 import com.captureanywhere.hub.application.ReadCaptureStatuses;
 import com.captureanywhere.hub.application.ReceiveCaptures;
 import com.captureanywhere.hub.domain.model.Capture;
@@ -40,10 +41,13 @@ class CaptureController {
 
     private final ReceiveCaptures receiveCaptures;
     private final ReadCaptureStatuses readCaptureStatuses;
+    private final DeliveryWorker deliveryWorker;
 
-    CaptureController(ReceiveCaptures receiveCaptures, ReadCaptureStatuses readCaptureStatuses) {
+    CaptureController(
+            ReceiveCaptures receiveCaptures, ReadCaptureStatuses readCaptureStatuses, DeliveryWorker deliveryWorker) {
         this.receiveCaptures = receiveCaptures;
         this.readCaptureStatuses = readCaptureStatuses;
+        this.deliveryWorker = deliveryWorker;
     }
 
     @PostMapping
@@ -54,6 +58,7 @@ class CaptureController {
                 .toList();
         List<Capture> valid = read.stream().map(CaptureReader.Result::capture).filter(Objects::nonNull).toList();
         Iterator<SyncResult> received = receiveCaptures.receive(valid).iterator();
+        deliveryWorker.wakeUp();
 
         List<CaptureResult> results = new ArrayList<>();
         for (CaptureReader.Result capture : read) {
