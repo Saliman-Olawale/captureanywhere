@@ -1,0 +1,9 @@
+# Command that connects an organisation to its Salesforce: hub/README.md.
+spring:
+  main:
+    web-application-type: none
+    banner-mode: "off"
+
+logging:
+  level:
+    root: warn

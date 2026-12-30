@@ -13,10 +13,18 @@ spring:
       connection-timeout: 10000
 
 management:
+  endpoint:
+    health:
+      # Shows which component is DOWN, never why.
+      show-components: always
   endpoints:
     web:
       exposure:
         include: health
+
+# Base64 of 32 random bytes. Never in Git: see hub/README.md.
+captureanywhere:
+  encryption-key: ${ENCRYPTION_KEY:}
 
 server:
   port: ${PORT:8080}

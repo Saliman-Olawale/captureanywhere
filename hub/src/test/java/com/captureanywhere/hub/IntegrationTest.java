@@ -11,7 +11,7 @@ import org.springframework.context.annotation.Import;
 /** The whole hub with a real PostgreSQL. Every class that uses it shares the same hub and the same database. */
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
-@SpringBootTest
+@SpringBootTest(properties = "captureanywhere.encryption-key=dGVzdC1rZXktb25seS1uZXZlci11c2UtaXQtb25saW4=")
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 public @interface IntegrationTest {
