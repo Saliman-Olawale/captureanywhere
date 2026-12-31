@@ -2,7 +2,26 @@
 
 One Angular workspace with the scan app, the web console and a shared library ([ADR-010](../docs/adr/ADR-010-front-end-workspace.md)).
 
-**Status:** the three project folders exist and are empty. The Angular CLI generates the workspace with CA-15 in Sprint 1; `ng test`, `ng build` and the service worker come with it.
+**Status:** both applications open. The scan app can be installed and opens without a network (CA-15). Its screens come with CA-72, the console with CA-83.
+
+## Commands
+
+You need Node.js 24 or 26. From this folder, `npm install` once, then:
+
+| Need | Command |
+|---|---|
+| Work on the scan app | `npm start`, then http://localhost:4200 |
+| Work on the console | `npm run start:console` |
+| Run every test | `npm test` |
+| Build both applications | `npm run build` |
+| Check the manifest and the service worker, after a build | `npm run test:pwa` |
+| Try the installed app, after a build | `npm run serve:pwa`, then http://localhost:4200 |
+
+**The service worker only exists in the build**, not with `npm start`: a cache would hide your changes. To try the offline mode, use `npm run serve:pwa`, open the page, stop the command, then reload.
+
+**A new version arrives at the next start:** the app opens at once with the version it has, and downloads the new one a few seconds later.
+
+## Folders
 
 The hexagonal layout is for the hub only ([ADR-014](../docs/adr/ADR-014-crm-port-and-registry.md)). The front end follows the Angular workspace structure.
 
@@ -14,7 +33,7 @@ The hexagonal layout is for the hub only ([ADR-014](../docs/adr/ADR-014-crm-port
 
 **Rules**
 
-- `scan` and `console` use `shared`, never each other.
+- `scan` and `console` use `shared`, never each other: `import { Brand } from 'shared'`. The applications compile it with their own code, so it needs no build.
 - Only `scan` has a service worker.
 - The API client is generated from the contract, never written by hand (CA-74).
 - The apps talk to the hub only, never to a CRM.
