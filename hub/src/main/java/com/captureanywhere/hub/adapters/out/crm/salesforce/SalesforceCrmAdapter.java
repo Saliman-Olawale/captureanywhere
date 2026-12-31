@@ -131,7 +131,9 @@ class SalesforceCrmAdapter implements CrmPort {
 
     /** A right is missing in the permission set of the integration user. */
     private static boolean isAccessRefused(String statusCode) {
-        return statusCode.startsWith("INSUFFICIENT_ACCESS") || statusCode.startsWith("INVALID_FIELD");
+        return statusCode.startsWith("INSUFFICIENT_ACCESS")
+                || statusCode.startsWith("INVALID_FIELD")
+                || statusCode.equals("INVALID_TYPE");
     }
 
     /** A 4xx needs an administrator, except the daily limit of requests, which ends by itself. */

@@ -11,6 +11,8 @@ spring:
         logServerErrorDetail: false
       maximum-pool-size: 5
       connection-timeout: 10000
+      # By default the pool calls the database every 2 minutes, and Neon free never sleeps (ADR-015).
+      keepalive-time: 0
 
 management:
   endpoint:
