@@ -109,7 +109,7 @@ sf project deploy start --manifest manifest/package-deploy.xml --target-org uat 
 
 Made for **production**. `validate` checks, runs the tests and returns a job ID. `quick --job-id <id>` then deploys the same content without running the tests again. The job ID is valid for 10 days.
 
-Our CI uses `validate` on each pull request, and never deploys. The Salesforce documentation advises `deploy start --dry-run` for a sandbox and says nothing about a Developer Edition: we will check it with the first metadata (CA-36).
+Our CI uses `validate` on each pull request, and never deploys. The Salesforce documentation advises `deploy start --dry-run` for a sandbox and says nothing about a Developer Edition. Checked on our org: `validate` works, Apex tests included (CA-36, PR #35).
 
 ### `sf project deploy report --use-most-recent`
 

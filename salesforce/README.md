@@ -32,7 +32,10 @@ sf org login web --alias capture-anywhere --set-default
 sf org display                             # check the org and its API version
 ```
 
-Run the commands from the `salesforce/` folder. If one answers `NoDefaultEnvError`, choose the org for every folder: `sf config set target-org capture-anywhere --global`. If the org is not in `sf org list`, connect it again with the second command above.
+Run the commands from the `salesforce/` folder. If one answers `NoDefaultEnvError`:
+
+1. Run `sf org list`. If the org is not in the list, connect it again with the second command above.
+2. Choose it for this folder: `sf config set target-org capture-anywhere`. Do not add `--global`: a local choice, kept in `.sf/config.json`, always wins over the global one.
 
 ## Daily commands
 
