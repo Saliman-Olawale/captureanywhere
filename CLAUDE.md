@@ -10,7 +10,7 @@ Context for Claude Code sessions working in this repository. Read it before chan
 - **Deadline:** six two-week sprints, demo-ready on 4 March 2027. Backlog in Jira, project key `CA`.
 
 ### Problem it solves
-Sponsors, partners and sales teams lose leads at conferences, roadshows and open days: paper cards, no signal on site, scans locked in event apps. EventSpark's own Lead Scan add-on is Salesforce-native; CaptureAnywhere adds offline capture, works with any CRM, and delivers leads into each organisation's own CRM.
+Sponsors, partners and sales teams lose leads at conferences, roadshows and open days: paper cards, no signal on site, scans locked in event apps. Lead scanning already exists around EventSpark: its Lead Scan add-on creates Leads in Salesforce, and Flock LeadScan has an offline mode (App Store release notes, version 1.11, 30/11/2023). **Do not present offline capture as our difference.** Our difference is the choice of the CRM: one scan app that delivers the leads into each organisation's own CRM (Salesforce, HubSpot or CSV), without a duplicate, even after a scan made offline.
 
 ### MVP scope (keep it simple)
 One event, one scan app, leads captured offline, sent to the organisation's CRM (Salesforce, HubSpot or CSV), and a way to follow them (web console, Salesforce dashboard). Also in the MVP: check-in, business card OCR, a public API to create an event, and a "Send to scanner" button on the Salesforce Campaign. Everything else is V2 (label `V2` in Jira): events with stands, EventSpark badge tokens, Agentforce follow-up, licence and passes.
