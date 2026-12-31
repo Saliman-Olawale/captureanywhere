@@ -17,7 +17,10 @@ You need Node.js 24 or 26. From this folder, `npm install` once, then:
 | Check the manifest and the service worker, after a build | `npm run test:pwa` |
 | Try the installed app, after a build | `npm run serve:pwa`, then http://localhost:4200 |
 
-**The service worker only exists in the build**, not with `npm start`: a cache would hide your changes. To try the offline mode, use `npm run serve:pwa`, open the page, stop the command, then reload.
+**The service worker only exists in the build**, not with `npm start`: a cache would hide your changes. To try the offline mode, use `npm run serve:pwa`, open the page, wait 5 seconds, then:
+
+- **The app opens without its server:** stop the command and reload.
+- **The app says "Offline.":** press F12, choose **Network**, then **Offline** instead of **No throttling**. The app follows the network of the device: stopping the server is not enough.
 
 **A new version arrives at the next start:** the app opens at once with the version it has, and downloads the new one a few seconds later.
 
