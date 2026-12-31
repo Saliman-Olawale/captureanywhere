@@ -5,3 +5,15 @@ body {
   font-family: system-ui, sans-serif;
   line-height: 1.4;
 }
+
+/* The frame of every screen. */
+main {
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: calc(1.25rem + env(safe-area-inset-top)) 1.25rem 1.25rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
