@@ -129,11 +129,12 @@ class SalesforceCrmAdapter implements CrmPort {
                 .toList();
     }
 
-    /** A right is missing in the permission set of the integration user. */
+    /** A right is missing in the permission set of the integration user, or a trigger fails: both need a person. */
     private static boolean isAccessRefused(String statusCode) {
         return statusCode.startsWith("INSUFFICIENT_ACCESS")
                 || statusCode.startsWith("INVALID_FIELD")
-                || statusCode.equals("INVALID_TYPE");
+                || statusCode.equals("INVALID_TYPE")
+                || statusCode.equals("CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY");
     }
 
     /** A 4xx needs an administrator, except the daily limit of requests, which ends by itself. */

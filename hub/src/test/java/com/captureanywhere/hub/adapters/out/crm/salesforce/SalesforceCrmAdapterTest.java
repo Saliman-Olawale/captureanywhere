@@ -179,7 +179,8 @@ class SalesforceCrmAdapterTest {
         "CANNOT_EXECUTE_FLOW_TRIGGER, false",
         "INSUFFICIENT_ACCESS_OR_READONLY, true",
         "INVALID_FIELD_FOR_INSERT_UPDATE, true",
-        "INVALID_TYPE, true"
+        "INVALID_TYPE, true",
+        "CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, true"
     })
     void keepsGoodData(String statusCode, boolean accessRefused) {
         answer(okJson("""
