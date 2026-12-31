@@ -36,7 +36,7 @@ The hexagonal layout is for the hub only ([ADR-014](../docs/adr/ADR-014-crm-port
 | `projects/console/` | Web console: magic-link sign-in, events, leads, phones | CA-83 |
 | `projects/shared/` | Design system, generated API client, FR/EN translations | CA-73, CA-74, CA-76 |
 
-In `scan`, each screen has its folder and its line in `app.routes.ts`:
+In `scan`, each screen has its own file and its line in `app.routes.ts`:
 
 | Screens | Navigation bar | Session needed |
 |---|---|---|
