@@ -1,0 +1,41 @@
+meta {
+  name: 1-unknown-person
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{hub}}/api/v1/captures
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "captures": [
+      {
+        "clientCaptureId": "{{captureId}}",
+        "type": "LEAD",
+        "source": "MANUAL",
+        "capturedAt": "2026-12-31T10:00:00Z",
+        "contact": { "firstName": "Kofi", "lastName": "Mensah", "email": "kofi.mensah@example.com" },
+        "qualification": { "rating": "HOT", "answers": [] },
+        "consent": { "given": true, "textVersion": "2027-01", "recordedAt": "2026-12-31T10:00:00Z" }
+      }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.results[0].status: eq RECEIVED
+}
+
+script:pre-request {
+  bru.setVar('captureId', require('uuid').v4());
+}
+
+docs {
+  In Salesforce: a Lead Kofi Mensah, rating Hot, lead source CaptureAnywhere, linked to the capture.
+  If this Lead already exists, the capture is linked to it.
+}

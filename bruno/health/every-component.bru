@@ -1,0 +1,20 @@
+meta {
+  name: every-component
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{hub}}/actuator/health
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.status: eq UP
+}
+
+docs {
+  503 when the database or the Salesforce of an organisation is down: the answer says which one.
+}

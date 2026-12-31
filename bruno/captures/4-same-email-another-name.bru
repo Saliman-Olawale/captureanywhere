@@ -1,0 +1,36 @@
+meta {
+  name: 4-same-email-another-name
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{hub}}/api/v1/captures
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "captures": [
+      {
+        "clientCaptureId": "{{$guid}}",
+        "type": "LEAD",
+        "source": "MANUAL",
+        "capturedAt": "2026-12-31T10:00:00Z",
+        "contact": { "firstName": "Ama", "lastName": "Owusu", "email": "kofi.mensah@example.com" },
+        "qualification": { "rating": "HOT", "answers": [] },
+        "consent": { "given": true, "textVersion": "2027-01", "recordedAt": "2026-12-31T10:00:00Z" }
+      }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.results[0].status: eq RECEIVED
+}
+
+docs {
+  In Salesforce: linked to the Lead Kofi Mensah, which does not change. Name Differs is ticked, and the capture is in the list view Names to check.
+}
