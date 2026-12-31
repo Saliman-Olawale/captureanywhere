@@ -58,7 +58,7 @@ No Bug was created in Jira: each problem was found and corrected in an open pull
 | `shared` and `console` | 80% | 100% |
 | `scan` | 80% | 97.67% of the lines, 100% of the branches |
 | Hub domain, branches | 80%, not blocking | **Not measured**: no coverage tool in the hub |
-| Apex | 75% | Checked by the org at each validation |
+| Apex: `LeadCaptureMatcher`, `PersonName` | 75% | 100% (27 tests out of 27, CA-38) |
 
 ## Risks that remain
 
