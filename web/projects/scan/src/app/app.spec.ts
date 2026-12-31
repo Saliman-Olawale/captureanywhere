@@ -68,6 +68,32 @@ describe('Scan app', () => {
       expect(address()).toBe('/join');
     });
 
+    it('TC-72-07 the navigation bar opens each main screen and marks it', async () => {
+      const harness = await RouterTestingHarness.create('/home');
+      const links = () => [...harness.fixture.nativeElement.querySelectorAll('nav a')];
+      const labels = ['Home', 'Leads', 'Scan', 'Sync', 'Settings'];
+      expect(links().map((link) => link.textContent.trim())).toEqual(labels);
+
+      for (const [label, url] of [
+        ['Leads', '/leads'],
+        ['Sync', '/sync'],
+        ['Settings', '/settings'],
+        ['Home', '/home'],
+      ]) {
+        links()[labels.indexOf(label)].click();
+        await harness.fixture.whenStable();
+
+        expect(address()).toBe(url);
+        const marked = links().filter((link) => link.getAttribute('aria-current') === 'page');
+        expect(marked.map((link) => link.textContent.trim())).toEqual([label]);
+      }
+
+      links()[labels.indexOf('Scan')].click();
+      await harness.fixture.whenStable();
+      expect(address()).toBe('/scan');
+      expect(links()).toEqual([]);
+    });
+
     it('TC-72-10 does not join twice', async () => {
       await RouterTestingHarness.create('/join');
 

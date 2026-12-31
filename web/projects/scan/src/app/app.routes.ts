@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { withoutSession, withSession } from './session';
+import { Shell } from './shell/shell';
 
 /** Each screen is downloaded when it opens. The service worker keeps them all, so they also open offline. */
 export const routes: Routes = [
@@ -15,14 +16,35 @@ export const routes: Routes = [
     canActivateChild: [withSession],
     children: [
       {
+        path: '',
+        component: Shell,
+        children: [
+          {
+            path: 'home',
+            title: 'Home',
+            loadComponent: () => import('./home/home').then((m) => m.Home),
+          },
+          {
+            path: 'leads',
+            title: 'My leads',
+            loadComponent: () => import('./leads/leads').then((m) => m.Leads),
+          },
+          {
+            path: 'sync',
+            title: 'Sync',
+            loadComponent: () => import('./sync/sync').then((m) => m.Sync),
+          },
+          {
+            path: 'settings',
+            title: 'Settings',
+            loadComponent: () => import('./settings/settings').then((m) => m.Settings),
+          },
+        ],
+      },
+      {
         path: 'setup',
         title: 'Get this phone ready',
         loadComponent: () => import('./setup/setup').then((m) => m.Setup),
-      },
-      {
-        path: 'home',
-        title: 'Home',
-        loadComponent: () => import('./home/home').then((m) => m.Home),
       },
       {
         path: 'scan',
@@ -45,24 +67,9 @@ export const routes: Routes = [
         loadComponent: () => import('./capture/saved').then((m) => m.Saved),
       },
       {
-        path: 'leads',
-        title: 'My leads',
-        loadComponent: () => import('./leads/leads').then((m) => m.Leads),
-      },
-      {
         path: 'leads/:id',
         title: 'Lead',
         loadComponent: () => import('./leads/lead-detail').then((m) => m.LeadDetail),
-      },
-      {
-        path: 'sync',
-        title: 'Sync',
-        loadComponent: () => import('./sync/sync').then((m) => m.Sync),
-      },
-      {
-        path: 'settings',
-        title: 'Settings',
-        loadComponent: () => import('./settings/settings').then((m) => m.Settings),
       },
       {
         path: 'check-in',
