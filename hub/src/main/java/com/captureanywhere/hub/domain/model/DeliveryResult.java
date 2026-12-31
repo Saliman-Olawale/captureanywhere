@@ -1,5 +1,6 @@
 package com.captureanywhere.hub.domain.model;
 
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -18,8 +19,9 @@ public sealed interface DeliveryResult {
     record ReadyToExport(UUID clientCaptureId) implements DeliveryResult {
     }
 
-    /** The CRM refuses the data: a person has to correct it. */
-    record Rejected(UUID clientCaptureId, ErrorReason reason, String crmMessage) implements DeliveryResult {
+    /** The CRM refuses the data: a person has to correct it. The errors are empty when the CRM names no field. */
+    record Rejected(UUID clientCaptureId, ErrorReason reason, String crmMessage, List<FieldError> errors)
+            implements DeliveryResult {
 
         /** The message of a CRM can quote personal data. */
         @Override
@@ -28,8 +30,11 @@ public sealed interface DeliveryResult {
         }
     }
 
-    /** Temporary problem, such as the network or a quota: the hub sends the capture again. */
-    record Retry(UUID clientCaptureId, String crmMessage) implements DeliveryResult {
+    /**
+     * The hub sends the capture again. Access refused means that the data is good but the connection is not: an
+     * administrator is told at once (ADR-015). Otherwise the problem is temporary, such as the network or a quota.
+     */
+    record Retry(UUID clientCaptureId, String crmMessage, boolean accessRefused) implements DeliveryResult {
 
         /** The message of a CRM can quote personal data. */
         @Override

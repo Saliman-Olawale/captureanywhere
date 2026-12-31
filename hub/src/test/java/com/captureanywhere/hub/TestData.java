@@ -2,6 +2,7 @@ package com.captureanywhere.hub;
 
 import com.captureanywhere.hub.domain.model.CaptureStatus;
 import com.captureanywhere.hub.domain.model.CaptureType;
+import com.captureanywhere.hub.domain.model.CrmType;
 import com.captureanywhere.hub.domain.model.Event;
 import com.captureanywhere.hub.domain.model.Scanner;
 import java.util.UUID;
@@ -25,9 +26,13 @@ public class TestData {
     }
 
     public UUID organisation() {
+        return organisation(CrmType.CSV);
+    }
+
+    public UUID organisation(CrmType crmType) {
         UUID id = UUID.randomUUID();
-        jdbc.sql("INSERT INTO organisation (id, name, crm_type) VALUES (?, 'Northwind Labs', 'CSV')")
-                .params(id)
+        jdbc.sql("INSERT INTO organisation (id, name, crm_type) VALUES (?, 'Northwind Labs', ?)")
+                .params(id, crmType.name())
                 .update();
         return id;
     }

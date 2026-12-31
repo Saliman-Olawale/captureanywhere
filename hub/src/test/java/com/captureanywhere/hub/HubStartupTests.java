@@ -2,6 +2,7 @@ package com.captureanywhere.hub;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.awaitility.Awaitility.await;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -96,12 +97,23 @@ class HubStartupTests {
     }
 
     @Test
-    @DisplayName("TC-31-31 with the profile dev, a phone without a token is the test scanner")
+    @DisplayName("TC-31-31 with the profile dev, a phone without a token can send; the delivery starts by itself")
     void opensTheCapturesForDevelopment() throws Exception {
-        startHub("dev").close();
-        // Second start: the test scanner is already in the database.
         try (ConfigurableApplicationContext hub = startHub("dev")) {
             assertThat(sendCapture(hub).body()).contains("\"status\":\"RECEIVED\"");
+            // The test organisation has no CRM: its captures become ready to export.
+            await().untilAsserted(() -> assertThat(sendCapture(hub).body()).contains("READY_TO_EXPORT"));
+
+            // The hub stops before the end of another delivery.
+            hub.getBean(JdbcClient.class).sql("""
+                    INSERT INTO outbox (id, capture_id, next_attempt_at)
+                    SELECT gen_random_uuid(), id, now() FROM capture
+                    """).update();
+        }
+        // Second start: the test scanner is already in the database, and the delivery goes on without any request.
+        try (ConfigurableApplicationContext hub = startHub("dev")) {
+            await().untilAsserted(() -> assertThat(hub.getBean(JdbcClient.class)
+                    .sql("SELECT count(*) FROM outbox").query(Integer.class).single()).isZero());
 
             postgres.stop();
 

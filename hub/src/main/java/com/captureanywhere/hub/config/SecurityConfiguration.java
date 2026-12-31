@@ -5,13 +5,18 @@ import com.captureanywhere.hub.adapters.in.rest.SignedInScanner;
 import com.captureanywhere.hub.application.FindOrganisationByApiKey;
 import com.captureanywhere.hub.domain.port.ApiKeyRepository;
 import jakarta.servlet.DispatcherType;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -22,7 +27,8 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 
 /**
  * Every address is closed, except the ones listed here (ADR-008).
- * Two separate doors: a scanner only opens the captures, an API key opens everything but the captures.
+ * Three separate doors: a scanner only opens the captures, the token of GitHub Actions only opens the jobs,
+ * and an API key opens the rest.
  */
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnWebApplication
@@ -42,6 +48,24 @@ class SecurityConfiguration {
                 .securityMatcher("/api/v1/captures/**")
                 .authorizeHttpRequests(requests -> requests.anyRequest().hasAuthority(SignedInScanner.AUTHORITY))
                 .build();
+    }
+
+    @Bean
+    @Order(2)
+    SecurityFilterChain jobSecurity(HttpSecurity http, @Value("${captureanywhere.jobs-token}") String token) {
+        return withoutSession(http)
+                .securityMatcher("/internal/**")
+                .authorizeHttpRequests(requests -> requests.anyRequest().access((caller, call) ->
+                        new AuthorizationDecision(
+                                isJobsToken(call.getRequest().getHeader(HttpHeaders.AUTHORIZATION), token))))
+                .build();
+    }
+
+    /** Without a token in the configuration, nobody can start the jobs. */
+    static boolean isJobsToken(String header, String token) {
+        // Always takes the same time, so that the duration of the answer says nothing about the token.
+        return header != null && !token.isEmpty() && MessageDigest.isEqual(
+                header.getBytes(StandardCharsets.UTF_8), ("Bearer " + token).getBytes(StandardCharsets.UTF_8));
     }
 
     @Bean

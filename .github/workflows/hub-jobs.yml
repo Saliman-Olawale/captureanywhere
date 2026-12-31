@@ -1,0 +1,28 @@
+# Wakes the hub up every hour, so that it sends the captures that wait (ADR-015, CA-37).
+# To delete as soon as the hub no longer sleeps, together with its secret and POST /internal/jobs/run.
+name: hub-jobs
+
+on:
+  schedule:
+    # Not on the hour: GitHub is busiest then, and can drop the run.
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  wake-up:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Call the hub
+        env:
+          HUB_URL: ${{ vars.HUB_URL }}
+          JOBS_TOKEN: ${{ secrets.JOBS_TOKEN }}
+        # The hub needs more than a minute to start: wait for it, and try again if Render gives up first.
+        run: |
+          status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            --max-time 150 --retry 2 --retry-delay 15 \
+            --request POST --header "Authorization: Bearer $JOBS_TOKEN" "$HUB_URL/internal/jobs/run") || true
+          echo "The hub answered $status"
+          test "$status" = 202

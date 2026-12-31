@@ -1,21 +1,12 @@
 package com.captureanywhere.hub.adapters.out.persistence;
 
 import com.captureanywhere.hub.domain.model.Capture;
-import com.captureanywhere.hub.domain.model.CaptureSource;
 import com.captureanywhere.hub.domain.model.CaptureStatus;
-import com.captureanywhere.hub.domain.model.CaptureType;
 import com.captureanywhere.hub.domain.model.Consent;
-import com.captureanywhere.hub.domain.model.Contact;
-import com.captureanywhere.hub.domain.model.ErrorReason;
 import com.captureanywhere.hub.domain.model.Event;
-import com.captureanywhere.hub.domain.model.FieldError;
-import com.captureanywhere.hub.domain.model.Qualification;
-import com.captureanywhere.hub.domain.model.Scanner;
 import com.captureanywhere.hub.domain.model.StoredCapture;
 import com.captureanywhere.hub.domain.model.SyncResult;
 import com.captureanywhere.hub.domain.port.CaptureRepository;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -34,12 +25,8 @@ import tools.jackson.databind.json.JsonMapper;
 @Repository
 class JdbcCaptureRepository implements CaptureRepository {
 
-    private static final String SELECT = """
-            SELECT c.client_capture_id, c.type, c.source, c.captured_at, c.contact, c.qualification,
-                   c.consent_given, c.consent_text_version, c.consent_recorded_at, c.sync_status,
-                   c.delivered_at, c.error_reason, c.error_details,
-                   e.id AS event_id, e.name AS event_name, s.id AS scanner_id, s.display_name AS scanner_name
-            FROM capture c
+    private static final String SELECT = "SELECT " + CaptureRows.COLUMNS + """
+             FROM capture c
             JOIN event e ON e.id = c.event_id
             JOIN scanner_device s ON s.id = c.scanner_device_id
             """;
@@ -47,11 +34,13 @@ class JdbcCaptureRepository implements CaptureRepository {
     private final JdbcClient jdbc;
     private final NamedParameterJdbcTemplate batch;
     private final JsonMapper json;
+    private final CaptureRows rows;
 
-    JdbcCaptureRepository(JdbcClient jdbc, NamedParameterJdbcTemplate batch, JsonMapper json) {
+    JdbcCaptureRepository(JdbcClient jdbc, NamedParameterJdbcTemplate batch, JsonMapper json, CaptureRows rows) {
         this.jdbc = jdbc;
         this.batch = batch;
         this.json = json;
+        this.rows = rows;
     }
 
     @Override
@@ -64,7 +53,7 @@ class JdbcCaptureRepository implements CaptureRepository {
                         """)
                 .param("eventId", event.id())
                 .param("status", status == null ? null : status.name())
-                .query((row, rowNumber) -> capture(row))
+                .query((row, rowNumber) -> rows.capture(row))
                 .list();
     }
 
@@ -77,7 +66,7 @@ class JdbcCaptureRepository implements CaptureRepository {
                         """)
                 .param("eventId", event.id())
                 .param("ids", clientCaptureIds)
-                .query((row, rowNumber) -> result(row))
+                .query((row, rowNumber) -> rows.result(row))
                 .list();
     }
 
@@ -115,7 +104,7 @@ class JdbcCaptureRepository implements CaptureRepository {
                         FOR UPDATE OF c
                         """)
                 .param("ids", clientCaptureIds)
-                .query((row, rowNumber) -> new StoredCapture(capture(row), result(row)))
+                .query((row, rowNumber) -> new StoredCapture(rows.capture(row), rows.result(row)))
                 .list();
     }
 
@@ -171,48 +160,5 @@ class JdbcCaptureRepository implements CaptureRepository {
 
     private static OffsetDateTime timestamp(Instant instant) {
         return instant.atOffset(ZoneOffset.UTC);
-    }
-
-    private SyncResult result(ResultSet row) throws SQLException {
-        String reason = row.getString("error_reason");
-        FieldError[] errors = fromJson(row, "error_details", FieldError[].class);
-        return new SyncResult(
-                row.getObject("client_capture_id", UUID.class),
-                CaptureStatus.valueOf(row.getString("sync_status")),
-                instant(row, "delivered_at"),
-                reason == null ? null : ErrorReason.valueOf(reason),
-                errors == null ? List.of() : List.of(errors));
-    }
-
-    private Capture capture(ResultSet row) throws SQLException {
-        return new Capture(
-                row.getObject("client_capture_id", UUID.class),
-                new Event(row.getObject("event_id", UUID.class), row.getString("event_name")),
-                new Scanner(row.getObject("scanner_id", UUID.class), row.getString("scanner_name")),
-                CaptureType.valueOf(row.getString("type")),
-                CaptureSource.valueOf(row.getString("source")),
-                instant(row, "captured_at"),
-                fromJson(row, "contact", Contact.class),
-                fromJson(row, "qualification", Qualification.class),
-                consent(row),
-                CaptureStatus.valueOf(row.getString("sync_status")));
-    }
-
-    /** A check-in has no consent choice: its three columns are empty. */
-    private static Consent consent(ResultSet row) throws SQLException {
-        String textVersion = row.getString("consent_text_version");
-        return textVersion == null
-                ? null
-                : new Consent(row.getBoolean("consent_given"), textVersion, instant(row, "consent_recorded_at"));
-    }
-
-    private static Instant instant(ResultSet row, String column) throws SQLException {
-        OffsetDateTime value = row.getObject(column, OffsetDateTime.class);
-        return value == null ? null : value.toInstant();
-    }
-
-    private <T> T fromJson(ResultSet row, String column, Class<T> type) throws SQLException {
-        String value = row.getString(column);
-        return value == null ? null : json.readValue(value, type);
     }
 }

@@ -11,6 +11,8 @@ spring:
         logServerErrorDetail: false
       maximum-pool-size: 5
       connection-timeout: 10000
+      # By default the pool calls the database every 2 minutes, and Neon free never sleeps (ADR-015).
+      keepalive-time: 0
 
 management:
   endpoint:
@@ -22,9 +24,10 @@ management:
       exposure:
         include: health
 
-# Base64 of 32 random bytes. Never in Git: see hub/README.md.
+# Two different values, each Base64 of 32 random bytes. Never in Git: see hub/README.md.
 captureanywhere:
   encryption-key: ${ENCRYPTION_KEY:}
+  jobs-token: ${JOBS_TOKEN:}
 
 server:
   port: ${PORT:8080}

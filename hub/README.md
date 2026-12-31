@@ -2,7 +2,7 @@
 
 Spring Boot service that receives captures from the scan app, stores them and delivers them to each organisation's CRM.
 
-**Status:** the hub receives the captures of a scanner (CA-31), and an organisation can download the captures of an event as CSV (CA-40). It signs in to Salesforce (CA-35), but does not send the captures yet (CA-37). Scanners cannot sign in yet (CA-19), so online the captures stay closed. The hub is packaged with the `Dockerfile` for Render: 248 MB used out of 512 MB in a local test.
+**Status:** the hub receives the captures of a scanner (CA-31), and an organisation can download the captures of an event as CSV (CA-40). It sends the captures to Salesforce at once, then retries for 24 hours (CA-35, CA-37). Scanners cannot sign in yet (CA-19), so online the captures stay closed. The hub is packaged with the `Dockerfile` for Render: 248 MB used out of 512 MB in a local test.
 
 ## Run it locally
 
@@ -27,6 +27,37 @@ Scanners cannot sign in before CA-19. To send captures from your computer, start
 ```
 
 Every phone is then the scanner "Test scanner" of the event "Test event" (`DevelopmentConfiguration`). **Never use this profile on a server:** anyone could send captures. Without it, `/api/v1/captures` answers 401.
+
+### Send test captures with Postman or Bruno
+
+With the profile `dev`, no token is needed. **If the test organisation is connected to an org, the captures really arrive there:** only use fictitious contacts.
+
+1. Create a request `POST http://localhost:8080/api/v1/captures`, with **No Auth** and a **JSON** body.
+2. Paste this script where the tool runs code before the request, then add the last line and the body of your tool.
+
+```js
+const uuid = require('uuid');
+const captures = [];
+for (let i = 1; i <= 200; i++) {   // 200 is the maximum for one request
+  captures.push({
+    clientCaptureId: uuid.v4(),
+    type: 'CHECK_IN', source: 'MANUAL', capturedAt: '2026-12-30T12:00:00Z',
+    contact: { firstName: 'Load', lastName: 'Test ' + i, email: 'load.test' + i + '@example.com' }
+  });
+}
+```
+
+| | Postman | Bruno |
+|---|---|---|
+| Where | **Scripts → Pre-request** | **Script → Pre Request** |
+| Last line | `pm.variables.set('captures', JSON.stringify(captures));` | `req.setBody({ captures });` |
+| Body | `{ "captures": {{captures}} }` | `{}` |
+
+Each capture answers `RECEIVED`. To see what still waits, and why:
+
+```
+docker compose exec postgres psql -U hub -d captureanywhere -c "SELECT attempts, last_error, count(*) FROM outbox GROUP BY 1, 2"
+```
 
 ### Encryption key
 
@@ -66,12 +97,29 @@ Every address is closed by default ([ADR-008](../docs/adr/ADR-008-identity-and-a
 | `/swagger-ui.html`, `/v3/api-docs` | Open until the first real organisation |
 | `POST /api/v1/captures`, `POST /api/v1/captures/statuses` | A scanner. An API key does not open them |
 | `GET /api/v1/events/{eventId}/captures/export` | API key of the organisation, in the header `X-API-Key` |
+| `POST /internal/jobs/run` | The token of the workflow `hub-jobs`: see [below](#wake-the-hub-up-every-hour) |
 
 - **Export:** `status=ERROR` keeps only the refused captures; `separator=SEMICOLON` suits an Excel in French.
 - **Keys:** the database only stores the SHA-256 hash of a key. No screen or command creates a key yet; the tests do it in `TestData`.
 - **In Swagger:** use the **Authorize** button to give the key.
 
 **Logs:** a refused capture is logged with its id and the names of the wrong fields, never with their values. `logServerErrorDetail: false` in `application.yaml` stops PostgreSQL from quoting a refused row in its errors.
+
+## Wake the hub up every hour
+
+The hub sends a capture as soon as it receives it, and retries alone while it is awake. On Render free it falls asleep after 15 minutes without traffic, so the workflow [`hub-jobs`](../.github/workflows/hub-jobs.yml) calls `POST /internal/jobs/run` every hour ([ADR-015](../docs/adr/ADR-015-delivery-and-retries.md)). Set it up once, **before** the workflow is on `main`:
+
+1. Create a token with the three PowerShell lines of [Encryption key](#encryption-key). Use a new value, never the encryption key itself.
+2. **Render**, service of the hub, **Environment:** add `JOBS_TOKEN`.
+3. **GitHub**, **Settings → Secrets and variables → Actions:** add the secret `JOBS_TOKEN` with the same value, and the variable `HUB_URL` with the address of the hub, without a slash at the end.
+
+To try it, open **Actions → hub-jobs → Run workflow**. The log must show `202`.
+
+| Status | Cause |
+|---|---|
+| `202` | The hub is awake and sends what is due |
+| `401` | The token is missing on Render, or the two values differ |
+| `000`, `502`, `503` | Wrong `HUB_URL`, or the hub did not start in time |
 
 ## Stack
 
@@ -111,7 +159,7 @@ com.captureanywhere.hub
 **To add a CRM:** add the value to `CrmType`, add the package `adapters/out/crm/<name>/`, make it pass `CrmPortContractTest`, add its connection settings.
 
 - Flyway scripts: `src/main/resources/db/migration/`.
-- Tests, in `src/test/java/`: `HexagonalArchitectureTest` (ArchUnit) and, from CA-37, `CrmPortContractTest` (same tests for each CRM).
+- Tests, in `src/test/java/`: `HexagonalArchitectureTest` (ArchUnit) and `CrmPortContractTest` (same tests for each CRM that receives captures).
 - A test that needs the hub and PostgreSQL uses `@IntegrationTest`: all of them share one hub and one database. `TestData` writes the fictitious rows.
 
 OCR is not in the hub: business cards are read on the phone ([ADR-012](../docs/adr/ADR-012-on-device-ocr.md)).
