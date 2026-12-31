@@ -1,0 +1,36 @@
+meta {
+  name: 3-same-person-new-scan
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{hub}}/api/v1/captures
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "captures": [
+      {
+        "clientCaptureId": "{{$guid}}",
+        "type": "LEAD",
+        "source": "MANUAL",
+        "capturedAt": "2026-12-31T10:00:00Z",
+        "contact": { "firstName": "Kofi", "lastName": "Mensah", "email": "kofi.mensah@example.com" },
+        "qualification": { "rating": "HOT", "answers": [] },
+        "consent": { "given": true, "textVersion": "2027-01", "recordedAt": "2026-12-31T10:00:00Z" }
+      }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.results[0].status: eq RECEIVED
+}
+
+docs {
+  In Salesforce: one more Lead Capture, but the same Lead.
+}

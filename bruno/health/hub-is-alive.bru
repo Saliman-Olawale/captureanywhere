@@ -1,0 +1,16 @@
+meta {
+  name: hub-is-alive
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{hub}}/actuator/health/liveness
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.status: eq UP
+}

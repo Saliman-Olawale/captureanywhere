@@ -1,0 +1,15 @@
+meta {
+  name: jobs-without-a-token
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{hub}}/internal/jobs/run
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 401
+}

@@ -28,32 +28,23 @@ Scanners cannot sign in before CA-19. To send captures from your computer, start
 
 Every phone is then the scanner "Test scanner" of the event "Test event" (`DevelopmentConfiguration`). **Never use this profile on a server:** anyone could send captures. Without it, `/api/v1/captures` answers 401.
 
-### Send test captures with Postman or Bruno
+### Test by hand with Bruno
 
-With the profile `dev`, no token is needed. **If the test organisation is connected to an org, the captures really arrive there:** only use fictitious contacts.
+The requests are in the folder [`bruno/`](../bruno), versioned with the code. In [Bruno](https://www.usebruno.com/): **Open Collection**, choose this folder, then the environment `local`. Each request checks its answer, and its **Docs** tab says what to look at in Salesforce.
 
-1. Create a request `POST http://localhost:8080/api/v1/captures`, with **No Auth** and a **JSON** body.
-2. Paste this script where the tool runs code before the request, then add the last line and the body of your tool.
-
-```js
-const uuid = require('uuid');
-const captures = [];
-for (let i = 1; i <= 200; i++) {   // 200 is the maximum for one request
-  captures.push({
-    clientCaptureId: uuid.v4(),
-    type: 'CHECK_IN', source: 'MANUAL', capturedAt: '2026-12-30T12:00:00Z',
-    contact: { firstName: 'Load', lastName: 'Test ' + i, email: 'load.test' + i + '@example.com' }
-  });
-}
-```
-
-| | Postman | Bruno |
+| Folder | What it checks | Hub |
 |---|---|---|
-| Where | **Scripts → Pre-request** | **Script → Pre Request** |
-| Last line | `pm.variables.set('captures', JSON.stringify(captures));` | `req.setBody({ captures });` |
-| Body | `{ "captures": {{captures}} }` | `{}` |
+| `health` | The hub, the database and Salesforce answer | Any |
+| `captures` | A new person, a resend, a second scan, another name on the same email, no email | Profile `dev` |
+| `closed-doors` | Every address answers 401 without a token | Without the profile `dev`, or environment `render` |
+| `load` | 200 captures in one request | Profile `dev` |
 
-Each capture answers `RECEIVED`. To see what still waits, and why:
+- Run a whole folder with **Run**, in the menu of the folder. Do not run the whole collection: `closed-doors` and `captures` need two different hubs.
+- **If the test organisation is connected to an org, the captures really arrive there:** only use fictitious contacts, and delete them afterwards.
+- **No secret in these files.** If a request needs one, declare it in the environment with the box **Secret** ticked: Bruno then keeps it out of the file.
+- These requests complete the automated tests, which CI runs on each pull request. They are never part of the hub: its `Dockerfile` only copies `hub/`.
+
+To see what still waits, and why:
 
 ```
 docker compose exec postgres psql -U hub -d captureanywhere -c "SELECT attempts, last_error, count(*) FROM outbox GROUP BY 1, 2"

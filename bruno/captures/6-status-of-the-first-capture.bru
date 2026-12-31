@@ -1,0 +1,24 @@
+meta {
+  name: 6-status-of-the-first-capture
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{hub}}/api/v1/captures/statuses
+  body: json
+  auth: none
+}
+
+body:json {
+  { "clientCaptureIds": ["{{captureId}}"] }
+}
+
+assert {
+  res.status: eq 200
+  res.body.captures[0].status: in RECEIVED, IN_CRM, READY_TO_EXPORT
+}
+
+docs {
+  IN_CRM once Salesforce has it. READY_TO_EXPORT when no CRM is connected.
+}
