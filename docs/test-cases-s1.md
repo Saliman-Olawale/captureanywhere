@@ -332,7 +332,7 @@ Test conditions: session guard, offline start, navigation bar, lazy loading, unk
 | TC-72-07 | Bottom navigation | CL | CIT | Auto | Valid session | Home, Leads, Scan (central), Sync, Settings each open their route; the active item is marked | Scope (navigation bar) | Ready |
 | TC-72-08 | Lazy loading | CL | CT | Auto | `ng build scan` output | Each feature route is its own lazy chunk | Scope (lazy routes) | Ready |
 | TC-72-09 | Offline navigation on a real phone | DT R2 | AT | Manual | Installed app, airplane mode | Every MVP screen opens without a network error | Scenario 2 | Ready |
-| TC-72-10 | `/join` with a valid session | EG | CIT | Auto | Valid session; open `/join` | Same event: home. Another event: the app offers to leave the first one | EG | Ready |
+| TC-72-10 | `/join` with a valid session | EG | CIT | Auto | Valid session; open `/join` | Home. The link of another event is tested with CA-79, which reads the invitation (decided on 31/12) | EG | Ready |
 | TC-72-11 | Access by role | DT | CIT | Auto | One role, `scanner` | A scanner reaches every MVP route, including `/check-in` | Scenario Outline | Ready |
 | TC-72-12 | V2 route `/stand` | EP | CIT | Auto | MVP build | `/stand` is not registered → 404 | CA-100 scope (V2 excluded) | Ready |
 
@@ -371,7 +371,7 @@ All questions were answered by Olawalé on 25/12/2026. He also validated the bus
 | OQ-11 | With a byte order mark | Olawalé | CA-40 |
 | OQ-12 | Neutralise everything except a real number in the phone column | Olawalé | CA-40 |
 | OQ-13 | Yes, with a `type` column | Olawalé | CA-40 |
-| OQ-14 | Same event: home. Another event: offer to leave the first one | Olawalé | CA-72 |
+| OQ-14 | Same event: home. Another event: offer to leave the first one | Olawalé | CA-72, CA-79 |
 | OQ-15 | One role, `scanner`, with access to check-in; `/stand` in V2 | Olawalé | CA-72 |
 
 ## 14. Traceability matrix

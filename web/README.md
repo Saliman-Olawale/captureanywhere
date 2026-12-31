@@ -2,7 +2,7 @@
 
 One Angular workspace with the scan app, the web console and a shared library ([ADR-010](../docs/adr/ADR-010-front-end-workspace.md)).
 
-**Status:** both applications open. The scan app can be installed and opens without a network (CA-15). Its screens come with CA-72, the console with CA-83.
+**Status:** both applications open. The scan app can be installed and opens without a network (CA-15). Its 12 screens, still empty, and its navigation bar are in place (CA-72). The console comes with CA-83.
 
 ## Commands
 
@@ -22,6 +22,8 @@ You need Node.js 24 or 26. From this folder, `npm install` once, then:
 - **The app opens without its server:** stop the command and reload.
 - **The app says "Offline.":** press F12, choose **Network**, then **Offline** instead of **No throttling**. The app follows the network of the device: stopping the server is not enough.
 
+**Without a session, every address opens "Join the event".** Until the invitation link exists (CA-79), choose **Start a test session** there. To end it: F12, **Application**, **Local storage**, delete `test-session`, then reload.
+
 **A new version arrives at the next start:** the app opens at once with the version it has, and downloads the new one a few seconds later.
 
 ## Folders
@@ -33,6 +35,14 @@ The hexagonal layout is for the hub only ([ADR-014](../docs/adr/ADR-014-crm-port
 | `projects/scan/` | Scan app (PWA): capture, encrypted offline queue, OCR, check-in | CA-15, CA-72 |
 | `projects/console/` | Web console: magic-link sign-in, events, leads, phones | CA-83 |
 | `projects/shared/` | Design system, generated API client, FR/EN translations | CA-73, CA-74, CA-76 |
+
+In `scan`, each screen has its folder and its line in `app.routes.ts`:
+
+| Screens | Navigation bar | Session needed |
+|---|---|---|
+| `/home`, `/leads`, `/sync`, `/settings` | Yes | Yes |
+| `/setup`, `/scan`, `/capture/:id/…`, `/leads/:id`, `/check-in` | No: they use the whole height | Yes |
+| `/join`, page not found | No | No |
 
 **Rules**
 
