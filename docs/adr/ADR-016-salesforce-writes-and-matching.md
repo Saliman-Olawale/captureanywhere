@@ -53,7 +53,13 @@ In every case, the capture is saved in `Lead_Capture__c` and linked to the perso
 
 A new Lead receives, in standard fields only: first name, last name, email, phone, job title, company, rating (Hot, Warm, Cold), the lead source "CaptureAnywhere", and a description with the event, for example "Captured at Roadshow Abidjan". Answers, notes and consent stay on the capture.
 
-**Owner of a new Lead:** the active lead assignment rule of the org. Without an active rule, the owner is the integration user, because a scanner often has no account in the CRM (ADR-008).
+**Owner of a new Lead**, in this order:
+
+1. The person who scanned, if the work email they gave is the email of an active user of the org (CA-261).
+2. Otherwise, the active lead assignment rule of the org (CA-38).
+3. Otherwise, the integration user.
+
+The owner of an existing record never changes.
 
 The same rule applies to a **check-in**: an unknown person becomes a Lead, because a Campaign member must be a Lead or a Contact. Nobody asks for consent at the entrance, so `Consent__c` stays unticked and `Consent_At__c` stays empty, which means "not asked".
 
@@ -102,7 +108,7 @@ The status only goes up: `Scanned`, then `Attended`. A scan after check-in does 
 - **Negative:** Salesforce holds logic that needs its own tests; an attendee who gives no email cannot be captured; a person who gives two emails has two Leads until someone merges them; a second person who shares an address has no Lead of their own until a sales rep handles the flagged scan.
 - **To verify in CA-12:** that automation started by the integration user can create a Campaign without the Marketing User option.
 - **Business rules** (matching order, missing data, same person, status) validated by Olawalé on 25 and 26/12/2026; Esther is informed.
-- **Follow-up:** CA-12, CA-36 (`Capture_Type__c`, `Name_Differs__c`), CA-38, CA-39, CA-26 (opt-out), CA-41.
+- **Follow-up:** CA-12, CA-36 (`Capture_Type__c`, `Name_Differs__c`), CA-38, CA-39, CA-26 (opt-out), CA-41, CA-261 (owner).
 
 ## References
 

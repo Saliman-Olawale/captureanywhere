@@ -136,7 +136,12 @@ jobs:
       - if: steps.has.outputs.ok == 'true'
         name: Validate metadata (check-only, nothing is deployed)
         working-directory: salesforce
-        run: sf project deploy validate --source-dir force-app --target-org ci --test-level RunLocalTests --wait 30
+        run: >
+          sf project deploy validate --source-dir force-app --target-org ci --test-level RunLocalTests --wait 30
+          --coverage-formatters text --results-dir "$RUNNER_TEMP/results"
+      - if: steps.has.outputs.ok == 'true'
+        name: Apex coverage
+        run: find "$RUNNER_TEMP/results" -type f -print -exec cat {} +
 
   ci-status:
     name: ci-status
