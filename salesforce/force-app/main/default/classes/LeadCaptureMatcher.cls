@@ -119,6 +119,8 @@ public without sharing class LeadCaptureMatcher {
         options.optAllOrNone = false;
         // The email has just been checked: a duplicate rule that only warns must not stop the scan.
         options.duplicateRuleHeader.allowSave = true;
+        // The org decides who follows the Lead. Without an active rule, the owner is the user of the hub.
+        options.assignmentRuleHeader.useDefaultRule = true;
         List<Database.SaveResult> results = Database.insert(leads, options, AccessLevel.SYSTEM_MODE);
         for (Integer i = 0; i < results.size(); i++) {
             if (!results[i].isSuccess()) {

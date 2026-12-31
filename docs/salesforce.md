@@ -220,6 +220,14 @@ Keep the order of steps 3 and 4: `Hub Integration` has no license of its own, so
 
 **The Consumer Secret is a password:** never in Git, a chat, a screenshot or on a command line.
 
+### What the sales reps need
+
+These settings belong to each org, so they are not in Git: a page layout of Lead also holds the fields of the other packages of the org.
+
+1. **See the captures.** **Setup → Permission Sets → Lead Capture User → Manage Assignments:** add the sales reps, and yourself. Without it, the tab **Lead Captures** does not appear in the App Launcher, even for an administrator.
+2. **See the scans of a person.** **Object Manager → Lead → Page Layouts → Lead Layout → Related Lists:** drag **Lead Captures** onto the page, choose its columns with the wrench, and save. Do the same on Contact.
+3. **Give the new Leads to someone.** **Setup → Lead Assignment Rules:** the active rule chooses the owner. Without an active rule, the owner is the user of the hub.
+
 ### Give them to the hub
 
 Run the command of [hub/README.md](../hub/README.md#connect-an-organisation-to-its-salesforce). It encrypts the secret and tests the connection.

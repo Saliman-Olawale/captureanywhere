@@ -1,7 +1,7 @@
 # ADR-016: The hub writes `Lead_Capture__c`; Salesforce automation does the rest
 
 - **Status:** Accepted
-- **Date:** 2026-12-25 (amended on 2026-12-26: the email is required, and one matching rule for every CRM, CA-16; amended on 2026-12-28: check-in and refused consent; amended on 2026-12-29: content of a new Lead)
+- **Date:** 2026-12-25 (amended on 2026-12-26: the email is required, and one matching rule for every CRM, CA-16; amended on 2026-12-28: check-in and refused consent; amended on 2026-12-29: content of a new Lead; amended on 2026-12-31: owner of a new Lead)
 - **Deciders:** Olawalé Saliman (Lead Developer, approver)
 - **Informed:** Esther Muthiora (Business Analyst & PM)
 - **Jira:** CA-103
@@ -52,6 +52,8 @@ The hub trims emails and puts them in lower case for every CRM.
 In every case, the capture is saved in `Lead_Capture__c` and linked to the person. There is **one `Lead_Capture__c` per scan and one Lead or Contact per person**.
 
 A new Lead receives, in standard fields only: first name, last name, email, phone, job title, company, rating (Hot, Warm, Cold), the lead source "CaptureAnywhere", and a description with the event, for example "Captured at Roadshow Abidjan". Answers, notes and consent stay on the capture.
+
+**Owner of a new Lead:** the active lead assignment rule of the org. Without an active rule, the owner is the integration user, because a scanner often has no account in the CRM (ADR-008).
 
 The same rule applies to a **check-in**: an unknown person becomes a Lead, because a Campaign member must be a Lead or a Contact. Nobody asks for consent at the entrance, so `Consent__c` stays unticked and `Consent_At__c` stays empty, which means "not asked".
 

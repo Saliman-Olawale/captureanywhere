@@ -32,7 +32,7 @@ sf org login web --alias capture-anywhere --set-default
 sf org display                             # check the org and its API version
 ```
 
-Run the commands from the `salesforce/` folder.
+Run the commands from the `salesforce/` folder. If one answers `NoDefaultEnvError`, choose the org of this folder once: `sf config set target-org capture-anywhere`.
 
 ## Daily commands
 
