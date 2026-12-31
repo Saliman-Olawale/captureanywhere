@@ -1,0 +1,37 @@
+meta {
+  name: 5-no-email
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{hub}}/api/v1/captures
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "captures": [
+      {
+        "clientCaptureId": "{{$guid}}",
+        "type": "LEAD",
+        "source": "MANUAL",
+        "capturedAt": "2026-12-31T10:00:00Z",
+        "contact": { "firstName": "Kofi", "lastName": "Mensah" },
+        "qualification": { "rating": "HOT", "answers": [] },
+        "consent": { "given": true, "textVersion": "2027-01", "recordedAt": "2026-12-31T10:00:00Z" }
+      }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.results[0].status: eq ERROR
+  res.body.results[0].reason: eq INVALID_DATA
+}
+
+docs {
+  Refused by the hub: nothing is saved, nothing is sent to Salesforce.
+}

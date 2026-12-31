@@ -5,31 +5,16 @@
 @IsTest
 private class LeadCaptureHubTest {
     private static final String CAPTURE_ID = '3f0c1b8e-6a56-4a55-9a0e-0c3d5a1f7b21';
-    private static final String HUB_ALIAS = 'hubtest';
 
     @TestSetup
     static void createHubUser() {
-        Profile minimumAccess = [SELECT Id FROM Profile WHERE Name = 'Minimum Access - Salesforce'];
-        User hub = new User(
-            Alias = HUB_ALIAS,
-            LastName = 'Hub Test',
-            Email = 'hub.test@example.com',
-            Username = 'hub.test.' + Datetime.now().getTime() + '@example.com',
-            ProfileId = minimumAccess.Id,
-            TimeZoneSidKey = 'GMT',
-            LocaleSidKey = 'en_US',
-            LanguageLocaleKey = 'en_US',
-            EmailEncodingKey = 'UTF-8'
-        );
-        insert hub;
-        PermissionSet hubIntegration = [SELECT Id FROM PermissionSet WHERE Name = 'Hub_Integration'];
-        insert new PermissionSetAssignment(AssigneeId = hub.Id, PermissionSetId = hubIntegration.Id);
+        HubTestUser.create();
     }
 
     // TC-36-04
     @IsTest
     static void sameIdIsRefused() {
-        System.runAs(hubUser()) {
+        System.runAs(HubTestUser.get()) {
             insert newCapture(CAPTURE_ID);
 
             Database.SaveResult second = Database.insert(newCapture(CAPTURE_ID), false);
@@ -41,7 +26,7 @@ private class LeadCaptureHubTest {
     // TC-36-05
     @IsTest
     static void sameIdInUpperCaseIsRefused() {
-        System.runAs(hubUser()) {
+        System.runAs(HubTestUser.get()) {
             insert newCapture(CAPTURE_ID);
 
             Database.SaveResult second = Database.insert(newCapture(CAPTURE_ID.toUpperCase()), false);
@@ -53,7 +38,7 @@ private class LeadCaptureHubTest {
     // The same person can be scanned twice: only the capture id is unique.
     @IsTest
     static void twoScansOfTheSamePersonAreAccepted() {
-        System.runAs(hubUser()) {
+        System.runAs(HubTestUser.get()) {
             insert newCapture(CAPTURE_ID);
             insert newCapture('b7a1d0c2-1f43-4a0e-8d59-52c0a7e4f618');
 
@@ -63,7 +48,7 @@ private class LeadCaptureHubTest {
 
     @IsTest
     static void upsertCreatesThenUpdates() {
-        System.runAs(hubUser()) {
+        System.runAs(HubTestUser.get()) {
             Schema.SObjectField key = Lead_Capture__c.Client_Capture_Id__c;
 
             Database.UpsertResult first = Database.upsert(newCapture(CAPTURE_ID), key);
@@ -82,7 +67,7 @@ private class LeadCaptureHubTest {
     // Name_Differs__c belongs to the automation (ADR-016).
     @IsTest
     static void hubCannotTickNameDiffers() {
-        System.runAs(hubUser()) {
+        System.runAs(HubTestUser.get()) {
             Lead_Capture__c capture = newCapture(CAPTURE_ID);
             capture.Name_Differs__c = true;
             Exception refusal;
@@ -99,7 +84,7 @@ private class LeadCaptureHubTest {
 
     @IsTest
     static void hubCannotDeleteACapture() {
-        System.runAs(hubUser()) {
+        System.runAs(HubTestUser.get()) {
             Lead_Capture__c capture = newCapture(CAPTURE_ID);
             insert capture;
             Exception refusal;
@@ -113,10 +98,6 @@ private class LeadCaptureHubTest {
             Assert.isNotNull(refusal, 'The hub must not delete a scan');
             Assert.areEqual(1, [SELECT COUNT() FROM Lead_Capture__c]);
         }
-    }
-
-    private static User hubUser() {
-        return [SELECT Id FROM User WHERE Alias = :HUB_ALIAS AND LastName = 'Hub Test'];
     }
 
     private static Lead_Capture__c newCapture(String captureId) {

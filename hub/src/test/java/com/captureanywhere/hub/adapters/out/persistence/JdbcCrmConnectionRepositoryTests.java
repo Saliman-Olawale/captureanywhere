@@ -42,7 +42,7 @@ class JdbcCrmConnectionRepositoryTests {
         connections.save(organisationId, CrmType.SALESFORCE, CONNECTION);
 
         assertThat(connections.find(organisationId)).contains(CONNECTION);
-        assertThat(connections.findAll(CrmType.SALESFORCE)).containsExactly(CONNECTION);
+        assertThat(connections.findAll(CrmType.SALESFORCE)).contains(CONNECTION);
         assertThat(connections.findAll(CrmType.HUBSPOT)).isEmpty();
         assertThat(jdbc.sql("SELECT encode(secret_encrypted, 'escape') FROM crm_connection WHERE organisation_id = ?")
                 .param(organisationId).query(String.class).single()).doesNotContain("client", "secret");

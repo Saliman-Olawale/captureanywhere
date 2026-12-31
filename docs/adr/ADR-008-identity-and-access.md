@@ -1,7 +1,7 @@
 # ADR-008: Sign in administrators with a magic link and scanners with an event invitation link
 
 - **Status:** Accepted
-- **Date:** 2026-12-06 (amended on 2026-12-28 and 2026-12-29: duration of the phone session, export with the API key)
+- **Date:** 2026-12-06 (amended on 2026-12-28 and 2026-12-29: duration of the phone session, export with the API key; amended on 2026-12-31: optional email of the scanner)
 - **Deciders:** Olawalé Saliman (Lead Developer, approver)
 - **Informed:** Esther Muthiora (Business Analyst & PM)
 - **Jira:** CA-82
@@ -57,6 +57,7 @@ For scanners, only one option fits the constraints: an **event invitation link**
 
 - Each event has one invitation link, created by the hub when the event is created (from the console or through the public API). It holds a random secret of at least 128 bits. The hub keeps a hash to verify it and an encrypted copy so that the console can show the link again at any time. It is valid until the event ends. The administrator can replace it; phones already registered stay active.
 - Opening the link registers the phone: 15-minute JWT access token + refresh token bound to the device, revocable from the console (CA-80). The session works offline.
+- The scanner types their name and, if they want, their **work email**. The email only gives them their new leads in the CRM (ADR-016, CA-261): a note on the screen says so. It is not verified and never gives an access. It is deleted with the registration of the phone.
 - Scanning stops **5 days** after the end of the event. The refresh token stays valid until **30 days** after the end, only to send the captures left on a phone that stayed offline (CA-17, CA-19).
 
 **Systems (public API): one API key per organisation.**
@@ -73,7 +74,7 @@ For scanners, only one option fits the constraints: an **event invitation link**
 - **Positive:** no password anywhere; one identity model for every CRM; little security code to write and test.
 - **Negative:** the console depends on email delivery. The provider is Brevo, in development too ([ADR-019](ADR-019-email-delivery.md)). Secrets stay outside Git.
 - **Negative:** revoking a phone takes effect when its access token expires (15 minutes at most), and its unsynced leads can no longer be sent.
-- **Follow-up:** CA-83 (console sign-in), CA-79 (invitation link), CA-19 (scanner session), CA-80 (revocation), CA-93 (organisation set-up), CA-95 (public API key). Tests: single-use and expired links, unknown address, replaced invitation link, revoked device, missing or revoked API key.
+- **Follow-up:** CA-83 (console sign-in), CA-79 (invitation link), CA-19 (scanner session), CA-80 (revocation), CA-93 (organisation set-up), CA-95 (public API key), CA-261 (email of the scanner). Tests: single-use and expired links, unknown address, replaced invitation link, revoked device, missing or revoked API key.
 
 ## References
 

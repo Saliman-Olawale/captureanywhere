@@ -25,6 +25,7 @@ Team: Esther Muthiora (Business Analyst & PM), Olawalé Saliman (Lead Developer)
 | `web/projects/scan/` | Scan app (PWA): capture, encrypted offline queue, OCR, check-in | CA-15, CA-72 |
 | `web/projects/console/` | Web console: magic-link sign-in, events, leads, phones | CA-83 |
 | `web/projects/shared/` | Shared library: design system, generated API client, FR/EN | CA-73, CA-74, CA-76 |
+| [`bruno/`](hub/README.md#test-by-hand-with-bruno) | HTTP requests to test the hub by hand | CA-38 |
 | [`salesforce/`](salesforce/README.md) | Salesforce DX project: objects, Flows, Apex, reports | CA-12 |
 | `docs/` | Architecture, use cases, ADRs (`docs/adr/`), API contract (`docs/api/`), test cases | CA-16, CA-58, CA-61 |
 

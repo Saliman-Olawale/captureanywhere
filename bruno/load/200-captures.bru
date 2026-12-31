@@ -1,0 +1,37 @@
+meta {
+  name: 200-captures
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{hub}}/api/v1/captures
+  body: json
+  auth: none
+}
+
+body:json {
+  {}
+}
+
+assert {
+  res.status: eq 200
+  res.body.results.length: eq 200
+}
+
+script:pre-request {
+  const uuid = require('uuid');
+  const captures = [];
+  for (let i = 1; i <= 200; i++) {
+    captures.push({
+      clientCaptureId: uuid.v4(),
+      type: 'CHECK_IN', source: 'MANUAL', capturedAt: '2026-12-30T12:00:00Z',
+      contact: { firstName: 'Load', lastName: 'Test ' + i, email: 'load.test' + i + '@example.com' }
+    });
+  }
+  req.setBody({ captures });
+}
+
+docs {
+  200 is the maximum for one request. Each run adds 200 records in a connected org: delete them afterwards.
+}
