@@ -88,12 +88,19 @@ jobs:
         working-directory: web
         run: npm ci
       - if: steps.has.outputs.ok == 'true'
-        name: Test (shared library, scan app, console)
+        name: Test, and refuse a coverage below 80% (shared library, scan app, console)
         working-directory: web
         run: |
           npx ng test shared --watch=false
           npx ng test scan --watch=false
           npx ng test console --watch=false
+      - if: ${{ !cancelled() && steps.has.outputs.ok == 'true' }}
+        name: Publish the coverage report, also when it is too low
+        uses: actions/upload-artifact@v7
+        with:
+          name: web-coverage
+          path: web/coverage
+          retention-days: 7
       - if: steps.has.outputs.ok == 'true'
         name: Build (scan app, console)
         working-directory: web

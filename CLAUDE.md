@@ -64,7 +64,7 @@ Full overview with diagrams: [`docs/architecture.md`](docs/architecture.md).
 
 - Every story has Gherkin acceptance criteria in Jira; tests cover them.
 - Use equivalence partitioning and boundary values (badge parsing, quotas, dates), state-transition tests (offline queue, licence status), decision tables where rules combine.
-- Hub: JUnit 6 + Spring Boot tests (`./mvnw verify`). Web: `ng test <project>` for `shared`, `scan` and `console`. Salesforce: Apex tests, aim for 75%+ coverage.
+- Hub: JUnit 6 + Spring Boot tests (`./mvnw verify`). Web: `ng test <project>` for `shared`, `scan` and `console`; it fails below 80% of lines or branches covered. A service without tests does not pass review. Salesforce: Apex tests, aim for 75%+ coverage.
 
 ## CI
 

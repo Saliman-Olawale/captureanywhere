@@ -12,7 +12,7 @@ You need Node.js 24 or 26. From this folder, `npm install` once, then:
 |---|---|
 | Work on the scan app | `npm start`, then http://localhost:4200 |
 | Work on the console | `npm run start:console` |
-| Run every test | `npm test` |
+| Run every test, with the coverage | `npm test`, then open `coverage/<project>/index.html` |
 | Build both applications | `npm run build` |
 | Check the manifest and the service worker, after a build | `npm run test:pwa` |
 | Try the installed app, after a build | `npm run serve:pwa`, then http://localhost:4200 |
@@ -25,6 +25,8 @@ You need Node.js 24 or 26. From this folder, `npm install` once, then:
 **Without a session, every address opens "Join the event".** Until the invitation link exists (CA-79), choose **Start a test session** there. To end it: F12, **Application**, **Local storage**, delete `test-session`, then reload.
 
 **A new version arrives at the next start:** the app opens at once with the version it has, and downloads the new one a few seconds later.
+
+**The tests fail below 80% of lines or branches covered**, in each project, on your computer and in the CI. The threshold is in `angular.json`. A file that no test opens counts too. Only `main.ts` and `app.config.ts` are left out: they start the application, and the build checks them.
 
 ## Folders
 
