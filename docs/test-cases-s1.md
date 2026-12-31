@@ -340,14 +340,14 @@ Test conditions: session guard, offline start, navigation bar, lazy loading, unk
 
 Test conditions: headless run, coverage threshold boundaries, scope of the measure, report.
 
-Proposed threshold: 80% (story). Values are given with the two decimals the coverage report shows.
+Threshold: 80% of the lines and of the branches, for all the web code (decided on 31/12). Values are given with the two decimals the coverage report shows. For TC-84-01 to 03, the threshold is moved around the coverage of the day: the code is too small to reach 79.99% or 80.01%.
 
 | ID | Test case | Technique | Level | Mode | Preconditions / data | Expected result | Trace | Status |
 |---|---|---|---|---|---|---|---|---|
 | TC-84-01 | Coverage just below the threshold | BVA | ST | Manual (test PR) | Coverage 79.99% | `web` job fails; `ci-status` red | Scenario | Ready |
 | TC-84-02 | Coverage at the threshold | BVA | ST | Manual (test PR) | Coverage 80.00% | `web` job passes | Scenario | Ready |
 | TC-84-03 | Coverage just above | BVA | ST | Manual (test PR) | Coverage 80.01% | `web` job passes | Scenario | Ready |
-| TC-84-04 | Scope of the measure | CL | CT | Manual | Coverage configuration | The threshold applies to services and utilities as decided in the story | Scope | Ready |
+| TC-84-04 | Scope of the measure | CL | CT | Manual | Coverage configuration | The threshold applies to all the code of each project, files without a test included | Scope | Ready |
 | TC-84-05 | Failing test | EP | ST | Manual (test PR) | One failing assertion, coverage above threshold | `web` job fails | EG | Ready |
 | TC-84-06 | Headless run of the three projects | CL | ST | Auto | CI | `ng test shared`, `scan` and `console` run without watch and without a visible browser | Scope | Ready |
 | TC-84-07 | Coverage report published | CL | ST | Manual | CI run | The coverage report is available as a job artifact | Scope | Ready |
