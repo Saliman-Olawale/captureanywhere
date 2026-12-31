@@ -1,7 +1,7 @@
 # ADR-009: Keep a simple domain model (organisation, event, scanner, capture)
 
 - **Status:** Accepted
-- **Date:** 2026-12-06
+- **Date:** 2026-12-06 (amended on 2026-12-31: Salesforce creates its own Campaign, ADR-016)
 - **Deciders:** Olawalé Saliman (Lead Developer, approver)
 - **Informed:** Esther Muthiora (Business Analyst & PM)
 - **Jira:** CA-92
@@ -39,7 +39,7 @@ Organisation (its connected CRM: Salesforce, HubSpot or CSV)
 
 - **One delivery rule:** a capture always goes to the CRM of the organisation that owns the event.
 - **Two ways to create an event, one model:** in the web console, or from the CRM through the public API. For Salesforce, the "Send to scanner" button on a Campaign calls the API with the Campaign id.
-- **`crmEventRef`** links our event to the event record in the CRM (a Salesforce Campaign id; the HubSpot equivalent is chosen in CA-41). When the event was created in the console, the adapter creates that record with the first lead and stores its id. Leads per event can then be counted in the CRM with its own reports.
+- **`crmEventRef`** links our event to the event record in the CRM (a Salesforce Campaign id; the HubSpot equivalent is chosen in CA-41). When the event was created in the console, that record is created with the first lead: in Salesforce by the Flow and Apex of the org, never by the hub (ADR-016); in HubSpot by the adapter (CA-41). Leads per event can then be counted in the CRM with its own reports.
 - **Check-in** is a capture of type `CHECK_IN`: same queue, same sync, same adapters (attendance status in the CRM).
 - **Capture sources:** QR vCard, manual entry, business card OCR.
 - **Extension path for V2 (no breaking change):** an optional `stand` reference (another organisation) on scanners and captures; the EventSpark badge token as a new capture source.

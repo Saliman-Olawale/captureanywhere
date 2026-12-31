@@ -1,7 +1,7 @@
 # ADR-004: Make sync idempotent with a client-generated capture id, used as an External ID in the CRM
 
 - **Status:** Accepted
-- **Date:** 2026-12-08
+- **Date:** 2026-12-08 (amended on 2026-12-31: a HubSpot contact already known is not changed, ADR-016)
 - **Deciders:** Olawalé Saliman (Lead Developer, approver)
 - **Informed:** Esther Muthiora (Business Analyst & PM)
 - **Jira:** CA-65
@@ -32,7 +32,7 @@ We choose **Option 3**.
 - **Phone:** `clientCaptureId` is a UUID v4 (`crypto.randomUUID()`), created when the capture is saved. It never changes, even when the lead is edited before sync.
 - **Hub API:** `POST /api/v1/captures` accepts a batch and returns a result per capture. The `capture` table has a unique constraint on `client_capture_id`. A capture received twice is not created twice: the hub updates the existing row if the content changed and returns the same result.
 - **Hub to Salesforce:** **upsert with sObject Collections** on `Lead_Capture__c`, External ID field `Client_Capture_Id__c` (unique), up to **200 records per call**, `allOrNone=false`, so a failing record does not block the others. A record-triggered Flow then links the capture to a Lead or Contact (CA-38) and to the Campaign (CA-39).
-- **Hub to HubSpot:** **batch upsert** of contacts with `idProperty`: `email` when present, otherwise a custom unique property holding `clientCaptureId`. The exact behaviour is confirmed by a test in CA-41.
+- **Hub to HubSpot:** the contact is found by its email, which is always present (ADR-016). An unknown email creates a contact; a known contact is **not changed**, and the scan is added to it as a note. `clientCaptureId` is kept with the scan, so that sending again adds nothing. The exact calls are confirmed by a test in CA-41.
 - **CSV:** `clientCaptureId` is a column of the file, so a re-import into any tool can de-duplicate.
 - **Outbox:** the hub sends to the CRM from an `outbox` table filled in the same transaction as the capture. A crash between "saved" and "sent" cannot lose or duplicate a lead.
 

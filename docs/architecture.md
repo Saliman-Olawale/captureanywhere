@@ -83,7 +83,7 @@ classDiagram
   class Capture { clientCaptureId; type (LEAD | CHECK_IN); capturedAt; source (QR_VCARD | OCR | MANUAL); contact; rating; answers; notes; consent; syncStatus }
 ```
 
-`crmEventRef` links the event to its record in the CRM (Salesforce Campaign). It is set by the "Send to scanner" button, or by the adapter when it creates the Campaign with the first lead.
+`crmEventRef` links the event to its record in the CRM (Salesforce Campaign). It is set by the "Send to scanner" button. For an event created in the console, the Flow and Apex of the org create the Campaign with the first lead: the hub writes `Lead_Capture__c` only (ADR-016).
 
 V2 extensions do not break this model: an optional stand on scanners and captures, and the EventSpark badge token as a new capture source. Checked on 27/12/2026 (CA-13): the badge token can be read through the Salesforce API.
 
@@ -104,7 +104,7 @@ Every adapter implements the same `CrmPort`; a registry picks the one of the org
 | Authentication | External Client App, Client Credentials, integration user | App token (MVP: one account); OAuth for several accounts (V2) | None |
 | Person record | Lead, or existing Contact/Lead matched by email | Contact | One row |
 | Scan details | `Lead_Capture__c` (one record per scan) | Contact properties and a note | Columns |
-| Event | Campaign (reused from the button, or created with the first lead) and Campaign member | Object or property (to confirm in CA-41) | Column |
+| Event | Campaign (reused from the button, or created by the org with the first lead) and Campaign member | Object or property (to confirm in CA-41) | Column |
 | Check-in | Campaign member status "Attended" | Property (to confirm in CA-41) | Column |
 | Duplicate key | `Client_Capture_Id__c` External ID, upsert | Unique property (to confirm in CA-41) | Column |
 | Batches | sObject Collections, up to 200 records per call | HubSpot batch endpoints | File |

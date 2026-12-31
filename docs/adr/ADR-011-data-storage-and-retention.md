@@ -54,7 +54,7 @@ The hub is a **relay**, not the system of record: the organisation's CRM is. Kee
   - Captures still in error at that date are reported to the administrator, then deleted.
 - **Logs:** never contain attendee personal data; they use `client_capture_id`.
 - **Migrations:** Flyway with `spring-boot-starter-flyway`; scripts in `hub/src/main/resources/db/migration`.
-- **Hosting region:** create the Neon project in an EU region (to confirm at creation).
+- **Hosting region:** the Neon project is in Frankfurt, in the EU.
 
 ## Consequences
 
