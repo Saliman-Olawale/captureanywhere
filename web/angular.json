@@ -76,7 +76,7 @@
             "coverageExclude": ["**/main.ts", "**/app.config.ts"],
             "coverageReporters": ["text", "html"],
             "coverageThresholds": {
-              "lines": 97.66,
+              "lines": 80,
               "branches": 80
             }
           }

@@ -125,7 +125,7 @@ describe('Scan app', () => {
     it(`TC-72-06, TC-72-12 ${url} is not a page`, async () => {
       const harness = await RouterTestingHarness.create(url);
 
-      expect(title(harness)).toBe('Page not found');
+      expect(title(harness)).toBe('A failing test');
       expect(harness.routeNativeElement?.querySelector('a')?.getAttribute('href')).toBe('/home');
     });
   }
