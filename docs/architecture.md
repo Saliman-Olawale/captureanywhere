@@ -113,7 +113,7 @@ Every adapter implements the same `CrmPort`; a registry picks the one of the org
 
 | Component | Hosting |
 |---|---|
-| Scan app and console (`web/`, ADR-010) | Cloudflare Pages, one site each |
+| Scan app and console (`web/`, ADR-010) | Cloudflare Workers, one each |
 | Capture Hub | Render free web service, Docker (ADR-013) |
 | Hourly wake-up of the hub | GitHub Actions, `hub-jobs.yml` (ADR-015) |
 | PostgreSQL | Neon (fallback: Supabase) |

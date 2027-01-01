@@ -47,14 +47,14 @@ web/
 
 - The workspace is created with `ng new web --no-create-application`, then `ng generate application scan`, `ng generate application console` and `ng generate library shared`.
 - Only `scan` gets the Angular service worker (`ng add @angular/pwa --project scan`).
-- Two Cloudflare Pages sites (ADR-007): one builds `ng build scan`, the other `ng build console`.
+- Two Cloudflare Workers (ADR-007): one builds `ng build scan`, the other `ng build console`.
 - The CI job is named `web`; it tests the three projects and builds the two applications.
 
 ## Consequences
 
 - **Positive:** the console never weighs on the PWA or its offline cache; the two sign-in flows stay separate; the design system and the API client exist once.
 - **Negative:** one more level of folders; tests of `shared/` must pass for both applications before merging.
-- **Follow-up:** CA-15 (workspace skeleton in `web/`), CA-72 (shell of each application), CA-73 (design system in `shared/`), CA-74 (generated API client in `shared/`), CA-83 (console), CA-84 (unit tests and coverage per project), CA-86 (two Cloudflare Pages sites).
+- **Follow-up:** CA-15 (workspace skeleton in `web/`), CA-72 (shell of each application), CA-73 (design system in `shared/`), CA-74 (generated API client in `shared/`), CA-83 (console), CA-84 (unit tests and coverage per project), CA-86 (two Cloudflare Workers).
 
 ## References
 
