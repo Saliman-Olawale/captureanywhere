@@ -1,7 +1,7 @@
 # ADR-012: Read business cards on the phone, offline, with Tesseract.js
 
 - **Status:** Accepted
-- **Date:** 2026-12-08
+- **Date:** 2026-12-08 (amended on 2026-12-31: download on request)
 - **Deciders:** Olawalé Saliman (Lead Developer, approver)
 - **Informed:** Esther Muthiora (Business Analyst & PM)
 - **Jira:** CA-99 (story CA-52)
@@ -25,6 +25,7 @@ Many contacts at events still hand out paper business cards. Business card readi
 We choose **Option 1: Tesseract.js in the scan app**, behind an `OcrService` interface, so that the engine can be swapped later. The hub does no OCR: it receives the fields, like for a vCard or a manual entry.
 
 - The worker, the WebAssembly core and the language data (English and French) are **served by our own site and cached by the service worker**, never loaded from a CDN, so OCR works in airplane mode.
+- These files are downloaded **on request, from the screen that prepares the phone** (CA-75), so that the first opening stays light. Without them, a phone offline offers manual entry.
 - The photo stays in memory, is read, then dropped. It is never written to IndexedDB or sent to the hub.
 - Simple rules turn the text into fields: email, phone and website by pattern; name, job title and company suggested from the position and size of the lines.
 - The contact screen always shows the fields for checking before saving.
@@ -32,7 +33,7 @@ We choose **Option 1: Tesseract.js in the scan app**, behind an `OcrService` int
 ## Consequences
 
 - **Positive:** free; offline; no image leaves the phone; the engine can be swapped.
-- **Negative:** accuracy is lower than cloud services, so stylised or dark cards need manual correction. The first download of the OCR files must happen online, preferably while preparing the phone (CA-75).
+- **Negative:** accuracy is lower than cloud services, so stylised or dark cards need manual correction. The first download of the OCR files must happen online, while preparing the phone (CA-75).
 - **Follow-up:** CA-52 (OCR screen); a test set of about 20 real cards, with a target set after the first measure (for example: email read correctly); performance check on a mid-range Android phone and an iPhone (CA-88).
 
 ## References

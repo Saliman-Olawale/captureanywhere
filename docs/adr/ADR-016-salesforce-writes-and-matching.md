@@ -1,7 +1,7 @@
 # ADR-016: The hub writes `Lead_Capture__c`; Salesforce automation does the rest
 
 - **Status:** Accepted
-- **Date:** 2026-12-25 (amended on 2026-12-26: the email is required, and one matching rule for every CRM, CA-16; amended on 2026-12-28: check-in and refused consent; amended on 2026-12-29: content of a new Lead; amended on 2026-12-31: owner of a new Lead)
+- **Date:** 2026-12-25 (amended on 2026-12-26: the email is required, and one matching rule for every CRM, CA-16; amended on 2026-12-28: check-in and refused consent; amended on 2026-12-29: content of a new Lead; amended on 2026-12-31: owner of a new Lead, correction of a Lead)
 - **Deciders:** Olawalé Saliman (Lead Developer, approver)
 - **Informed:** Esther Muthiora (Business Analyst & PM)
 - **Jira:** CA-103
@@ -87,7 +87,7 @@ The email finds the record. The name only chooses between several records with t
 
 ### Refused consent
 
-This is the **only change** the automation makes to an existing record.
+This is the **only change** the automation makes to a record it did not create.
 
 | Person | Email opt-out |
 |---|---|
@@ -97,6 +97,10 @@ This is the **only change** the automation makes to an existing record.
 | Consent given later | Never unticked: only the person, or the organisation, removes an opt-out |
 
 HubSpot follows the same rule through its communication preferences API (CA-41).
+
+### Correction after delivery
+
+A scanner can correct a capture that is already in the CRM (CA-27). The capture is always updated. Its Lead is updated too, but only if CaptureAnywhere created it **and** it is linked to this capture only. Otherwise the Lead does not change: it may hold the work of a sales rep, or the details of another scan.
 
 ### Campaign member status
 
@@ -108,7 +112,7 @@ The status only goes up: `Scanned`, then `Attended`. A scan after check-in does 
 - **Negative:** Salesforce holds logic that needs its own tests; an attendee who gives no email cannot be captured; a person who gives two emails has two Leads until someone merges them; a second person who shares an address has no Lead of their own until a sales rep handles the flagged scan.
 - **To verify in CA-12:** that automation started by the integration user can create a Campaign without the Marketing User option.
 - **Business rules** (matching order, missing data, same person, status) validated by Olawalé on 25 and 26/12/2026; Esther is informed.
-- **Follow-up:** CA-12, CA-36 (`Capture_Type__c`, `Name_Differs__c`), CA-38, CA-39, CA-26 (opt-out), CA-41, CA-261 (owner).
+- **Follow-up:** CA-12, CA-36 (`Capture_Type__c`, `Name_Differs__c`), CA-38, CA-39, CA-26 (opt-out), CA-41, CA-261 (owner), CA-27 (correction).
 
 ## References
 

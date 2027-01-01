@@ -1,7 +1,7 @@
 # ADR-011: Store hub data in PostgreSQL with encrypted secrets and limited retention of personal data
 
 - **Status:** Accepted
-- **Date:** 2026-12-08
+- **Date:** 2026-12-08 (amended on 2026-12-31: refused captures)
 - **Deciders:** Olawalé Saliman (Lead Developer, approver)
 - **Informed:** Esther Muthiora (Business Analyst & PM)
 - **Jira:** CA-98
@@ -51,7 +51,7 @@ The hub is a **relay**, not the system of record: the organisation's CRM is. Kee
 - **Retention:**
   - Contact details of a capture are deleted **30 days after successful delivery to the CRM**; the row keeps its ids, status and dates.
   - **CSV organisations:** the hub is their only copy until they download the file, so their captures are kept until **30 days after the event ends**, then deleted.
-  - Captures still in error at that date are reported to the administrator, then deleted.
+  - **Refused captures**, never delivered: reported to the administrator (ADR-015), then deleted **30 days after the event ends**. Without this rule they would never be deleted, because they have no delivery date.
 - **Logs:** never contain attendee personal data; they use `client_capture_id`.
 - **Migrations:** Flyway with `spring-boot-starter-flyway`; scripts in `hub/src/main/resources/db/migration`.
 - **Hosting region:** create the Neon project in an EU region (to confirm at creation).
