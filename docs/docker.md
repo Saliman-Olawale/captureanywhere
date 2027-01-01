@@ -148,7 +148,7 @@ Each `FROM` starts a new stage from zero. **Only the last stage becomes the imag
 | Case | Example | Used here |
 |---|---|---|
 | Building needs more tools than running | JDK and Maven to build, JRE to run | Yes |
-| Two parts are built with different tools | Node.js builds a web site, Maven builds an API, the last stage takes both results | No: the web apps go to Cloudflare Pages |
+| Two parts are built with different tools | Node.js builds a web site, Maven builds an API, the last stage takes both results | No: the web apps go to Cloudflare Workers |
 | Two images share the same start | `FROM base AS dev` and `FROM base AS production` | No |
 | We need one file from an existing image | `COPY --from=<image> <file> <target>`, without a stage of our own | No |
 
