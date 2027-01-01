@@ -1,7 +1,7 @@
 # ADR-008: Sign in administrators with a magic link and scanners with an event invitation link
 
 - **Status:** Accepted
-- **Date:** 2026-12-06 (amended on 2026-12-28 and 2026-12-29: duration of the phone session, export with the API key; amended on 2026-12-31: optional email of the scanner, no invitation between administrators)
+- **Date:** 2026-12-06 (amended on 2026-12-28 and 2026-12-29: duration of the phone session, export with the API key; amended on 2026-12-31: optional email of the scanner, no invitation between administrators; amended on 2027-01-01: end of scanning, two devices per administrator, access cut by our team)
 - **Deciders:** Olawalé Saliman (Lead Developer, approver)
 - **Informed:** Esther Muthiora (Business Analyst & PM)
 - **Jira:** CA-82
@@ -49,8 +49,13 @@ For scanners, only one option fits the constraints: an **event invitation link**
 - The first administrator of each pilot organisation is created by the CaptureAnywhere team (CA-93). There is no public sign-up in the MVP.
 - A link is single-use, valid for 15 minutes, and sent only to a registered address. The page always answers "if this address is registered, a link has been sent", so it never reveals which addresses exist.
 - The team also adds the other administrators in the MVP (CA-93). Inviting one from the console comes later (V2).
+- The team can cut the access of an administrator, for example after a hacked mailbox, and give it back: no link is sent any more and the open sessions are closed (CA-93, CA-83; added on 2027-01-01).
 - At most one link per minute and per address. The page shows the same message, so the limit reveals nothing (added on 2026-12-28).
 - Console session: HTTP-only, secure cookie, 8 hours maximum. The console calls the hub through its own address, because Safari blocks third-party cookies (added on 2026-12-28). CA-83 checks that this relay accepts the start time of the hub.
+- In a browser with an active session, the sign-in page opens "My events" and no email is sent (added on 2027-01-01).
+- **Two devices at most per administrator** (added on 2027-01-01). A third sign-in closes the oldest session, which says why. Refusing the new device instead would let an intruder who is already signed in lock out the real administrator. "Sign out of all devices" closes every session. This limit does not concern scanners: their number stays unlimited.
+- No blocking by IP address: the address of a real administrator changes between Wi-Fi and mobile network, often on the day of the event.
+- The sessions are kept in the database: the hub sleeps on Render free, and sessions in memory would be lost ([ADR-013](ADR-013-render-hub-hosting.md)).
 - Salesforce customers also follow their leads with Salesforce reports and dashboards (CA-48), using their usual Salesforce login. This is reporting, not a second admin entry point.
 
 **Scanners (scan app): event invitation link + device-bound tokens.**
@@ -58,7 +63,7 @@ For scanners, only one option fits the constraints: an **event invitation link**
 - Each event has one invitation link, created by the hub when the event is created (from the console or through the public API). It holds a random secret of at least 128 bits. The hub keeps a hash to verify it and an encrypted copy so that the console can show the link again at any time. It is valid until the event ends. The administrator can replace it; phones already registered stay active.
 - Opening the link registers the phone: 15-minute JWT access token + refresh token bound to the device, revocable from the console (CA-80). The session works offline.
 - The scanner types their name and, if they want, their **work email**. The email only gives them their new leads in the CRM (ADR-016, CA-261): a note on the screen says so. It is not verified and never gives an access. It is deleted with the registration of the phone.
-- Scanning stops **5 days** after the end of the event. The refresh token stays valid until **30 days** after the end, only to send the captures left on a phone that stayed offline (CA-17, CA-19).
+- Scanning stops **24 hours** after the end of the last day of the event, in its time zone: at the end of the next day. It was 5 days until 2027-01-01; a shorter delay keeps people unrelated to the event out of its reports. The refresh token stays valid until **30 days** after the end, only to send the captures left on a phone that stayed offline (CA-17, CA-19).
 
 **Systems (public API): one API key per organisation.**
 
@@ -73,8 +78,9 @@ For scanners, only one option fits the constraints: an **event invitation link**
 
 - **Positive:** no password anywhere; one identity model for every CRM; little security code to write and test.
 - **Negative:** the console depends on email delivery. The provider is Brevo, in development too ([ADR-019](ADR-019-email-delivery.md)). Secrets stay outside Git.
+- **Negative:** someone who reads the mailbox of an administrator also receives the sign-in link. The limit of two devices and the cut of the access reduce the damage; only passkeys (V2) prevent it.
 - **Negative:** revoking a phone takes effect when its access token expires (15 minutes at most), and its unsynced leads can no longer be sent.
-- **Follow-up:** CA-83 (console sign-in), CA-79 (invitation link), CA-19 (scanner session), CA-80 (revocation), CA-93 (organisation set-up), CA-95 (public API key), CA-261 (email of the scanner). Tests: single-use and expired links, unknown address, replaced invitation link, revoked device, missing or revoked API key.
+- **Follow-up:** CA-83 (console sign-in), CA-79 (invitation link), CA-19 (scanner session), CA-80 (revocation), CA-93 (organisation set-up), CA-95 (public API key), CA-261 (email of the scanner). Tests: single-use and expired links, unknown address, replaced invitation link, revoked device, missing or revoked API key, third device, sign-out of all devices, disabled administrator, both limits at the end of the event.
 
 ## References
 
