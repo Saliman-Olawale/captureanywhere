@@ -1,7 +1,7 @@
 # ADR-008: Sign in administrators with a magic link and scanners with an event invitation link
 
 - **Status:** Accepted
-- **Date:** 2026-12-06 (amended on 2026-12-28 and 2026-12-29: duration of the phone session, export with the API key; amended on 2026-12-31: optional email of the scanner)
+- **Date:** 2026-12-06 (amended on 2026-12-28 and 2026-12-29: duration of the phone session, export with the API key; amended on 2026-12-31: optional email of the scanner, no invitation between administrators)
 - **Deciders:** Olawalé Saliman (Lead Developer, approver)
 - **Informed:** Esther Muthiora (Business Analyst & PM)
 - **Jira:** CA-82
@@ -48,7 +48,7 @@ For scanners, only one option fits the constraints: an **event invitation link**
 
 - The first administrator of each pilot organisation is created by the CaptureAnywhere team (CA-93). There is no public sign-up in the MVP.
 - A link is single-use, valid for 15 minutes, and sent only to a registered address. The page always answers "if this address is registered, a link has been sent", so it never reveals which addresses exist.
-- Administrators can invite other administrators by email.
+- The team also adds the other administrators in the MVP (CA-93). Inviting one from the console comes later (V2).
 - At most one link per minute and per address. The page shows the same message, so the limit reveals nothing (added on 2026-12-28).
 - Console session: HTTP-only, secure cookie, 8 hours maximum. The console calls the hub through its own address, because Safari blocks third-party cookies (added on 2026-12-28). CA-83 checks that this relay accepts the start time of the hub.
 - Salesforce customers also follow their leads with Salesforce reports and dashboards (CA-48), using their usual Salesforce login. This is reporting, not a second admin entry point.
@@ -67,7 +67,7 @@ For scanners, only one option fits the constraints: an **event invitation link**
 - It also protects the CSV export (CA-40), so that the export is safe online before the console exists (CA-83). The key then opens contact details: each use has its own key, so that one can be revoked without stopping the others.
 - Every address of the hub is closed by default. Only the health check and, until the first real organisation, the API documentation are open.
 
-**Later (V2):** passkeys, "Sign in with Salesforce / Google", stand administrators, a Salesforce component on the EventSpark event record.
+**Later (V2):** passkeys, "Sign in with Salesforce / Google", inviting another administrator, stand administrators, a Salesforce component on the EventSpark event record.
 
 ## Consequences
 
