@@ -28,7 +28,8 @@ jobs:
       salesforce: ${{ steps.filter.outputs.salesforce }}
     steps:
       - uses: actions/checkout@v5
-      - uses: dorny/paths-filter@v3
+      # The only third-party action: pinned to a commit, because its author can move a tag.
+      - uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3.0.4
         id: filter
         with:
           filters: |
