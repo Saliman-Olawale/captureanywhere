@@ -47,7 +47,7 @@ We choose **option 2, a Render free web service**, because it is the only option
 |---|---|
 | Service type | Web service, Free instance type |
 | Runtime | Docker, built from `hub/Dockerfile` (Dockerfile path set in the service settings) |
-| Region | An EU region close to the Neon project (to confirm at creation) |
+| Region | Frankfurt (EU), like the Neon project |
 | Health check | Spring Boot Actuator health endpoint |
 | Secrets | Render environment variables, never in Git |
 | Database | Neon (unchanged): pooled URL for the application, direct URL for Flyway |

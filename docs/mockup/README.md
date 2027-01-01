@@ -25,7 +25,7 @@ The example organisation is Acme Robotics; its leads go to HubSpot. Names, email
 | 9 | [Lead detail](screens/09-lead-detail.png) | Details and the lead's journey to the CRM | CA-27, CA-32 |
 | 10 | [Sync](screens/10-sync.png) | Sync now, errors to fix, leads waiting | CA-30, CA-32, CA-34 |
 | 11 | [Settings](screens/11-settings.png) | Name, organisation, language, data on this phone, leave the event | CA-78, CA-53 |
-| 12 | [Check-in mode](screens/12-check-in.png) | Arrivals recorded offline, sent to the CRM as attendance | CA-43, CA-45 |
+| 12 | [Check-in mode](screens/12-check-in.png) | Arrivals recorded offline, sent to the CRM as attendance | CA-43 |
 
 ## Web console (computer)
 
@@ -33,8 +33,8 @@ The example organisation is Acme Robotics; its leads go to HubSpot. Names, email
 |---|---|---|---|
 | 13 | [Sign in](screens/13-console-sign-in.png) | Magic link by email, no password | CA-83 |
 | 14 | [Events](screens/14-console.png) | Events of the organisation, create an event | CA-17 |
-| 14 | [Event detail](screens/14b-console-event.png) | Invitation link, leads, phones, CSV export, delivery to the CRM | CA-79, CA-47, CA-40, CA-80 |
-| 14 | [Connected CRM](screens/14c-console-crm.png) | Which CRM receives the leads | CA-93 |
+| 15 | [Event detail](screens/14b-console-event.png) | Invitation link, leads, phones, CSV export, delivery to the CRM | CA-79, CA-47, CA-40, CA-80 |
+| 16 | [Connected CRM](screens/14c-console-crm.png) | Which CRM receives the leads | CA-93 |
 
 ## V2 (not in the MVP)
 

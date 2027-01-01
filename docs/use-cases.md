@@ -195,7 +195,7 @@ flowchart LR
 | View and correct my leads | Scanner | MVP | CA-27 |
 | Sync leads | Scanner | MVP | CA-29, CA-30, CA-32, CA-34 |
 | Leave the event | Scanner | MVP | CA-78 |
-| Check in an attendee, even offline | Reception staff | MVP | CA-43, CA-45 |
+| Check in an attendee, even offline | Reception staff | MVP | CA-43 |
 | Send a Campaign to the scanners | Salesforce user | MVP | CA-96, CA-95 |
 | Follow the event in a Salesforce dashboard | Salesforce user | MVP | CA-48 |
 | Open a pilot organisation, connect its CRM | CaptureAnywhere team | MVP | CA-93 |

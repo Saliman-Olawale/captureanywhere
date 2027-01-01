@@ -54,7 +54,7 @@ The hub is a **relay**, not the system of record: the organisation's CRM is. Kee
   - **Refused captures**, never delivered: reported to the administrator (ADR-015), then deleted **30 days after the event ends**. Without this rule they would never be deleted, because they have no delivery date.
 - **Logs:** never contain attendee personal data; they use `client_capture_id`.
 - **Migrations:** Flyway with `spring-boot-starter-flyway`; scripts in `hub/src/main/resources/db/migration`.
-- **Hosting region:** create the Neon project in an EU region (to confirm at creation).
+- **Hosting region:** the Neon project is in Frankfurt, in the EU.
 
 ## Consequences
 
