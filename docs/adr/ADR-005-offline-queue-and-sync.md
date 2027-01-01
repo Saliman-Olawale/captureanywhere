@@ -39,9 +39,9 @@ Forces at stake:
 - The app asks for persistent storage (`navigator.storage.persist()`). On iPhone, it asks the scanner to add the app to the Home Screen (CA-75).
 - Honest limit: this protects against reading the browser's files or a backup, not against an unlocked phone with the app open.
 
-**Sync: Option 2.**
+**Sync: Option 2, without Background Sync in the MVP** (decided on 2026-12-31, CA-30). It works on Android only, and would mean two behaviours to build and test. It may come in a later version (CA-326).
 
-- **Immediate triggers:** the app opens; the `online` event fires; the "Sync now" button is pressed. Background Sync is also registered where available (Chrome on Android).
+- **Immediate triggers:** the app opens; the `online` event fires; the "Sync now" button is pressed.
 - **Retries while captures are waiting and the app is open:** after a failed or impossible send, the next attempt waits **10 s, then 15 s, then 30 s, then 60 s**, and stays at **60 s at most**. The delay goes back to 10 s after a successful send or an immediate trigger.
 - **Batches** of up to 200 captures (aligned with ADR-004).
 - **States of a capture:** `PENDING` → `SENDING` → `RECEIVED` (by the hub) → `IN_CRM`. A failed send returns to `PENDING`. Errors are either temporary (network, 5xx: retried automatically) or "to fix" (refused by validation: shown on the Sync screen, never blocking the others).
@@ -52,7 +52,7 @@ Forces at stake:
 
 - **Positive:** works offline on every phone; no lead is lost when the app is closed; little personal data stays on the phone; the retry delays avoid draining the battery and overloading the hub.
 - **Negative:**
-  - On iPhone, leads leave only while the app is open. The scanner must open it once back on the network.
+  - Leads leave only while the app is open, on iPhone and on Android. The scanner must open it once back on the network.
   - A cleared browser or an uninstalled app loses unsynced leads; the app warns about this.
 - **Follow-up:** CA-29 (encrypted queue), CA-30 (sync), CA-32 (status), CA-34 (errors), CA-53 (minimisation), CA-75 (persistent storage, Home Screen), CA-57 and CA-88 (offline end-to-end and real-device tests). Tests: state transitions of the queue; boundary values of the retry delays (10, 15, 30, 60, 60 s) and reset after success.
 
