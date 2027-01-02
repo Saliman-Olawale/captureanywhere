@@ -98,7 +98,8 @@ class SecurityConfiguration {
      * Bruno and the CRMs are not web pages: this rule does not concern them.
      */
     @Bean
-    CorsConfigurationSource corsConfigurationSource(@Value("${captureanywhere.scan-app-addresses}") List<String> addresses) {
+    CorsConfigurationSource corsConfigurationSource(
+            @Value("${captureanywhere.scan-app-addresses}") List<String> addresses) {
         var scanApp = new CorsConfiguration();
         scanApp.setAllowedOriginPatterns(addresses);
         scanApp.setAllowedMethods(List.of("GET", "POST"));

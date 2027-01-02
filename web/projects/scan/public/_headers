@@ -1,10 +1,15 @@
 # Read by Cloudflare, never sent to visitors (CA-86). Each answer carries these headers.
 # connect-src: the only other address the app may call is the hub.
 # style-src: Angular adds the styles of its components to the page while it runs.
+# trusted-types: text read from a QR code can never become code. "default" approves the service worker (service-worker-file.ts).
 # Referrer-Policy: the invitation link holds a secret, so no other website must see our addresses.
+# X-Robots-Tag: an invitation link must never appear in a search engine.
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://captureanywhere.onrender.com; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://captureanywhere.onrender.com; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types angular angular#bundler default
   Permissions-Policy: camera=(self), microphone=(), geolocation=()
   Referrer-Policy: no-referrer
   X-Content-Type-Options: nosniff
-  Strict-Transport-Security: max-age=31536000
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  Strict-Transport-Security: max-age=63072000; includeSubDomains
+  X-Robots-Tag: noindex, nofollow

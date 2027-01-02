@@ -28,11 +28,15 @@
     "@angular/build": "^22.3.2",
     "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.3.0",
+    "@lhci/cli": "^0.18.0",
     "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^31.0.0",
     "prettier": "^3.8.1",
     "typescript": "~6.0.2",
     "vitest": "^5.0.0",
     "wrangler": "^4.177.0"
+  },
+  "overrides": {
+    "ws": "^8.23.4"
   }
 }

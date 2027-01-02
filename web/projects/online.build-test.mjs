@@ -19,10 +19,23 @@ for (const app of ['scan', 'console']) {
 
   test(`TC-86-04 ${app}: the security headers are published and strict`, () => {
     const headers = read('_headers');
-    const scripts = headers.match(/script-src ([^;]+);/)[1];
-
-    assert.equal(scripts, "'self'");
-    assert.match(headers, app === 'scan' ? /camera=\(self\)/ : /camera=\(\)/);
+    const expected = [
+      "default-src 'none'",
+      "script-src 'self';",
+      "base-uri 'self'",
+      "frame-ancestors 'none'",
+      "require-trusted-types-for 'script'",
+      `Permissions-Policy: camera=(${app === 'scan' ? 'self' : ''})`,
+      'Referrer-Policy: no-referrer',
+      'X-Content-Type-Options: nosniff',
+      'Cross-Origin-Opener-Policy: same-origin',
+      'Cross-Origin-Resource-Policy: same-origin',
+      'Strict-Transport-Security: max-age=63072000; includeSubDomains',
+      'X-Robots-Tag: noindex, nofollow',
+    ];
+    for (const rule of expected) {
+      assert.ok(headers.includes(rule), `missing: ${rule}`);
+    }
   });
 
   test(`TC-86-05 ${app}: no script inside the page, the headers would block it`, () => {

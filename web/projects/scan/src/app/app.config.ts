@@ -2,12 +2,13 @@ import { ApplicationConfig, provideBrowserGlobalErrorListeners, isDevMode } from
 import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
 import { provideServiceWorker } from '@angular/service-worker';
+import { SERVICE_WORKER_FILE } from './service-worker-file';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
-    provideServiceWorker('ngsw-worker.js', {
+    provideServiceWorker(SERVICE_WORKER_FILE, {
       enabled: !isDevMode(),
       registrationStrategy: 'registerWhenStable:30000',
     }),

@@ -56,7 +56,22 @@ Cloudflare builds and publishes both applications by itself: a pull request gets
 - The name of the Worker and the one of `wrangler.jsonc` must be the same, otherwise the build fails.
 - We use `versions upload` for the previews, not `wrangler preview`, which is still in open beta.
 - The hub only answers to the addresses listed in `SCAN_APP_ADDRESSES` ([hub/README.md](../hub/README.md)).
+- Cloudflare does not build pull requests that come from a fork: a stranger cannot publish a page under our address. Checked by others, not written in its documentation: look at the first one that arrives.
 - **If a screen works with `npm start` but not online,** open the browser console: a line "Content Security Policy" means that `_headers` blocks something.
+
+**What the headers protect against.** They follow the [OWASP list](https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html) and the [Angular guide](https://angular.dev/best-practices/security).
+
+| Header | Protection |
+|---|---|
+| `Content-Security-Policy` | Only our scripts run, only the hub is called, no other website can show our page in a frame |
+| `require-trusted-types-for` | Text, for example the name read from a QR code, can never become code |
+| `Permissions-Policy` | Camera for the scan app only; no microphone, no position |
+| `Referrer-Policy`, `X-Robots-Tag` | The invitation link is given to no other website and no search engine |
+| `Strict-Transport-Security` | Always HTTPS |
+| `X-Content-Type-Options`, `Cross-Origin-*` | Other websites cannot misuse our files or our window |
+
+- **Known limit:** `style-src` keeps `'unsafe-inline'`, because Angular adds its styles while it runs. Angular accepts it for files served without a server of ours. It concerns styles only, never scripts.
+- **A new library that starts its own script** (camera, OCR) must be approved in `service-worker-file.ts`, otherwise the browser blocks it.
 
 ## Folders
 

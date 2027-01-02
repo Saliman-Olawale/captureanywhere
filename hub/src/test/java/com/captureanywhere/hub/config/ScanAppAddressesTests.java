@@ -1,7 +1,7 @@
 package com.captureanywhere.hub.config;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -15,7 +15,10 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
-/** Before a call, the browser asks the hub whether the page may make it (CORS). The addresses are in {@link IntegrationTest}. */
+/**
+ * Before a call, the browser asks the hub whether the page may make it (CORS).
+ * The accepted addresses are in {@link IntegrationTest}.
+ */
 @IntegrationTest
 class ScanAppAddressesTests {
 
@@ -38,6 +41,7 @@ class ScanAppAddressesTests {
     @ParameterizedTest(name = "{0}")
     @ValueSource(strings = {
             "https://example.com",
+            "null",
             "http://captureanywhere-scan.team.workers.dev",
             "https://captureanywhere-scan.other.workers.dev",
             "https://ca-22-captureanywhere-scan.other.workers.dev",
@@ -59,9 +63,27 @@ class ScanAppAddressesTests {
     }
 
     @Test
-    @DisplayName("TC-86-06 a tool that is not a web page is not concerned")
+    @DisplayName("TC-86-06 being accepted here does not replace the token, and the app can read the refusal")
+    void stillAsksForAToken() throws Exception {
+        String scanApp = "https://captureanywhere-scan.team.workers.dev";
+
+        mvc.perform(post(CAPTURES).header(HttpHeaders.ORIGIN, scanApp))
+                .andExpect(status().isUnauthorized())
+                .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, scanApp))
+                .andExpect(header().doesNotExist(HttpHeaders.ACCESS_CONTROL_ALLOW_CREDENTIALS));
+    }
+
+    @Test
+    @DisplayName("TC-86-06 the real call of another website is refused too")
+    void refusesTheCallItself() throws Exception {
+        mvc.perform(post(CAPTURES).header(HttpHeaders.ORIGIN, "https://example.com"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("TC-86-06 a tool that is not a web page only needs its token")
     void ignoresToolsWithoutAnOrigin() throws Exception {
-        mvc.perform(get("/actuator/health")).andExpect(status().isOk());
+        mvc.perform(post(CAPTURES)).andExpect(status().isUnauthorized());
     }
 
     private static MockHttpServletRequestBuilder browserQuestion(String path, String address) {
