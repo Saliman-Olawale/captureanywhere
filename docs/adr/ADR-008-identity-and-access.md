@@ -1,7 +1,7 @@
 # ADR-008: Sign in administrators with a magic link and scanners with an event invitation link
 
 - **Status:** Accepted
-- **Date:** 2026-12-06 (amended on 2026-12-28 and 2026-12-29: duration of the phone session, export with the API key; amended on 2026-12-31: optional email of the scanner, no invitation between administrators; amended on 2027-01-01: end of scanning, two devices per administrator, access cut by our team)
+- **Date:** 2026-12-06 (amended on 2026-12-28 and 2026-12-29: duration of the phone session, export with the API key; amended on 2026-12-31: optional email of the scanner, no invitation between administrators; amended on 2027-01-01: end of scanning, two devices per administrator, access cut by our team; amended on 2027-01-02: renewal of the refresh token, joining on iPhone)
 - **Deciders:** Olawalé Saliman (Lead Developer, approver)
 - **Informed:** Esther Muthiora (Business Analyst & PM)
 - **Jira:** CA-82
@@ -65,6 +65,11 @@ For scanners, only one option fits the constraints: an **event invitation link**
 - The scanner types their name and, if they want, their **work email**. The email only gives them their new leads in the CRM (ADR-016, CA-261): a note on the screen says so. It is not verified and never gives an access. It is deleted with the registration of the phone.
 - Scanning stops **24 hours** after the end of the last day of the event, in its time zone: at the end of the next day. It was 5 days until 2027-01-01; a shorter delay keeps people unrelated to the event out of its reports. The refresh token stays valid until **30 days** after the end, only to send the captures left on a phone that stayed offline (CA-17, CA-19).
 
+- **The refresh token changes at each renewal** (added on 2027-01-02, CA-19). The previous one stays valid until the new one is used once, then it is refused. RFC 9700 asks for this change, or for a token tied to the device by cryptography. Without the tolerance, one answer lost on a bad network would lock the phone out with its captures.
+- The answer of the renewal also carries the event: a phone already registered learns the new name and dates (added on 2027-01-02, CA-95).
+- The same phone that joins the same event twice stays one scanner, with the last name typed (added on 2027-01-02).
+- **On iPhone, the app is installed first** (added on 2027-01-02, CA-79, CA-75). An app on the Home Screen does not share its storage with Safari, so a session opened in Safari is lost there. The page asks to add the app to the Home Screen, and the "Join" screen has a field to paste the link. To confirm on a real iPhone before building it.
+
 **Systems (public API): one API key per organisation.**
 
 - Used by the "Send to scanner" button on the Salesforce Campaign (CA-96) to create an event through `POST /api/v1/events` (CA-95).
@@ -79,6 +84,7 @@ For scanners, only one option fits the constraints: an **event invitation link**
 - **Positive:** no password anywhere; one identity model for every CRM; little security code to write and test.
 - **Negative:** the console depends on email delivery. The provider is Brevo, in development too ([ADR-019](ADR-019-email-delivery.md)). Secrets stay outside Git.
 - **Negative:** someone who reads the mailbox of an administrator also receives the sign-in link. The limit of two devices and the cut of the access reduce the damage; only passkeys (V2) prevent it.
+- **Negative:** on iPhone, joining takes one more step: install, then paste the link.
 - **Negative:** revoking a phone takes effect when its access token expires (15 minutes at most), and its unsynced leads can no longer be sent.
 - **Follow-up:** CA-83 (console sign-in), CA-79 (invitation link), CA-19 (scanner session), CA-80 (revocation), CA-93 (organisation set-up), CA-95 (public API key), CA-261 (email of the scanner). Tests: single-use and expired links, unknown address, replaced invitation link, revoked device, missing or revoked API key, third device, sign-out of all devices, disabled administrator, both limits at the end of the event.
 
@@ -86,4 +92,6 @@ For scanners, only one option fits the constraints: an **event invitation link**
 
 - Spring Security, One-Time Token Login: https://docs.spring.io/spring-security/reference/servlet/authentication/onetimetoken.html
 - Spring Security, Passkeys: https://docs.spring.io/spring-security/reference/servlet/authentication/passkeys.html
+- RFC 9700, OAuth 2.0 security, section 2.2.2 (refresh tokens): https://datatracker.ietf.org/doc/rfc9700/
+- WebKit bug 181849, storage of Home Screen apps: https://bugs.webkit.org/show_bug.cgi?id=181849
 - ADR-001 (no CRM credentials on devices), ADR-009 (domain model).

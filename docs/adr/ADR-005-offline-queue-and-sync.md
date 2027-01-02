@@ -46,6 +46,7 @@ Forces at stake:
 - **Batches** of up to 200 captures (aligned with ADR-004).
 - **States of a capture:** `PENDING` → `SENDING` → `RECEIVED` (by the hub) → `IN_CRM`. A failed send returns to `PENDING`. Errors are either temporary (network, 5xx: retried automatically) or "to fix" (refused by validation: shown on the Sync screen, never blocking the others).
 - **Minimisation:** once a capture is `RECEIVED`, the phone deletes the contact details and keeps only id, name, company, temperature and status for the "My leads" list.
+- **Final status** (added on 2027-01-02, CA-30): the phone reads it after a send, when the app opens, on return to the foreground, on the Sync screen and with the button. Without the last three, an app left open would never show `IN_CRM`. There is no permanent polling.
 - **Leaving the event:** blocked while captures are not `RECEIVED`; then the queue and the key are deleted.
 
 ## Consequences
