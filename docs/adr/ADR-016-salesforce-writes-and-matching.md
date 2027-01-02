@@ -1,7 +1,7 @@
 # ADR-016: The hub writes `Lead_Capture__c`; Salesforce automation does the rest
 
 - **Status:** Accepted
-- **Date:** 2026-12-25 (amended on 2026-12-26: the email is required, and one matching rule for every CRM, CA-16; amended on 2026-12-28: check-in and refused consent; amended on 2026-12-29: content of a new Lead; amended on 2026-12-31: owner of a new Lead, correction of a Lead)
+- **Date:** 2026-12-25 (amended on 2026-12-26: the email is required, and one matching rule for every CRM, CA-16; amended on 2026-12-28: check-in and refused consent; amended on 2026-12-29: content of a new Lead; amended on 2026-12-31: owner of a new Lead, correction of a Lead; amended on 2027-01-01: owner in HubSpot)
 - **Deciders:** Olawalé Saliman (Lead Developer, approver)
 - **Informed:** Esther Muthiora (Business Analyst & PM)
 - **Jira:** CA-103
@@ -55,9 +55,11 @@ A new Lead receives, in standard fields only: first name, last name, email, phon
 
 **Owner of a new Lead**, in this order:
 
-1. The person who scanned, if the work email they gave is the email of an active user of the org (CA-261).
+1. The person who scanned, if the work email they gave is the email of an active user of the org (CA-261). Apex finds the user: the hub only sends the email with the capture.
 2. Otherwise, the active lead assignment rule of the org (CA-38).
 3. Otherwise, the integration user.
+
+**In HubSpot, the same first rule** (added on 2027-01-01, CA-41): the adapter finds the active owner with this email through the Owners API and writes it on the new contact. Otherwise the contact has no owner. A CSV export has no owner.
 
 The owner of an existing record never changes.
 

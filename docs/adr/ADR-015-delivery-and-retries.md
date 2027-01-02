@@ -1,7 +1,7 @@
 # ADR-015: Deliver from the hub at once, retry in the hub, and wake it up with GitHub Actions
 
 - **Status:** Accepted
-- **Date:** 2026-12-25 (amended on 2026-12-28: form of the alert; on 2026-12-31: refused contacts in the console)
+- **Date:** 2026-12-25 (amended on 2026-12-28: form of the alert; on 2026-12-31: refused contacts in the console; on 2027-01-01: "Resend all")
 - **Deciders:** Olawalé Saliman (Lead Developer, approver)
 - **Informed:** Esther Muthiora (Business Analyst & PM)
 - **Jira:** CA-103
@@ -52,6 +52,7 @@ The hub works it out from the outbox: 5 failed attempts, or access to the CRM re
 **After 24 hours**
 
 - The refused contact is corrected or resent **from the phone** (CA-34). A resend starts a new 24-hour period. In the MVP, the console shows the refused contacts with their reason and exports them as CSV (CA-47): it does not correct them.
+- **"Resend all" in the console** (added on 2027-01-01): the administrator sends again, unchanged, all the captures of the event with the reason `DELIVERY_EXPIRED`. Without it, each scanner would have to resend their own captures after an outage of the CRM. The other errors stay as they are.
 - `DELIVERY_EXPIRED` is the only error that an unchanged resend sends to the CRM again. For any other reason, the hub answers `ERROR` without calling the CRM.
 - If it still fails, the administrator exports the refused contacts as CSV and imports them by hand. They are reported before any deletion (ADR-011).
 
