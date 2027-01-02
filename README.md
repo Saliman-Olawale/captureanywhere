@@ -11,6 +11,7 @@ Team: Esther Muthiora (Business Analyst & PM), Olawalé Saliman (Lead Developer)
 - [Data model](docs/data-model.md): where data lives and the hub tables.
 - [API contract](docs/api/openapi-v1.yaml): what the apps, the CRMs and the hub exchange (OpenAPI).
 - [Sprint 1 test cases](docs/test-cases-s1.md).
+- [Sprint 2 test plan](docs/test-plan-s2.md) and [test cases](docs/test-cases-s2.md).
 - [Docker commands](docs/docker.md).
 - [Salesforce commands and release path](docs/salesforce.md): CLI, and the way from dev to UAT to production.
 - [Clickable mockup](docs/mockup/README.md): screens of the scan app and the web console.
