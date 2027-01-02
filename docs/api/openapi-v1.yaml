@@ -614,8 +614,10 @@ components:
             invitationLink:
               type: string
               format: uri
-              description: Link that scanners open to join. Its secret has at least 128 bits (ADR-008).
-              example: https://app.example.com/j/Zk3rX8vQ1mT6bY0wLp9sHd
+              description: >-
+                Link that scanners open to join. Its secret has at least 128 bits and comes after a `#`,
+                so that the browser sends it to no website (ADR-008).
+              example: https://app.example.com/j#Zk3rX8vQ1mT6bY0wLp9sHd
 
     JoinRequest:
       type: object
@@ -625,7 +627,7 @@ components:
           type: string
           minLength: 22
           maxLength: 128
-          description: Secret part of the invitation link.
+          description: Secret part of the invitation link, after the `#`.
           example: Zk3rX8vQ1mT6bY0wLp9sHd
         displayName:
           type: string

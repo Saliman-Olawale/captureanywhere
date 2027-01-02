@@ -38,7 +38,7 @@ Test conditions: preview, update, direct links, security headers, access to the 
 |---|---|---|---|---|---|---|---|---|---|
 | TC-86-01 | Preview of a pull request | CL | ST | Manual | 1 | PR that changes `web/` | An address is posted in the PR and opens this version of the scan app and of the console; the stable address does not change | Scenario 1 | Ready |
 | TC-86-02 | Update after a merge | CL | ST | Manual | 1 | Same PR, merged | The stable address serves the new version, without any manual step | Scope | Ready |
-| TC-86-03 | Link opened directly | EP | ST | Manual | 1 | `/j/7Kq2xR9m`, `/leads` and `/does-not-exist`, in a new browser | The app opens each time and shows its own screen or its own "Page not found", never the error page of Cloudflare | Scenario 2 | Ready |
+| TC-86-03 | Link opened directly | EP | ST | Manual | 1 | `/j#7Kq2xR9m`, `/leads` and `/does-not-exist`, in a new browser | The app opens each time and shows its own screen or its own "Page not found", never the error page of Cloudflare | Scenario 2 | Ready |
 | TC-86-04 | Security headers | CL | ST | Manual | 1 | Answer of both stable addresses | A Content-Security-Policy without `unsafe-inline` for scripts; camera allowed for our own address only; `http://` leads to `https://` | Scope | Ready |
 | TC-86-05 | Nothing blocked by mistake | CL | ST | Manual | 1 | Online app, every screen opened, browser console open | No Content-Security-Policy error; fonts, images and calls to the hub work | Scope | Ready |
 | TC-86-06 | Who can call the hub from a browser | DT | CIT | Auto | 1 | Origin: stable scan app, another website, none | Accepted; refused by the browser rules (CORS); accepted (Bruno, Salesforce) | Scope | Ready |
@@ -177,6 +177,7 @@ Test conditions: secret, validity, replacement, other event, offline, real phone
 | TC-79-17 | Real phone, link received by WhatsApp | EP | AT | Manual | 1 | Android, then iPhone | The app opens, joins and keeps its session after being closed | Scenario 1 | Ready |
 | TC-79-18 | iPhone, app on the Home Screen | STT | AT | Manual | 1 | Link opened in Safari, app added to the Home Screen as the page asks, opened from there, link pasted | The scanner joins in the installed app, which keeps its session. Safari and the installed app do not share their storage, by design of iOS | EG | Ready |
 | TC-79-19 | Link pasted | EP | ST | Auto | 1 | Complete link, link with spaces around it, other text | Joins, joins, clear message | EG | Ready |
+| TC-79-20 | Secret never sent with an address | EG | ST | Auto | 1 | Link `/j#<secret>` opened, every call of the browser recorded | The secret is in no address called; only the body of `POST /scanners` holds it; the address bar no longer shows it | ADR-008 | Ready |
 
 ## 10. CA-19 · Stay signed in
 
@@ -434,8 +435,9 @@ All answered by Olawalé on 02/01/2027.
 | OQ-27 | CA-261 | Two active Salesforce users have the same email. Who owns the Lead? | Nobody is guessed: the assignment rule decides | TC-261-10 |
 | OQ-28 | CA-86 | Can the preview of a pull request call the real hub? | Yes, for the previews of our scan app only. Without it, a screen cannot be tried on a phone before its merge | TC-86-07 |
 | OQ-29 | CA-86 | The size limit is 300 kB compressed, but the limit of Angular counts uncompressed files. How do we check it? | A small script in the CI measures the compressed size. The limit of Angular stays as a first guard | TC-86-08 |
+| OQ-30 | CA-79 | The secret of the link is part of its address, so Cloudflare receives it and may keep it in its logs. How do we avoid it? | The secret goes after a `#`, a part that a browser never sends: `/j#<secret>` instead of `/j/<secret>` | TC-79-20 |
 
-**Sources:** [RFC 9700](https://datatracker.ietf.org/doc/rfc9700/), section 2.2.2 (OQ-16); [WebKit bug 181849](https://bugs.webkit.org/show_bug.cgi?id=181849), storage of the Home Screen apps (OQ-21); code of `@angular/build` 22.3.2, `budget-stats.js` (OQ-29).
+**Sources:** [RFC 9700](https://datatracker.ietf.org/doc/rfc9700/), section 2.2.2 (OQ-16); [WebKit bug 181849](https://bugs.webkit.org/show_bug.cgi?id=181849), storage of the Home Screen apps (OQ-21); [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986#section-3.5), section 3.5 (OQ-30); code of `@angular/build` 22.3.2, `budget-stats.js` (OQ-29).
 
 ## 22. Traceability matrix
 
@@ -514,7 +516,7 @@ Cases beyond the Gherkin are traced in the *Trace* column. Those that show a mis
 | CA-93 | 13 | 10 | 3 | 11 | 0 |
 | CA-17 | 14 | 14 | 0 | 10 | 0 |
 | CA-95 | 14 | 14 | 0 | 11 | 0 |
-| CA-79 | 19 | 17 | 2 | 18 | 0 |
+| CA-79 | 20 | 18 | 2 | 19 | 0 |
 | CA-19 | 16 | 15 | 1 | 14 | 0 |
 | CA-74 | 10 | 9 | 1 | 9 | 0 |
 | CA-29 | 12 | 11 | 1 | 10 | 0 |
@@ -525,4 +527,4 @@ Cases beyond the Gherkin are traced in the *Trace* column. Those that show a mis
 | CA-30 | 18 | 14 | 4 | 18 | 0 |
 | CA-53 | 6 | 6 | 0 | 5 | 0 |
 | CA-261 | 13 | 12 | 1 | 12 | 0 |
-| **Total** | **216** | **185** | **31** | **183** | **0** |
+| **Total** | **217** | **186** | **31** | **184** | **0** |

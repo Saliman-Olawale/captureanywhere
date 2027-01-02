@@ -1,7 +1,7 @@
 # ADR-008: Sign in administrators with a magic link and scanners with an event invitation link
 
 - **Status:** Accepted
-- **Date:** 2026-12-06 (amended on 2026-12-28 and 2026-12-29: duration of the phone session, export with the API key; amended on 2026-12-31: optional email of the scanner, no invitation between administrators; amended on 2027-01-01: end of scanning, two devices per administrator, access cut by our team; amended on 2027-01-02: renewal of the refresh token, joining on iPhone)
+- **Date:** 2026-12-06 (amended on 2026-12-28 and 2026-12-29: duration of the phone session, export with the API key; amended on 2026-12-31: optional email of the scanner, no invitation between administrators; amended on 2027-01-01: end of scanning, two devices per administrator, access cut by our team; amended on 2027-01-02: renewal of the refresh token, joining on iPhone, secret of the link after a `#`)
 - **Deciders:** Olawalé Saliman (Lead Developer, approver)
 - **Informed:** Esther Muthiora (Business Analyst & PM)
 - **Jira:** CA-82
@@ -61,6 +61,7 @@ For scanners, only one option fits the constraints: an **event invitation link**
 **Scanners (scan app): event invitation link + device-bound tokens.**
 
 - Each event has one invitation link, created by the hub when the event is created (from the console or through the public API). It holds a random secret of at least 128 bits. The hub keeps a hash to verify it and an encrypted copy so that the console can show the link again at any time. It is valid until the event ends. The administrator can replace it; phones already registered stay active.
+- **The secret comes after a `#`** (added on 2027-01-02, CA-79): `https://<scan app>/j#<secret>`. A browser never sends this part of an address, so the secret cannot stay in the logs of Cloudflare, in those of a messaging app that shows a preview of the link, or in those of another website. The app reads it, removes it from the address bar, and sends it only to the hub, in the body of `POST /scanners`.
 - Opening the link registers the phone: 15-minute JWT access token + refresh token bound to the device, revocable from the console (CA-80). The session works offline.
 - The scanner types their name and, if they want, their **work email**. The email only gives them their new leads in the CRM (ADR-016, CA-261): a note on the screen says so. It is not verified and never gives an access. It is deleted with the registration of the phone.
 - Scanning stops **24 hours** after the end of the last day of the event, in its time zone: at the end of the next day. It was 5 days until 2027-01-01; a shorter delay keeps people unrelated to the event out of its reports. The refresh token stays valid until **30 days** after the end, only to send the captures left on a phone that stayed offline (CA-17, CA-19).
@@ -92,6 +93,7 @@ For scanners, only one option fits the constraints: an **event invitation link**
 
 - Spring Security, One-Time Token Login: https://docs.spring.io/spring-security/reference/servlet/authentication/onetimetoken.html
 - Spring Security, Passkeys: https://docs.spring.io/spring-security/reference/servlet/authentication/passkeys.html
+- RFC 3986, section 3.5 (the part after `#` is used by the browser only): https://www.rfc-editor.org/rfc/rfc3986#section-3.5
 - RFC 9700, OAuth 2.0 security, section 2.2.2 (refresh tokens): https://datatracker.ietf.org/doc/rfc9700/
 - WebKit bug 181849, storage of Home Screen apps: https://bugs.webkit.org/show_bug.cgi?id=181849
 - ADR-001 (no CRM credentials on devices), ADR-009 (domain model).

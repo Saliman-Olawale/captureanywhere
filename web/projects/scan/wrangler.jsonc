@@ -9,7 +9,7 @@
   "preview_urls": true,
   "assets": {
     "directory": "../../dist/scan/browser",
-    // An address such as /j/7Kq2xR9m is not a file: answer with the app, which shows the right screen.
+    // An address such as /j is not a file: answer with the app, which shows the right screen.
     "not_found_handling": "single-page-application",
   },
 }
