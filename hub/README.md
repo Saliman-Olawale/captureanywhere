@@ -103,7 +103,7 @@ A browser lets a web page call the hub only if the hub accepts the address of th
 On Render, service of the hub, **Environment:** add the stable address of the scan app and its previews, where `*` stands for the name of a preview:
 
 ```
-https://captureanywhere-scan.<our-subdomain>.workers.dev,https://*-captureanywhere-scan.<our-subdomain>.workers.dev
+https://captureanywhere-scan.captureanywhere.workers.dev,https://*-captureanywhere-scan.captureanywhere.workers.dev
 ```
 
 - This is not a secret, and it does not replace the token: it only tells browsers which pages are ours.

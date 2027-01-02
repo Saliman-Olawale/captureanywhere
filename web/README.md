@@ -32,6 +32,8 @@ You need Node.js 24 or 26. From this folder, `npm install` once, then:
 
 ## Online
 
+Scan app: https://captureanywhere-scan.captureanywhere.workers.dev · Console: https://captureanywhere-console.captureanywhere.workers.dev
+
 Cloudflare builds and publishes both applications by itself: a pull request gets its own address, a merge updates the stable one ([ADR-007](../docs/adr/ADR-007-zero-budget-hosting.md)). No key of Cloudflare is stored in GitHub.
 
 | File | What it decides |
@@ -47,7 +49,8 @@ Cloudflare builds and publishes both applications by itself: a pull request gets
 | Root directory | `web/projects/scan` | `web/projects/console` |
 | Build command | `cd ../.. && npm ci && npx ng build scan` | `cd ../.. && npm ci && npx ng build console` |
 | Deploy command | `npx wrangler deploy` | `npx wrangler deploy` |
-| Command for the other branches | `npx wrangler versions upload` | `npx wrangler versions upload` |
+| Preview command | `npx wrangler versions upload` | `npx wrangler versions upload` |
+| Build variable `NODE_VERSION` | `24` | `24` |
 | Build watch paths | `web/*` | `web/*` |
 
 - The name of the Worker and the one of `wrangler.jsonc` must be the same, otherwise the build fails.
