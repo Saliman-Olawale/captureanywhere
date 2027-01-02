@@ -3,7 +3,7 @@
 - **Sprint:** S2 · Online MVP: event, scan, multi-CRM (02/01/2027 → 15/01/2027)
 - **Jira:** CA-353
 - **Author:** Olawalé Saliman · **Approver:** Olawalé Saliman · **Informed:** Esther Muthiora
-- **Version:** 1.0 · **Date:** 02/01/2027 · **Status:** Draft
+- **Version:** 1.0 · **Date:** 02/01/2027 · **Status:** Approved with the merge of pull request #61
 - **Related:** [Sprint 2 test cases](test-cases-s2.md), [Sprint 1 test plan](test-plan-s1.md), [Sprint 1 completion report](test-reports/s1-completion.md)
 
 ## 1. Context
@@ -48,7 +48,7 @@ CA-91, CA-236 and CA-237 deliver documents: they are reviewed, not executed.
 
 - Jira stories and sub-tasks: Gherkin criteria and technical notes.
 - [API contract v1](api/openapi-v1.yaml). It is corrected **before** the code for CA-95 (second call), CA-19 (renewal of the token) and CA-261 (email).
-- ADR-004, 005, 007, 008, 009, 011, 015, 016, 017 and 018. The amendments of 1 January to ADR-008, 015 and 016 are in pull request #60.
+- ADR-004, 005, 007, 008, 009, 011, 015, 016, 017 and 018. ADR-005 and ADR-008 include the answers of 2 January.
 - [Mockup](mockup/README.md), screens 1, 3 to 7 and 10.
 - Business rules RG-01 to RG-17 of the functional specification.
 
@@ -87,7 +87,7 @@ Risk level = likelihood × impact.
 |---|---|---|---|---|---|---|
 | R1 | Project | The sprint is too full: a story is rushed, or its tests are skipped | High | High | High | Priority 1 cases first. Review on 08/01: a story that does not fit moves to Sprint 3 with its tests, it is never merged without them |
 | R2 | Product | A capture is lost on the phone | Medium | High | High | TC-29-04 to TC-29-09, TC-30-09 to TC-30-13, TC-74-04, TC-74-05, TC-19-07 |
-| R3 | Product | On iPhone, the scanner joins in Safari, then finds an empty app on the Home Screen | High | High | High | Tried on the real iPhone as soon as CA-79 works (TC-79-18); OQ-21 |
+| R3 | Product | On iPhone, the scanner joins in Safari, then finds an empty app on the Home Screen | High | High | High | Tried on the real iPhone as soon as CA-79 works (TC-79-18). The app is installed first, then the link is pasted in it (OQ-21) |
 | R4 | Product | The app does not open offline on a real phone | Medium | High | High | TC-15-04, TC-15-05 and TC-72-09 on the day CA-86 is merged |
 | R5 | Product | The opening of the capture API to real phones lets somebody else in | Medium | High | High | TC-19-02, TC-19-03, TC-19-08, TC-19-10, TC-95-06, TC-95-10, TC-95-13 |
 | R6 | Product | Personal data is readable on the phone or in a log | Low | High | Medium | TC-29-02, TC-29-03, TC-53-01, TC-74-09, TC-79-07, TC-93-10, TC-261-05 |
@@ -135,7 +135,7 @@ Independence is low: the same people design, code and test. To compensate, the e
 
 ### 8.5 Automation and regression
 
-- **Automated:** 184 of the 215 cases. **Manual:** 31 cases: the real phones, the real org, the online set-up, and the pull requests made to fail.
+- **Automated:** 185 of the 216 cases. **Manual:** 31 cases: the real phones, the real org, the online set-up, and the pull requests made to fail.
 - **Regression:** on each pull request, the CI runs the whole suite of each folder that changed, Sprint 1 included. The journeys are part of the `web` job once CA-85 is merged.
 - **Traceability:** the test case ID is in the name of the automated test. One automated test may cover several cases.
 - **Bruno:** each new address of the hub adds its request to `bruno/`, without any secret.
@@ -165,7 +165,7 @@ Severities and workflow are those of Sprint 1 ([section 8.6](test-plan-s1.md#86-
 
 ## 10. Entry criteria
 
-**Of the sprint:** this plan is approved, the open questions of priority 1 are answered, pull request #60 is merged.
+**Of the sprint:** this plan is approved and its questions are answered (done on 02/01/2027).
 
 **Of a story:**
 
@@ -206,11 +206,11 @@ The dates are the due dates in Jira. A story is tested in its own pull request.
 | 04/01 | CA-93 | Salesforce connection, guide |
 | 05/01 to 06/01 | CA-17, CA-95 | |
 | 07/01 to 08/01 | CA-79, CA-19 | Both phones: join, iPhone Home Screen, next morning. **Mid-sprint review on 08/01** |
-| 09/01 to 11/01 | CA-29, CA-74, CA-24, CA-26, CA-30 | Both phones: queue, synchronisation, hub asleep. Real org: refusal |
-| 12/01 to 14/01 | CA-53, CA-22, CA-25 | Both phones: printed badge, 10 seconds |
+| 09/01 to 11/01 | CA-29, CA-74, CA-24, CA-30 | Both phones: queue, synchronisation, hub asleep |
+| 12/01 to 14/01 | CA-53, CA-22, CA-25 with CA-26 | Both phones: printed badge, 10 seconds. Real org: refusal |
 | 15/01 | CA-261 | Real org: assignment rule. Whole chain, completion report, sprint review |
 
-**To correct in Jira:** CA-26 is due on 10/01, but it needs the qualification screen of CA-25, due on 14/01. Both should be built together.
+CA-25 and CA-26 share one screen: they are built together, for 14/01 (decided on 02/01). Until then, CA-30 is tested with generated captures, because the hub refuses a lead without a consent choice.
 
 ## 14. Deliverables
 

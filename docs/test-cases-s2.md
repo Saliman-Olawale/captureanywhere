@@ -6,7 +6,7 @@ Test specification of the Sprint 2 stories. The [Sprint 2 test plan](test-plan-s
 - **Jira:** CA-353
 - **Stories:** CA-86, CA-85, CA-73, CA-76, CA-93, CA-17, CA-95, CA-79, CA-19, CA-74, CA-29, CA-24, CA-25, CA-26, CA-22, CA-30, CA-53, CA-261, and the cases left open by Sprint 1 (section 20)
 - **Test basis:** Gherkin criteria and sub-tasks in Jira, ADR-004, 005, 007 to 009, 011, 015 to 018, the [API contract](api/openapi-v1.yaml), the [mockup](mockup/README.md), the business rules RG-01 to RG-17 of the functional specification
-- **Author:** Olawalé Saliman · **Review:** to do, by Olawalé Saliman; Esther Muthiora is informed
+- **Author:** Olawalé Saliman · **Review:** 02/01/2027, by Olawalé Saliman; Esther Muthiora is informed
 
 ## 1. Conventions
 
@@ -18,7 +18,7 @@ Identifiers, levels, techniques and data rules are those of Sprint 1 ([section 1
 | Level | CT component, CIT component integration, ST system, SIT with the real Salesforce, AT acceptance on a real org or phone |
 | Mode | Auto (runs in the CI), Manual, or Manual (test PR): a pull request made to fail, never merged |
 | Priority | **1**: run before the story is merged. **2**: run last; may be moved with a written reason if time is short |
-| Status | *Ready*, or *OQ-nn*: waits for an answer in section 21 |
+| Status | *Ready*: the expected result is known. *OQ-nn*: waits for an answer |
 
 **New in Sprint 2:** the priority column, and the level ST for the Playwright journeys.
 
@@ -42,8 +42,8 @@ Test conditions: preview, update, direct links, security headers, access to the 
 | TC-86-04 | Security headers | CL | ST | Manual | 1 | Answer of both stable addresses | A Content-Security-Policy without `unsafe-inline` for scripts; camera allowed for our own address only; `http://` leads to `https://` | Scope | Ready |
 | TC-86-05 | Nothing blocked by mistake | CL | ST | Manual | 1 | Online app, every screen opened, browser console open | No Content-Security-Policy error; fonts, images and calls to the hub work | Scope | Ready |
 | TC-86-06 | Who can call the hub from a browser | DT | CIT | Auto | 1 | Origin: stable scan app, another website, none | Accepted; refused by the browser rules (CORS); accepted (Bruno, Salesforce) | Scope | Ready |
-| TC-86-07 | Preview calling the hub | DT | CIT | Auto | 2 | Origin: preview of our scan app, preview of another account | Accepted; refused | EG | OQ-28 |
-| TC-86-08 | Size limit of the first load | BVA | ST | Manual (test PR) | 2 | Limit moved just below, then just above the size of the day | Just below: the build fails and says by how much. Just above: it passes | Scenario 3 | OQ-29 |
+| TC-86-07 | Preview calling the hub | DT | CIT | Auto | 2 | Origin: preview of our scan app, preview of another account | Accepted; refused | EG | Ready |
+| TC-86-08 | Size limit of the first load | BVA | ST | Manual (test PR) | 2 | Compressed size, limit of 300 kB moved just below, then just above the size of the day | Just below: the build fails and says by how much. Just above: it passes | Scenario 3 | Ready |
 | TC-86-09 | Accessibility limit | BVA | ST | Manual (test PR) | 2 | Lighthouse limit moved around the score of the day; target 90 | A score below the limit fails the job | Scope | Ready |
 | TC-86-10 | No secret in the build | CL | CT | Auto | 1 | Files of `dist/` | No token, key or password; the only configuration is the address of the hub | CLAUDE.md | Ready |
 
@@ -126,8 +126,8 @@ Test conditions: creation, names, dates, time zones, both limits at the end.
 | TC-17-08 | Event in another time zone | BVA | CT | Auto | 1 | Last day 20 January, America/New_York, phone set to Abidjan; 22 January 04:59:59, then 05:00:01 in Abidjan | Allowed, then closed | CA-163 | Ready |
 | TC-17-09 | Clock change during the last hours | BVA | CT | Auto | 2 | Last day 27 March 2027, Europe/Paris; 28 March 23:59:59, then 29 March 00:00:01, local time | Allowed, then closed: the rule is the end of the next day, which lasts 23 hours here | EG | Ready |
 | TC-17-10 | Capture made in time, sent late | BVA | CIT | Auto | 1 | Captured on 21 January; sent on 19 February 23:59:59, then on 20 February 00:00:01 (Abidjan) | Accepted; refused with 401 | Scenario 4, RG-09 | Ready |
-| TC-17-11 | Capture made after the limit | EP | CIT | Auto | 2 | `capturedAt` on 22 January | Refused alone, with the field `capturedAt`; the rest of the batch is accepted | EG | OQ-17 |
-| TC-17-12 | Event not started yet | EP | CT | Auto | 2 | The day before the first day | Scanning allowed | EG | OQ-18 |
+| TC-17-11 | Capture made after the limit | EP | CIT | Auto | 2 | `capturedAt` on 22 January | Refused alone, with the field `capturedAt`; the rest of the batch is accepted | EG | Ready |
+| TC-17-12 | Event not started yet | EP | CT | Auto | 2 | The day before the first day | Scanning allowed | EG | Ready |
 | TC-17-13 | What the scanner sees | STT | ST | Auto | 1 | App opened on 21, then on 22 January, with 2 captures waiting | 21: scanning works. 22: a message says that the event is over, the scan is closed, the 2 captures are still sent | Scenarios 3 and 4 | Ready |
 | TC-17-14 | Limit reached during a capture | STT | ST | Auto | 2 | Form opened at 23:59, saved at 00:01 | The capture is saved with the time of the scan, and accepted by the hub | EG | Ready |
 
@@ -150,7 +150,7 @@ Test conditions: creation, second call, isolation, key.
 | TC-95-11 | Key created | CL | CIT | Auto | 1 | Command of our team | Shown once; only its hash is in the database; never in the logs | CA-293 | Ready |
 | TC-95-12 | Key revoked | STT | CIT | Auto | 1 | Two keys of one organisation, one revoked | The next call with it gets a 401; the other key still works | CA-293 | Ready |
 | TC-95-13 | Token of a phone | EG | CIT | Auto | 1 | `POST /events` with the token of a scanner | 401: a phone cannot create an event | ADR-008 | Ready |
-| TC-95-14 | Event postponed after its end | STT | CIT | Auto | 2 | Event over, then dates moved to next week | The same link works again; phones already registered learn the new dates at their next refresh | EG | OQ-19 |
+| TC-95-14 | Event postponed after its end | STT | CIT | Auto | 2 | Event over, then dates moved to next week | The same link works again; phones already registered learn the new dates at their next refresh | EG | Ready |
 
 ## 9. CA-79 · Join with the invitation link
 
@@ -170,12 +170,13 @@ Test conditions: secret, validity, replacement, other event, offline, real phone
 | TC-79-10 | Link of another event | DT | ST | Auto | 1 | Phone on event A, link of event B; choice: stay, then leave | Stay: nothing changes. Leave: the phone joins B and keeps nothing of A | Scenario 3 | Ready |
 | TC-79-11 | Other event, captures waiting | DT | ST | Auto | 1 | Same, with 2 captures not sent | The app refuses to leave A, says why and offers to synchronise; the 2 captures are still there | RG-15 | Ready |
 | TC-79-12 | Same link opened again | EP | ST | Auto | 1 | Phone already on this event | Home opens; no second registration | TC-72-10 | Ready |
-| TC-79-13 | Same phone registered twice | STT | CIT | Auto | 2 | Same `deviceId`, same event, another name | One registration, with the last name; the old refresh token no longer works | EG | OQ-20 |
+| TC-79-13 | Same phone registered twice | STT | CIT | Auto | 2 | Same `deviceId`, same event, another name | One registration, with the last name; the old refresh token no longer works | EG | Ready |
 | TC-79-14 | Join without a network | EP | ST | Auto | 1 | Link opened once, then offline when the name is sent | Message "no network"; the link and the name are kept, and a second try works | EG | Ready |
 | TC-79-15 | Hub asleep | EG | ST | Auto | 1 | Simulated answer after 100 seconds; button pressed twice | A waiting message, then home; one registration only | Render free | Ready |
 | TC-79-16 | Test button removed | CL | ST | Auto | 1 | Production build | "Start a test session" no longer exists; without an invitation, no access | Scope | Ready |
 | TC-79-17 | Real phone, link received by WhatsApp | EP | AT | Manual | 1 | Android, then iPhone | The app opens, joins and keeps its session after being closed | Scenario 1 | Ready |
-| TC-79-18 | iPhone, then app on the Home Screen | STT | AT | Manual | 1 | Joined in Safari, app added to the Home Screen and opened from there | The scanner can work in the installed app. Safari and the installed app do not share their storage, by design of iOS | EG | OQ-21 |
+| TC-79-18 | iPhone, app on the Home Screen | STT | AT | Manual | 1 | Link opened in Safari, app added to the Home Screen as the page asks, opened from there, link pasted | The scanner joins in the installed app, which keeps its session. Safari and the installed app do not share their storage, by design of iOS | EG | Ready |
+| TC-79-19 | Link pasted | EP | ST | Auto | 1 | Complete link, link with spaces around it, other text | Joins, joins, clear message | EG | Ready |
 
 ## 10. CA-19 · Stay signed in
 
@@ -189,7 +190,7 @@ Test conditions: tokens, both durations, refusal, offline, return after the even
 | TC-19-04 | Refresh | EP | CIT | Auto | 1 | Access token expired, refresh token valid | New access token; the call succeeds | Scenario 1 | Ready |
 | TC-19-05 | Life of the refresh token | BVA | CIT | Auto | 1 | Last day 20 January, Abidjan; 19 February 23:59:59, then 20 February 00:00:01 | Accepted, then refused | Scenario 2, RG-09 | Ready |
 | TC-19-06 | Phone cut off | STT | CIT | Auto | 1 | Phone marked as revoked in the database | The refresh is refused; the access token in use stops within 15 minutes | ADR-008 | Ready |
-| TC-19-07 | Answer of the refresh lost | STT | CIT | Auto | 1 | Refresh done by the hub, answer never received, refresh asked again | The phone gets a working token: it is not locked out and its captures can leave | CA-167 | OQ-16 |
+| TC-19-07 | Answer of the refresh lost | STT | CIT | Auto | 1 | Refresh done by the hub, answer never received, refresh asked again | The previous refresh token still works until the new one is used once: the phone is not locked out and its captures leave. After that, the previous one is refused | CA-167 | Ready |
 | TC-19-08 | Event taken from the token | EG | CIT | Auto | 1 | Token of event A, capture id that belongs to event B | Refused; nothing changes in B | ADR-009 | Ready |
 | TC-19-09 | Tokens well kept | CL | CIT | Auto | 1 | Database and logs | Hash of the refresh token only; no token in the logs | ADR-011 | Ready |
 | TC-19-10 | Test scanner removed | CL | CIT | Auto | 1 | Hub with and without the development profile, no token | 401 both times. Replaces TC-31-31 | CA-167 | Ready |
@@ -273,7 +274,7 @@ Test conditions: rating, questions, note, nothing mandatory, speed.
 | TC-25-02 | Nothing filled | EP | ST | Auto | 1 | Consent only | Saved; no rating, no answer, no note | Scenario 2 | Ready |
 | TC-25-03 | Each rating | EP | CIT | Auto | 1 | Hot, Warm, Cold | `HOT`, `WARM`, `COLD` | API contract | Ready |
 | TC-25-04 | Codes, not translated words | EP | CT | Auto | 1 | Same answers, app in FR then in EN | The same codes of the contract are sent | API contract | Ready |
-| TC-25-05 | Preferred channel | DT | CIT | Auto | 2 | Follow-up meeting: yes, no, no answer; then a change from yes to no | Question shown for yes only; after the change, its answer is not sent | Mockup, screen 6 | OQ-24 |
+| TC-25-05 | Preferred channel | DT | CIT | Auto | 2 | Follow-up meeting: yes, no, no answer; then a change from yes to no | Question shown for yes only; after the change, its answer is not sent | Mockup, screen 6 | Ready |
 | TC-25-06 | Length of the note | BVA | CIT | Auto | 1 | 5,000, then 5,001 characters | Accepted, then flagged | API contract | Ready |
 | TC-25-07 | Change of mind | STT | CIT | Auto | 2 | Rating chosen, then touched again | No rating: nothing is mandatory | Scenario 2 | Ready |
 | TC-25-08 | App closed on this screen | STT | ST | Auto | 1 | Contact read, app closed before the save, then opened | The contact is not lost | CA-252 | Ready |
@@ -299,7 +300,7 @@ Test conditions: choice, text and version, refusal in Salesforce, opt-out never 
 | TC-26-01 | Accepted | EP | CIT | Auto | 1 | The attendee accepts | `given` true, version and time | Scenario 1 | Ready |
 | TC-26-02 | Refused | EP | CIT | Auto | 1 | The attendee refuses | `given` false, version and time; the capture is saved, "no marketing follow-up" | Scenario 2 | Ready |
 | TC-26-03 | No choice | EP | ST | Auto | 1 | Screen just opened, then "Save" | Nothing is chosen in advance; saving is blocked and says why | CA-254 | Ready |
-| TC-26-04 | Text and version | EP | CIT | Auto | 1 | App in FR, then in EN | Text of the language shown; the version kept identifies the text that was read | Scope | OQ-25 |
+| TC-26-04 | Text and version | EP | CIT | Auto | 1 | App in FR, then in EN | Text of the language shown; version `2027-01-fr`, then `2027-01-en` | Scope | Ready |
 | TC-26-05 | Refused, existing Lead, same name | DT R2 | CIT | Auto (Apex) | 1 | Lead Jane Doe | Opt-out ticked on this Lead | Scenario 2 | Ready |
 | TC-26-06 | Refused, existing Contact, same name | DT R2 | CIT | Auto (Apex) | 1 | Contact Jane Doe | Opt-out ticked on this Contact | ADR-016 | Ready |
 | TC-26-07 | Refused, new person | DT R1 | CIT | Auto (Apex) | 1 | Unknown email | New Lead, opt-out ticked | Scenario 3 | Ready |
@@ -320,9 +321,9 @@ Test conditions: reading of the text, camera, refusal, speed, offline.
 | TC-22-01 | vCard 3.0 and 4.0 | EP | CT | Auto | 1 | One complete card of each version | First name, last name, company, job title, email and mobile are right | Scenario 1 | Ready |
 | TC-22-02 | Special characters | EP | CT | Auto | 1 | `\,` `\;` `\n`, accents, a name in Arabic | Read as the person wrote them | CA-170 | Ready |
 | TC-22-03 | Ways of writing a card | EP | CT | Auto | 1 | Long lines folded, LF or CRLF, lower-case names, `item1.EMAIL` | Same contact | CA-170 | Ready |
-| TC-22-04 | Several emails or phones | EP | CT | Auto | 1 | 2 emails, one marked as preferred; a work phone and a mobile | The preferred email, otherwise the first one; the mobile | CA-170 | OQ-22 |
+| TC-22-04 | Several emails or phones | EP | CT | Auto | 1 | 2 emails, one marked as preferred; a work phone and a mobile | The preferred email, otherwise the first one; the mobile | CA-170 | Ready |
 | TC-22-05 | Card without an email | EP | ST | Auto | 1 | Name and company only | The form opens, pre-filled; the email is highlighted; saving is blocked until it is typed | CA-172 | Ready |
-| TC-22-06 | Full name only, or vCard 2.1 | EP | CT | Auto | 2 | `FN` without `N`; version 2.1 | As decided in the open question; nothing is lost | EG | OQ-23 |
+| TC-22-06 | Full name only, or vCard 2.1 | EP | ST | Auto | 2 | `FN:Jane Marie Doe` without `N`; then a card of version 2.1 | First name "Jane Marie", last name "Doe", to check by the scanner; then manual entry, with the text in the note | EG | Ready |
 | TC-22-07 | Not a vCard | EP | ST | Auto | 1 | A web address, a plain text | Manual entry opens, with the text in the note | Scenario 2 | Ready |
 | TC-22-08 | Broken card | EG | CT | Auto | 1 | Cut in the middle, empty | No crash; same way out as TC-22-07 | EG | Ready |
 | TC-22-09 | Value too long | BVA | CIT | Auto | 2 | First name of 41 characters | Pre-filled and flagged, never cut in silence | API contract | Ready |
@@ -354,7 +355,7 @@ Test conditions: triggers, batches, delays, lost answers, final status, real cha
 | TC-30-11 | Capture made during a send | EG | CIT | Auto | 1 | One capture saved while a batch leaves | It leaves in the next batch | EG | Ready |
 | TC-30-12 | Final status | EP | CIT | Auto | 1 | Salesforce, then CSV organisation, then a refusal by the CRM | `IN_CRM` with its time; `READY_TO_EXPORT` with its time; `ERROR` with its reason | CA-183 | Ready |
 | TC-30-13 | Capture unknown to the hub | STT | CIT | Auto | 1 | `RECEIVED` on the phone, absent from the answer | Sent again, without a duplicate | API contract | Ready |
-| TC-30-14 | When the status is read | STT | CIT | Auto | 1 | App left open after a send, CRM delivery finished 20 seconds later | The phone shows `IN_CRM` without being closed and opened | Scenario 1 | OQ-26 |
+| TC-30-14 | When the status is read | STT | CIT | Auto | 1 | App left open after a send; then each moment: return to the foreground, Sync screen, button | The status is read each time and the phone shows `IN_CRM`, without being closed. No call between these moments | Scenario 1 | Ready |
 | TC-30-15 | iPhone, app opened again | STT | AT | Manual | 1 | 3 captures offline, app in the background, network back, app opened | They leave at once | Scenario 2 | Ready |
 | TC-30-16 | Android, app in front | STT | AT | Manual | 1 | 3 captures in airplane mode, airplane mode off | They leave without any action | Scenario 1 | Ready |
 | TC-30-17 | Hub asleep | EG | AT | Manual | 1 | Hub asleep on Render (75 to 100 seconds to start), 3 captures | All delivered, no duplicate | Render free | Ready |
@@ -384,7 +385,7 @@ Test conditions: optional email, note, owner, fallback, existing records.
 | R1 | given | one, active, can own a Lead | This user |
 | R2 | none, or unknown | none, or inactive | Assignment rule, otherwise the user of the hub |
 | R3 | given | active, cannot own a Lead | Same as R2 |
-| R4 | given | several active | OQ-27 |
+| R4 | given | several active | Same as R2 |
 | R5 | any | the person is already in the CRM | Owner unchanged |
 
 | ID | Test case | Technique | Level | Mode | Priority | Preconditions / data | Expected result | Trace | Status |
@@ -398,7 +399,7 @@ Test conditions: optional email, note, owner, fallback, existing records.
 | TC-261-07 | Active user | DT R1 | CIT | Auto (Apex) | 1 | User `amina@example.com`; capture with another letter case | The new Lead belongs to Amina | Scenario 1 | Ready |
 | TC-261-08 | Unknown email, no email, inactive user | DT R2 | CIT | Auto (Apex) | 1 | The three cases | No refusal; the Lead does not belong to the inactive user | Scenarios 2 and 3 | Ready |
 | TC-261-09 | User who cannot own a Lead | DT R3 | CIT | Auto (Apex) | 1 | Active user without the right to own Leads | No refusal; same owner as without an email | Technical notes | Ready |
-| TC-261-10 | Several active users with this email | DT R4 | CIT | Auto (Apex) | 2 | 2 users | As decided in the open question; no refusal | EG | OQ-27 |
+| TC-261-10 | Several active users with this email | DT R4 | CIT | Auto (Apex) | 2 | 2 users | Nobody is guessed: same owner as without an email; no refusal | EG | Ready |
 | TC-261-11 | Person already in the CRM | DT R5 | CIT | Auto (Apex) | 1 | Lead of another sales rep | Same owner | Scenario 4 | Ready |
 | TC-261-12 | 200 captures, 3 scanners | BVA | CIT | Auto (Apex) | 1 | One batch | Each Lead has the right owner; no Salesforce limit reached | CA-37 | Ready |
 | TC-261-13 | Assignment rule on the real org | DT R2 | SIT | Manual | 1 | Active rule, unknown email; then no active rule | Owner chosen by the rule; then the user of the hub. Also closes a risk left by Sprint 1 | Scenarios 2 and 3 | Ready |
@@ -413,26 +414,26 @@ They keep their identifier and their description in the [Sprint 1 test cases](te
 | TC-72-09 | Offline navigation on a real phone: same reason | Same day |
 | TC-12-10 to TC-12-12 | Test event in EventSpark: needs the extension of the trial | When SparkSmiths answers |
 
-## 21. Open questions
+## 21. Answered questions
 
-Each question has a proposed answer. The case stays blocked until Olawalé decides.
+All answered by Olawalé on 02/01/2027.
 
-| OQ | Story | Question | Proposed answer | Cases | Decision |
-|---|---|---|---|---|---|
-| OQ-16 | CA-19 | Does the refresh token change at each renewal? | Yes, and the previous one stays valid until the new one is used. RFC 9700 asks for a change at each use, or a token tied to the device by cryptography. Without this tolerance, one lost answer would lock a phone out with its captures | TC-19-07 | To decide |
-| OQ-17 | CA-17 | A capture was made after the end of scanning. What does the hub do? | It refuses this capture only, with the field `capturedAt`. The phone already blocks the scan; this protects the reports if its clock is wrong | TC-17-11 | To decide |
-| OQ-18 | CA-17 | Can a phone scan before the first day? | Yes. The team can prepare and try the phones the day before | TC-17-12 | To decide |
-| OQ-19 | CA-95, CA-19 | The dates of the event change. How do the phones already registered know it? | The refresh answer also carries the event, with its new dates. To add to the API contract | TC-95-14 | To decide |
-| OQ-20 | CA-79 | The same phone joins the same event twice. One or two scanners? | One, with the last name typed. The list of phones stays readable | TC-79-13 | To decide |
-| OQ-21 | CA-79, CA-75 | On iPhone, the app on the Home Screen does not see the session opened in Safari. How does the scanner join? | On iPhone, the page asks to add the app to the Home Screen first. The "Join" screen gets a field to paste the link. To confirm on the real iPhone before building it | TC-79-18 | To decide |
-| OQ-22 | CA-22 | Several emails or phones on a card: which one? | The one marked as preferred, otherwise the first one. For the phone, the mobile first. The scanner can correct | TC-22-04 | To decide |
-| OQ-23 | CA-22 | A card has only a full name, or uses the old version 2.1 | Full name: the last word becomes the last name, the rest the first name, and the scanner checks. Version 2.1: manual entry, with the text in the note | TC-22-06 | To decide |
-| OQ-24 | CA-25 | Is the question "Preferred channel" always shown? | Only when "Follow-up meeting" is yes, as in the mockup | TC-25-05 | To decide |
-| OQ-25 | CA-26 | Does the consent version say which language was read? | Yes: `2027-01-fr`, `2027-01-en`. It proves which text the person saw, without changing the contract | TC-26-04 | To decide |
-| OQ-26 | CA-30 | When does the phone read the final status? | After a send and when the app opens, as planned, and also on return to the foreground, on the Sync screen and with the button. Otherwise an app left open never shows `IN_CRM`. Still no permanent polling | TC-30-14 | To decide |
-| OQ-27 | CA-261 | Two active Salesforce users have the same email. Who owns the Lead? | Nobody is guessed: the assignment rule decides | TC-261-10 | To decide |
-| OQ-28 | CA-86 | Can the preview of a pull request call the real hub? | Yes, for the previews of our scan app only. Without it, a screen cannot be tried on a phone before its merge | TC-86-07 | To decide |
-| OQ-29 | CA-86 | The size limit is 300 kB compressed, but the limit of Angular counts uncompressed files. How do we check it? | A small script in the CI measures the compressed size. The limit of Angular stays as a first guard | TC-86-08 | To decide |
+| OQ | Story | Question | Answer | Cases |
+|---|---|---|---|---|
+| OQ-16 | CA-19 | Does the refresh token change at each renewal? | Yes, and the previous one stays valid until the new one is used. RFC 9700 asks for a change at each use, or a token tied to the device by cryptography. Without this tolerance, one lost answer would lock a phone out with its captures | TC-19-07 |
+| OQ-17 | CA-17 | A capture was made after the end of scanning. What does the hub do? | It refuses this capture only, with the field `capturedAt`. The phone already blocks the scan; this protects the reports if its clock is wrong | TC-17-11 |
+| OQ-18 | CA-17 | Can a phone scan before the first day? | Yes. The team can prepare and try the phones the day before | TC-17-12 |
+| OQ-19 | CA-95, CA-19 | The dates of the event change. How do the phones already registered know it? | The refresh answer also carries the event, with its new dates. To add to the API contract | TC-95-14 |
+| OQ-20 | CA-79 | The same phone joins the same event twice. One or two scanners? | One, with the last name typed. The list of phones stays readable | TC-79-13 |
+| OQ-21 | CA-79, CA-75 | On iPhone, the app on the Home Screen does not see the session opened in Safari. How does the scanner join? | On iPhone, the page asks to add the app to the Home Screen first. The "Join" screen gets a field to paste the link. To confirm on the real iPhone before building it | TC-79-18, TC-79-19 |
+| OQ-22 | CA-22 | Several emails or phones on a card: which one? | The one marked as preferred, otherwise the first one. For the phone, the mobile first. The scanner can correct | TC-22-04 |
+| OQ-23 | CA-22 | A card has only a full name, or uses the old version 2.1 | Full name: the last word becomes the last name, the rest the first name, and the scanner checks. Version 2.1: manual entry, with the text in the note | TC-22-06 |
+| OQ-24 | CA-25 | Is the question "Preferred channel" always shown? | Only when "Follow-up meeting" is yes, as in the mockup | TC-25-05 |
+| OQ-25 | CA-26 | Does the consent version say which language was read? | Yes: `2027-01-fr`, `2027-01-en`. It proves which text the person saw, without changing the contract | TC-26-04 |
+| OQ-26 | CA-30 | When does the phone read the final status? | After a send and when the app opens, as planned, and also on return to the foreground, on the Sync screen and with the button. Otherwise an app left open never shows `IN_CRM`. Still no permanent polling | TC-30-14 |
+| OQ-27 | CA-261 | Two active Salesforce users have the same email. Who owns the Lead? | Nobody is guessed: the assignment rule decides | TC-261-10 |
+| OQ-28 | CA-86 | Can the preview of a pull request call the real hub? | Yes, for the previews of our scan app only. Without it, a screen cannot be tried on a phone before its merge | TC-86-07 |
+| OQ-29 | CA-86 | The size limit is 300 kB compressed, but the limit of Angular counts uncompressed files. How do we check it? | A small script in the CI measures the compressed size. The limit of Angular stays as a first guard | TC-86-08 |
 
 **Sources:** [RFC 9700](https://datatracker.ietf.org/doc/rfc9700/), section 2.2.2 (OQ-16); [WebKit bug 181849](https://bugs.webkit.org/show_bug.cgi?id=181849), storage of the Home Screen apps (OQ-21); code of `@angular/build` 22.3.2, `budget-stats.js` (OQ-29).
 
@@ -506,22 +507,22 @@ Cases beyond the Gherkin are traced in the *Trace* column. Those that show a mis
 
 | Story | Cases | Auto | Manual | Priority 1 | Blocked (OQ) |
 |---|---|---|---|---|---|
-| CA-86 | 10 | 3 | 7 | 7 | 2 |
+| CA-86 | 10 | 3 | 7 | 7 | 0 |
 | CA-85 | 7 | 3 | 4 | 5 | 0 |
 | CA-73 | 7 | 6 | 1 | 5 | 0 |
 | CA-76 | 8 | 7 | 1 | 7 | 0 |
 | CA-93 | 13 | 10 | 3 | 11 | 0 |
-| CA-17 | 14 | 14 | 0 | 10 | 2 |
-| CA-95 | 14 | 14 | 0 | 11 | 1 |
-| CA-79 | 18 | 16 | 2 | 17 | 2 |
-| CA-19 | 16 | 15 | 1 | 14 | 1 |
+| CA-17 | 14 | 14 | 0 | 10 | 0 |
+| CA-95 | 14 | 14 | 0 | 11 | 0 |
+| CA-79 | 19 | 17 | 2 | 18 | 0 |
+| CA-19 | 16 | 15 | 1 | 14 | 0 |
 | CA-74 | 10 | 9 | 1 | 9 | 0 |
 | CA-29 | 12 | 11 | 1 | 10 | 0 |
 | CA-24 | 8 | 7 | 1 | 6 | 0 |
-| CA-25 | 10 | 9 | 1 | 8 | 1 |
-| CA-26 | 14 | 13 | 1 | 13 | 1 |
-| CA-22 | 17 | 15 | 2 | 14 | 2 |
-| CA-30 | 18 | 14 | 4 | 18 | 1 |
+| CA-25 | 10 | 9 | 1 | 8 | 0 |
+| CA-26 | 14 | 13 | 1 | 13 | 0 |
+| CA-22 | 17 | 15 | 2 | 14 | 0 |
+| CA-30 | 18 | 14 | 4 | 18 | 0 |
 | CA-53 | 6 | 6 | 0 | 5 | 0 |
-| CA-261 | 13 | 12 | 1 | 12 | 1 |
-| **Total** | **215** | **184** | **31** | **182** | **14** |
+| CA-261 | 13 | 12 | 1 | 12 | 0 |
+| **Total** | **216** | **185** | **31** | **183** | **0** |
