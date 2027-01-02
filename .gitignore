@@ -14,6 +14,8 @@ node_modules/
 web/dist/
 web/coverage/
 web/.angular/
+web/.lighthouseci/
+.wrangler/
 npm-debug.log*
 
 # Salesforce CLI

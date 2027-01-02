@@ -15,6 +15,8 @@ You need Node.js 24 or 26. From this folder, `npm install` once, then:
 | Run every test, with the coverage | `npm test`, then open `coverage/<project>/index.html` |
 | Build both applications | `npm run build` |
 | Check the manifest and the service worker, after a build | `npm run test:pwa` |
+| Check the files that go online, after a build | `npm run test:online` |
+| Serve the scan app like Cloudflare, with its security headers, after a build | `npm run serve:online`, then http://localhost:4200 |
 | Try the installed app, after a build | `npm run serve:pwa`, then http://localhost:4200 |
 
 **The service worker only exists in the build**, not with `npm start`: a cache would hide your changes. To try the offline mode, use `npm run serve:pwa`, open the page, wait 5 seconds, then:
@@ -27,6 +29,49 @@ You need Node.js 24 or 26. From this folder, `npm install` once, then:
 **A new version arrives at the next start:** the app opens at once with the version it has, and downloads the new one a few seconds later.
 
 **The tests fail below 80% of lines or branches covered**, in each project, on your computer and in the CI. The threshold is in `angular.json`. A file that no test opens counts too. Only `main.ts` and `app.config.ts` are left out: they start the application, and the build checks them.
+
+## Online
+
+Scan app: https://captureanywhere-scan.captureanywhere.workers.dev · Console: https://captureanywhere-console.captureanywhere.workers.dev
+
+Cloudflare builds and publishes both applications by itself: a pull request gets its own address, a merge updates the stable one ([ADR-007](../docs/adr/ADR-007-zero-budget-hosting.md)). No key of Cloudflare is stored in GitHub.
+
+| File | What it decides |
+|---|---|
+| `projects/<app>/wrangler.jsonc` | Name of the site, folder to publish, and "any unknown address opens the app" |
+| `projects/<app>/public/_headers` | Security headers: which scripts run, which addresses are called, who uses the camera |
+
+**Settings of each site in Cloudflare** (Workers & Pages, the site, Settings, Build):
+
+| Setting | Scan app | Console |
+|---|---|---|
+| Name of the Worker | `captureanywhere-scan` | `captureanywhere-console` |
+| Root directory | `web/projects/scan` | `web/projects/console` |
+| Build command | `cd ../.. && npm ci && npx ng build scan` | `cd ../.. && npm ci && npx ng build console` |
+| Deploy command | `npx wrangler deploy` | `npx wrangler deploy` |
+| Preview command | `npx wrangler versions upload` | `npx wrangler versions upload` |
+| Build variable `NODE_VERSION` | `24` | `24` |
+| Build watch paths | `web/*` | `web/*` |
+
+- The name of the Worker and the one of `wrangler.jsonc` must be the same, otherwise the build fails.
+- We use `versions upload` for the previews, not `wrangler preview`, which is still in open beta.
+- The hub only answers to the addresses listed in `SCAN_APP_ADDRESSES` ([hub/README.md](../hub/README.md)).
+- Cloudflare does not build pull requests that come from a fork: a stranger cannot publish a page under our address. Checked by others, not written in its documentation: look at the first one that arrives.
+- **If a screen works with `npm start` but not online,** open the browser console: a line "Content Security Policy" means that `_headers` blocks something.
+
+**What the headers protect against.** They follow the [OWASP list](https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html) and the [Angular guide](https://angular.dev/best-practices/security).
+
+| Header | Protection |
+|---|---|
+| `Content-Security-Policy` | Only our scripts run, only the hub is called, no other website can show our page in a frame |
+| `require-trusted-types-for` | Text, for example the name read from a QR code, can never become code |
+| `Permissions-Policy` | Camera for the scan app only; no microphone, no position |
+| `Referrer-Policy`, `X-Robots-Tag` | The invitation link is given to no other website and no search engine |
+| `Strict-Transport-Security` | Always HTTPS |
+| `X-Content-Type-Options`, `Cross-Origin-*` | Other websites cannot misuse our files or our window |
+
+- **Known limit:** `style-src` keeps `'unsafe-inline'`, because Angular adds its styles while it runs. Angular accepts it for files served without a server of ours. It concerns styles only, never scripts.
+- **A new library that starts its own script** (camera, OCR) must be approved in `service-worker-file.ts`, otherwise the browser blocks it.
 
 ## Folders
 

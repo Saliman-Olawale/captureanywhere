@@ -18,7 +18,9 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 @Retention(RetentionPolicy.RUNTIME)
 @SpringBootTest(properties = {
         "captureanywhere.encryption-key=dGVzdC1rZXktb25seS1uZXZlci11c2UtaXQtb25saW4=",
-        "captureanywhere.jobs-token=test-jobs-token"})
+        "captureanywhere.jobs-token=test-jobs-token",
+        "captureanywhere.scan-app-addresses=https://captureanywhere-scan.team.workers.dev,"
+                + "https://*-captureanywhere-scan.team.workers.dev"})
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 @MockitoBean(types = DeliveryWorker.class)

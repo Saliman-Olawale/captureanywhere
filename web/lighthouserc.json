@@ -1,0 +1,14 @@
+{
+  "ci": {
+    "collect": {
+      "staticDistDir": "dist/scan/browser",
+      "isSinglePageApplication": true,
+      "url": ["http://localhost/join"],
+      "numberOfRuns": 1,
+      "settings": { "onlyCategories": ["accessibility"] }
+    },
+    "assert": {
+      "assertions": { "categories:accessibility": ["error", { "minScore": 0.9 }] }
+    }
+  }
+}

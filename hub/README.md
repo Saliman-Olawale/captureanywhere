@@ -96,6 +96,20 @@ Every address is closed by default ([ADR-008](../docs/adr/ADR-008-identity-and-a
 
 **Logs:** a refused capture is logged with its id and the names of the wrong fields, never with their values. `logServerErrorDetail: false` in `application.yaml` stops PostgreSQL from quoting a refused row in its errors.
 
+## Websites that may call the hub
+
+A browser lets a web page call the hub only if the hub accepts the address of this page (CORS). The variable `SCAN_APP_ADDRESSES` lists them, separated by commas, without a slash at the end. Without it, only http://localhost:4200 is accepted.
+
+On Render, service of the hub, **Environment:** add the stable address of the scan app and its previews, where `*` stands for the name of a preview:
+
+```
+https://captureanywhere-scan.captureanywhere.workers.dev,https://*-captureanywhere-scan.captureanywhere.workers.dev
+```
+
+- This is not a secret, and it does not replace the token: it only tells browsers which pages are ours.
+- Bruno and Salesforce are not web pages: nothing changes for them.
+- The console is not in the list: it calls the hub through its own address ([ADR-008](../docs/adr/ADR-008-identity-and-access.md)).
+
 ## Wake the hub up every hour
 
 The hub sends a capture as soon as it receives it, and retries alone while it is awake. On Render free it falls asleep after 15 minutes without traffic, so the workflow [`hub-jobs`](../.github/workflows/hub-jobs.yml) calls `POST /internal/jobs/run` every hour ([ADR-015](../docs/adr/ADR-015-delivery-and-retries.md)). Set it up once, **before** the workflow is on `main`:

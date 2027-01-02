@@ -28,6 +28,8 @@ management:
 captureanywhere:
   encryption-key: ${ENCRYPTION_KEY:}
   jobs-token: ${JOBS_TOKEN:}
+  # Addresses of the scan app, separated by commas. "*" stands for the name of a preview. Not a secret.
+  scan-app-addresses: ${SCAN_APP_ADDRESSES:http://localhost:4200}
 
 server:
   port: ${PORT:8080}
