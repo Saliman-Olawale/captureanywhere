@@ -90,7 +90,7 @@ Risk level = likelihood × impact.
 | R3 | Product | On iPhone, the scanner joins in Safari, then finds an empty app on the Home Screen | High | High | High | Tried on the real iPhone as soon as CA-79 works (TC-79-18). The app is installed first, then the link is pasted in it (OQ-21) |
 | R4 | Product | The app does not open offline on a real phone | Medium | High | High | TC-15-04, TC-15-05 and TC-72-09 on the day CA-86 is merged |
 | R5 | Product | The opening of the capture API to real phones lets somebody else in | Medium | High | High | TC-19-02, TC-19-03, TC-19-08, TC-19-10, TC-95-06, TC-95-10, TC-95-13 |
-| R6 | Product | Personal data is readable on the phone or in a log | Low | High | Medium | TC-29-02, TC-29-03, TC-53-01, TC-74-09, TC-79-07, TC-93-10, TC-261-05 |
+| R6 | Product | Personal data is readable on the phone or in a log | Low | High | Medium | TC-29-02, TC-29-03, TC-53-01, TC-74-09, TC-79-07, TC-79-20, TC-93-10, TC-261-05 |
 | R7 | Product | A consent is recorded wrongly, or a refusal is ignored in Salesforce | Low | High | Medium | Decision table of CA-26 |
 | R8 | Product | Scanning stops at the wrong time in another time zone | Medium | Medium | Medium | TC-17-07 to TC-17-10, TC-79-03, TC-19-05 |
 | R9 | Product | The hub sleeps when the first scanner joins or sends | High | Medium | High | TC-79-15, TC-30-17 |
@@ -135,7 +135,7 @@ Independence is low: the same people design, code and test. To compensate, the e
 
 ### 8.5 Automation and regression
 
-- **Automated:** 185 of the 216 cases. **Manual:** 31 cases: the real phones, the real org, the online set-up, and the pull requests made to fail.
+- **Automated:** 186 of the 217 cases. **Manual:** 31 cases: the real phones, the real org, the online set-up, and the pull requests made to fail.
 - **Regression:** on each pull request, the CI runs the whole suite of each folder that changed, Sprint 1 included. The journeys are part of the `web` job once CA-85 is merged.
 - **Traceability:** the test case ID is in the name of the automated test. One automated test may cover several cases.
 - **Bruno:** each new address of the hub adds its request to `bruno/`, without any secret.
