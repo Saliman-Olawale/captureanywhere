@@ -7,6 +7,8 @@
   "workers_dev": true,
   // One address per pull request.
   "preview_urls": true,
+  // Cloudflare builds the previews with "wrangler preview", which refuses to run without this block, even empty.
+  "previews": {},
   "assets": {
     "directory": "../../dist/scan/browser",
     // An address such as /j/7Kq2xR9m is not a file: answer with the app, which shows the right screen.
