@@ -8,6 +8,8 @@
     "build": "ng build scan && ng build console",
     "test": "ng test shared --watch=false && ng test scan --watch=false && ng test console --watch=false",
     "test:pwa": "node --test projects/scan/pwa.build-test.mjs",
+    "test:online": "node --test projects/online.build-test.mjs",
+    "serve:online": "wrangler dev -c projects/scan/wrangler.jsonc --port 4200",
     "serve:pwa": "npx --yes http-server dist/scan/browser -p 4200 -c-1"
   },
   "private": true,
@@ -30,6 +32,7 @@
     "jsdom": "^31.0.0",
     "prettier": "^3.8.1",
     "typescript": "~6.0.2",
-    "vitest": "^5.0.0"
+    "vitest": "^5.0.0",
+    "wrangler": "^4.177.0"
   }
 }

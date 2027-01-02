@@ -1,0 +1,15 @@
+// How Cloudflare serves this app: files only, no code of ours runs there (ADR-007, CA-86).
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  // Must be the name of the Worker in the Cloudflare dashboard, otherwise the build fails.
+  "name": "captureanywhere-scan",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // One address per pull request.
+  "preview_urls": true,
+  "assets": {
+    "directory": "../../dist/scan/browser",
+    // An address such as /j/7Kq2xR9m is not a file: answer with the app, which shows the right screen.
+    "not_found_handling": "single-page-application",
+  },
+}

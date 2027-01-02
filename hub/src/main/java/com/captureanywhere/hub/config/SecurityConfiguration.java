@@ -7,6 +7,8 @@ import com.captureanywhere.hub.domain.port.ApiKeyRepository;
 import jakarta.servlet.DispatcherType;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.time.Duration;
+import java.util.List;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -17,12 +19,16 @@ import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.security.authorization.AuthorizationDecision;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
 /**
@@ -87,9 +93,29 @@ class SecurityConfiguration {
                 .build();
     }
 
+    /**
+     * The only websites whose pages may call the hub: the scan app and its previews (CA-86).
+     * Bruno and the CRMs are not web pages: this rule does not concern them.
+     */
+    @Bean
+    CorsConfigurationSource corsConfigurationSource(@Value("${captureanywhere.scan-app-addresses}") List<String> addresses) {
+        var scanApp = new CorsConfiguration();
+        scanApp.setAllowedOriginPatterns(addresses);
+        scanApp.setAllowedMethods(List.of("GET", "POST"));
+        scanApp.setAllowedHeaders(List.of(HttpHeaders.AUTHORIZATION, HttpHeaders.CONTENT_TYPE));
+        // The browser remembers the answer for one hour instead of asking before each call.
+        scanApp.setMaxAge(Duration.ofHours(1));
+
+        var source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/api/v1/captures/**", scanApp);
+        source.registerCorsConfiguration("/api/v1/scanners/**", scanApp);
+        return source;
+    }
+
     /** The key or the token travels in a header, so there is no session and no cookie to protect against CSRF. */
     private static HttpSecurity withoutSession(HttpSecurity http) {
         return http
+                .cors(Customizer.withDefaults())
                 .exceptionHandling(exceptions -> exceptions.authenticationEntryPoint(unauthorized()))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .csrf(AbstractHttpConfigurer::disable);

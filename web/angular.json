@@ -46,6 +46,11 @@
                 }
               ],
               "outputHashing": "all",
+              "optimization": {
+                "scripts": true,
+                "styles": { "minify": true, "inlineCritical": false },
+                "fonts": true
+              },
               "serviceWorker": "projects/scan/ngsw-config.json"
             },
             "development": {
@@ -97,6 +102,10 @@
             "tsConfig": "projects/console/tsconfig.app.json",
             "assets": [
               {
+                "glob": "**/*",
+                "input": "projects/console/public"
+              },
+              {
                 "glob": "favicon.svg",
                 "input": "projects/shared/assets"
               }
@@ -117,7 +126,12 @@
                   "maximumError": "8kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "optimization": {
+                "scripts": true,
+                "styles": { "minify": true, "inlineCritical": false },
+                "fonts": true
+              }
             },
             "development": {
               "optimization": false,

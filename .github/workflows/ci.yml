@@ -112,6 +112,14 @@ jobs:
         name: Check that the scan app is installable and works offline
         working-directory: web
         run: npm run test:pwa
+      - if: steps.has.outputs.ok == 'true'
+        name: Check the files that go online (headers, size of the first load, no secret)
+        working-directory: web
+        run: npm run test:online
+      - if: steps.has.outputs.ok == 'true'
+        name: Refuse an accessibility score below 90
+        working-directory: web
+        run: npx --yes @lhci/cli@0.18.0 autorun
 
   salesforce:
     name: salesforce (check-only validation)
